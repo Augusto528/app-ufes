@@ -18,6 +18,8 @@ permissions:
 
 jobs:
   msi:
+    # 1.1.4: só celular (Augusto adiou o PC). Remover esta linha na próxima publicação do PC.
+    if: github.ref != 'refs/heads/publicar/v1.1.4'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
