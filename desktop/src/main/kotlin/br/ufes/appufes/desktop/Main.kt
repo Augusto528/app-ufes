@@ -27,6 +27,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -150,7 +151,7 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
     if (drive) DialogoDrive(conectado, situacaoSync, { conectado = it; if (!it) situacaoSync = null }, { sincronizar() }) { drive = false }
     if (importando) Importar(window, banco, { importando = false }, { aviso = it }, trocarBanco)
     Row(Modifier.fillMaxSize()) {
-        // Mesmas abas do celular (a de Faltas vem no próximo PR); o resto fica em Ajustes, como lá.
+        // Mesmas abas do celular o resto fica em Ajustes, como lá.
         NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             Spacer(Modifier.height(12.dp))
             Aba.entries.filter { it != Aba.LINKS }.forEach { a ->
@@ -161,6 +162,7 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
             aviso?.let { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)); TextButton({ aviso = null }) { Text("Ok") } } }
             when (aba) {
                 Aba.MATERIAS -> materiaAberta?.let { TelaDisciplina(banco, it) { materiaAberta = null } } ?: Materias(banco, { materiaAberta = it }) { aba = Aba.LINKS }
+                Aba.FALTAS -> TelaFaltas(banco) { materiaAberta = it; aba = Aba.MATERIAS }
                 Aba.MATRICULA -> TelaMatricula(banco)
                 Aba.CURSO -> Curso(banco)
                 Aba.LINKS -> Links { aba = Aba.MATERIAS }
@@ -172,6 +174,7 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
 
 enum class Aba(val rotulo: String, val icone: ImageVector) {
     MATERIAS("Matérias", Icons.Outlined.GridView),
+    FALTAS("Faltas", Icons.Outlined.EventAvailable),
     MATRICULA("Matrícula", Icons.Outlined.EditCalendar),
     CURSO("Curso", Icons.Outlined.School),
     AJUSTES("Ajustes", Icons.Outlined.Tune),
