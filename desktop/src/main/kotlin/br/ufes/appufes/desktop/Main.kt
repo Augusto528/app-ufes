@@ -169,6 +169,8 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
                     tela == "estudo" -> TelaEstudo(banco) { tela = null }
                     tela == "lancar" -> TelaLancarNotas(banco, { materiaAberta = it; tela = null }) { tela = null }
                     tela == "links" -> Links { tela = null }
+                    tela == "anexos" -> TelaAnexos(banco) { tela = null }
+                    tela == "busca" -> TelaBusca(banco, { materiaAberta = it; tela = null }) { tela = null }
                     editando != null -> editando!!.let { (id, sem) -> TelaEditarDisciplina(banco, id, sem, { editando = null }, { editando = null; materiaAberta = null }) }
                     materiaAberta != null -> TelaDisciplina(banco, materiaAberta!!, { editando = materiaAberta!! to 0L }) { materiaAberta = null }
                     else -> Materias(banco, { materiaAberta = it }, { id, sem -> editando = id to sem }) { tela = it }

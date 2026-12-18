@@ -129,6 +129,8 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
                         }
                     }
                     Box(Modifier.weight(1f))
+                    TextButton({ abrir("busca") }) { Text("Buscar") }
+                    TextButton({ abrir("anexos") }) { Text("Anexos") }
                     TextButton({ verResumo = true }) { Text("Resumo do semestre") }
                     TextButton({ abrir("estudo") }) { Text("Agenda de estudo") }
                     TextButton({ abrir("lancar") }) { Text("Lançar notas") }

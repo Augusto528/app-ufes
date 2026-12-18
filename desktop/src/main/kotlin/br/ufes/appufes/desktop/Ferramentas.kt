@@ -172,3 +172,63 @@ private fun LinhaNota(a: Avaliacao, materia: String, abrirDisciplina: (Long) -> 
     }
 }
 
+/** Busca em matérias, avaliações, anexos, horas complementares e calendário da UFES. */
+@Composable
+fun TelaBusca(banco: BancoPc, abrirDisciplina: (Long) -> Unit, voltar: () -> Unit) {
+    var consulta by rememberSaveable { mutableStateOf("") }
+    val materias by banco.disciplinas().observarTodas().collectAsState(initial = emptyList())
+    val semestres by banco.semestres().todos().collectAsState(initial = emptyList())
+    val avaliacoes by banco.avaliacoes().todas().collectAsState(initial = emptyList())
+    val anexos by banco.extras().todasAnotacoes().collectAsState(initial = emptyList())
+    val arquivos by banco.extras().arquivos().collectAsState(initial = emptyList())
+    val atividades by banco.extras().atividades().collectAsState(initial = emptyList())
+    var editando by remember { mutableStateOf<Anotacao?>(null) }
+    val foco = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { foco.requestFocus() } }
+    val nomes = materias.associate { it.id to it.nome }
+    val nomeSemestre = semestres.associate { it.id to it.nome }
+    val q = consulta
+
+    TelaComVoltar("Buscar", voltar) { pad ->
+        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 900.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                OutlinedTextField(q, { consulta = it }, Modifier.fillMaxWidth().focusRequester(foco), singleLine = true,
+                    leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Matéria, avaliação, anotação, evento…") })
+            }
+            if (q.isBlank()) return@LazyColumn
+            val ms = materias.filter { Busca.combina(q, it.nome, it.codigo, it.professor, it.observacoes) }
+            val avs = avaliacoes.filter { Busca.combina(q, it.nome, it.observacoes, it.tipo.rotulo, nomes[it.disciplinaId]) }
+            val ans = anexos.filter { a -> Busca.combina(q, a.titulo, a.texto, a.disciplinaId?.let(nomes::get), arquivos.filter { it.anotacaoId == a.id }.joinToString(" ") { it.nome }) }
+            val ats = atividades.filter { Busca.combina(q, it.descricao, it.categoria) }
+            val evs = CalendarioUfes.eventos.filter { Busca.combina(q, it.nome) }
+            if (ms.isEmpty() && avs.isEmpty() && ans.isEmpty() && ats.isEmpty() && evs.isEmpty()) item {
+                EstadoVazio(Icons.Outlined.Search, "Nada encontrado para \"$q\".")
+            }
+            if (ms.isNotEmpty()) item { TituloSecao("Matérias") }
+            items(ms, key = { "m${it.id}" }) { d ->
+                LinhaResultado(Icons.Outlined.MenuBook, MaterialTheme.colorScheme.primary, d.nome,
+                    listOfNotNull(nomeSemestre[d.semestreId], d.codigo.ifBlank { null }, d.professor.ifBlank { null }, d.situacao.rotulo).joinToString(" · ")) { abrirDisciplina(d.id) }
+            }
+            if (avs.isNotEmpty()) item { TituloSecao("Avaliações") }
+            items(avs, key = { "a${it.id}" }) { a ->
+                LinhaResultado(Icons.Outlined.Event, Etiquetas.amarelo, "${a.nome} · ${nomes[a.disciplinaId].orEmpty()}",
+                    listOfNotNull(a.data?.format(DATA_LONGA), a.nota?.let { "nota ${formatarNota(it)}" } ?: "sem nota").joinToString(" · ")) { abrirDisciplina(a.disciplinaId) }
+            }
+            if (ans.isNotEmpty()) item { TituloSecao("Anexos") }
+            items(ans, key = { "n${it.id}" }) { a ->
+                LinhaResultado(Icons.Outlined.AttachFile, Etiquetas.azul, a.titulo.ifBlank { a.texto.take(60) }.ifBlank { "Anexo" },
+                    listOfNotNull(a.disciplinaId?.let(nomes::get) ?: "Geral", (a.dataAula ?: a.criadaEm).format(DATA_LONGA)).joinToString(" · ")) { editando = a }
+            }
+            if (ats.isNotEmpty()) item { TituloSecao("Horas complementares") }
+            items(ats, key = { "h${it.id}" }) { a -> LinhaResultado(Icons.Outlined.TaskAlt, Etiquetas.verde, a.descricao, "${a.horas} h", null) }
+            if (evs.isNotEmpty()) item { TituloSecao("Calendário da UFES") }
+            items(evs, key = { "e${it.nome}${it.inicio}" }) { e ->
+                LinhaResultado(Icons.Outlined.CalendarMonth, Etiquetas.roxo, e.nome,
+                    e.inicio.format(DATA_LONGA) + if (e.fim != e.inicio) " a " + e.fim.format(DATA_LONGA) else "", null)
+            }
+            item { Folga() }
+        }
+    }
+    editando?.let { a -> EditorAnexo(banco, a, arquivos.filter { it.anotacaoId == a.id }) { editando = null } }
+}
+
