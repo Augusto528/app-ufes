@@ -116,6 +116,7 @@ fun TelaDisciplina(banco: BancoPc, id: Long, editar: () -> Unit, voltar: () -> U
             }
         }
         item { PainelExtras(banco, m, extras, categorias, avaliacoes) }
+        item { AnexosDaMateria(banco, id) }
         item {
             Text("Faltas", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
             Text("${f.faltasRegistradas} de ${f.limite} horas-aula usadas · restam ${f.faltasRestantes}" +
