@@ -89,6 +89,8 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
     val escopo = rememberCoroutineScope()
     var novoSemestre by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+    var simular by remember { mutableStateOf(false) }
+    var verResumo by remember { mutableStateOf(false) }
     var escolhido by remember { mutableStateOf<Long?>(null) }
     val semestres by banco.semestres().todos().collectAsState(initial = emptyList())
     val todas by banco.disciplinas().observarTodas().collectAsState(initial = emptyList())
@@ -127,6 +129,7 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
                         }
                     }
                     Box(Modifier.weight(1f))
+                    TextButton({ verResumo = true }) { Text("Resumo do semestre") }
                     TextButton({ abrir("estudo") }) { Text("Agenda de estudo") }
                     TextButton({ abrir("lancar") }) { Text("Lançar notas") }
                     TextButton({ abrir("links") }) { Text("Links da UFES") }
@@ -149,7 +152,7 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
                     .mapNotNull { d -> resultados[d.id]?.let { it.notaFinal ?: it.mediaParcial }?.let { MotorCR.Tentativa(it, d.creditos) } }
                 val projecao = if (emCurso.isEmpty()) null else MotorCR.calcular(tentativas + emCurso)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CardCr(cr, projecao)
+                    CardCr(cr, projecao) { simular = true }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Resumo(media?.let(::formatarNota) ?: "—", "média parcial", Modifier.weight(1f), corFaixa(media))
                         Resumo("${ativas.sumOf { frequencias[it.id]?.faltasRegistradas ?: 0 }} h", "de falta", Modifier.weight(1f))
@@ -172,6 +175,12 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
             }
         }
     }
+    if (simular) SimuladorCr(
+        cursando = ativas.filter { it.situacao == SituacaoDisciplina.CURSANDO && it.creditos > 0 },
+        sugestao = { d -> resultados[d.id]?.let { it.notaFinal ?: it.mediaParcial } },
+        historico = tentativas, crAtual = cr, fechar = { simular = false },
+    )
+    if (verResumo && sem != null) ResumoSemestre(sem, semestres, ativas, todas, resultados, frequencias) { verResumo = false }
     if (novoSemestre) DialogoTexto("Novo semestre", listOf("Nome (ex.: 2027/1)"), { novoSemestre = false }) { (nome) -> escopo.launch { escolhido = banco.semestres().criar(nome) } }
 }
 
@@ -185,11 +194,11 @@ private fun Resumo(valor: String, rotulo: String, modifier: Modifier, cor: Color
 
 /** CR em destaque, com a projeção (matérias em curso) menor e apagada. */
 @Composable
-private fun CardCr(cr: BigDecimal?, projecao: BigDecimal?) {
+private fun CardCr(cr: BigDecimal?, projecao: BigDecimal?, abrir: () -> Unit) {
     val base = MaterialTheme.colorScheme.primary
     Row(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(listOf(base.copy(alpha = 0.34f), MaterialTheme.colorScheme.surfaceContainer))).padding(20.dp),
+            .background(Brush.linearGradient(listOf(base.copy(alpha = 0.34f), MaterialTheme.colorScheme.surfaceContainer))).clickable(onClick = abrir).padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
