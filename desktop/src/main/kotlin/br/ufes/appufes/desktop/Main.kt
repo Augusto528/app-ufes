@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import androidx.compose.ui.window.Window
@@ -87,7 +88,7 @@ private class Tingido(val p: Painter, val cor: Color) : Painter() {
 }
 
 fun main() = application {
-    val brasao = remember { androidx.compose.ui.graphics.painter.BitmapPainter(androidx.compose.ui.res.useResource("icone.png", androidx.compose.ui.res.loadImageBitmap)) }
+    val brasao = remember { androidx.compose.ui.res.useResource("icone.png") { androidx.compose.ui.graphics.painter.BitmapPainter(javax.imageio.ImageIO.read(it).toComposeImageBitmap()) } }
     var banco by remember { mutableStateOf(Dados.abrir()) }
     var claro by remember { mutableStateOf(prefs.getBoolean("tema_claro", false)) }
     var visivel by remember { mutableStateOf(true) }
