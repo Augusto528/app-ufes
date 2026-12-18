@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FileOpen
@@ -122,6 +124,22 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
     var materiaAberta by remember { mutableStateOf<Long?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
     var importando by remember { mutableStateOf(false) }
+    var drive by remember { mutableStateOf(false) }
+    var conectado by remember { mutableStateOf(Google.conectado) }
+    var situacaoSync by remember { mutableStateOf(SyncPc.ultimaVez) }
+    suspend fun sincronizar() {
+        val (novo, _) = SyncPc.sincronizar(banco)
+        situacaoSync = SyncPc.ultimaVez
+        if (novo !== banco) trocarBanco(novo)
+    }
+    // Sincroniza sozinho a cada minuto com a conta conectada; recomeça quando o banco é trocado.
+    LaunchedEffect(banco, conectado) {
+        while (conectado) {
+            runCatching { sincronizar() }.onFailure { situacaoSync = "erro: ${it.message?.take(120)}"; conectado = Google.conectado }
+            delay(60_000)
+        }
+    }
+    if (drive) DialogoDrive(conectado, situacaoSync, { conectado = it; if (!it) situacaoSync = null }, { sincronizar() }) { drive = false }
     if (importando) Importar(window, banco, { importando = false }, { aviso = it }, trocarBanco)
     Row(Modifier.fillMaxSize()) {
         NavigationRail {
@@ -130,6 +148,7 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
             NavigationRailItem(aba == 3, { aba = 3 }, { Icon(Icons.Outlined.CalendarMonth, null) }, label = { Text("Matrícula") })
             NavigationRailItem(aba == 2, { aba = 2 }, { Icon(Icons.Outlined.EmojiEvents, null) }, label = { Text("Horas") })
             NavigationRailItem(aba == 4, { aba = 4 }, { Icon(Icons.Outlined.Link, null) }, label = { Text("Links") })
+            NavigationRailItem(drive, { drive = true }, { Icon(if (conectado) Icons.Outlined.CloudDone else Icons.Outlined.CloudOff, null) }, label = { Text("Drive") })
             NavigationRailItem(importando, { importando = true }, { Icon(Icons.Outlined.FileOpen, null) }, label = { Text("Importar") })
             NavigationRailItem(false, { mudarTema(!claro) }, { Icon(if (claro) Icons.Outlined.DarkMode else Icons.Outlined.LightMode, null) },
                 label = { Text(if (claro) "Escuro" else "Claro") })

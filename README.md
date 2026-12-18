@@ -27,9 +27,10 @@ nos testes de e-mail também.
 ## Chaves
 
 A chave que assina o APK fica só nos segredos do GitHub Actions e nunca entra
-no repositório. O `client_secret` do login Google da versão para PC é de um
-cliente do tipo "App para computador": o Google trata esse valor como não
-confidencial, e ele só permite pedir ao próprio usuário acesso à conta dele.
+no repositório. O cliente do login Google da versão para PC (tipo "App para
+computador") também vem dos segredos (`GOOGLE_PC_ID` e `GOOGLE_PC_CHAVE`) e só
+entra no instalador. Compilado sem eles, o PC funciona, mas sem sincronizar
+pelo Drive.
 
 ## Licença
 

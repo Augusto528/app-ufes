@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -107,6 +108,7 @@ fun EscolherCurso(cancelar: (() -> Unit)?, pronto: () -> Unit) {
     var erro by remember { mutableStateOf<String?>(null) }
     var baixando by remember { mutableStateOf<String?>(null) }
     var tentativa by remember { mutableIntStateOf(0) }
+    var busca by remember { mutableStateOf("") }
     var ano by remember { mutableStateOf((Cursos.anoEntrada(ctx) ?: LocalDate.now().year).toString()) }
     LaunchedEffect(tentativa) {
         erro = null
@@ -117,7 +119,7 @@ fun EscolherCurso(cancelar: (() -> Unit)?, pronto: () -> Unit) {
     val anoNum = ano.toIntOrNull()?.takeIf { it in 1950..2100 }
 
     Dialog(onDismissRequest = { cancelar?.invoke() }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = cancelar != null, dismissOnClickOutside = false)) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).fundoTela(MaterialTheme.colorScheme.primary).safeDrawingPadding()) {
+        androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).safeDrawingPadding()) {
             LazyColumn(
                 Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 560.dp).fillMaxWidth(),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -135,6 +137,10 @@ fun EscolherCurso(cancelar: (() -> Unit)?, pronto: () -> Unit) {
                         isError = anoNum == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth(),
                         supportingText = { Text("Define o PPC (versão do currículo) que vale para você.") })
                 }
+                if ((cursos?.size ?: 0) > 5) item {
+                    OutlinedTextField(busca, { busca = it }, label = { Text("Buscar curso pelo nome") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                        leadingIcon = { androidx.compose.material3.Icon(Icons.Outlined.Search, null) })
+                }
                 erro?.let { e ->
                     item {
                         Text(e, color = Etiquetas.amarelo)
@@ -142,7 +148,7 @@ fun EscolherCurso(cancelar: (() -> Unit)?, pronto: () -> Unit) {
                     }
                 }
                 if (cursos == null && erro == null) item { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
-                items(cursos.orEmpty(), key = { it.id }) { c ->
+                items(cursos.orEmpty().filter { busca.isBlank() || br.ufes.appufes.dominio.Busca.combina(busca, it.nome, it.campus) }, key = { it.id }) { c ->
                     val ppc = anoNum?.let { CursoJson.ppcDoAno(c, it) }
                     CardApp(Modifier.clickable(enabled = ppc != null && baixando == null) {
                         baixando = c.id
@@ -170,7 +176,7 @@ fun EscolherCurso(cancelar: (() -> Unit)?, pronto: () -> Unit) {
                     }
                 }
             }
-        }
+        } }
     }
 }
 

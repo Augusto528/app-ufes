@@ -56,7 +56,7 @@ fun BoasVindas(app: AppUfes, fim: () -> Unit) {
         1 -> EscolherCurso(cancelar = { passo = 0 }) { passo = 2 }
         3 -> Tutorial { passo = 2 }
         else -> Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = false, dismissOnClickOutside = false)) {
-            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).fundoTela(MaterialTheme.colorScheme.primary).safeDrawingPadding()) {
+            androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).safeDrawingPadding()) {
                 Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).wrapContentWidth().widthIn(max = 480.dp).fillMaxWidth().padding(28.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
@@ -64,7 +64,7 @@ fun BoasVindas(app: AppUfes, fim: () -> Unit) {
                     if (passo == 0) Inicio(escolher = { passo = 1 }, pular = { Cursos.marcarPadrao(app); passo = 2 })
                     else ComoComecar(app, tutorial = { passo = 3 }, fim = { Cursos.marcarBoasVindas(app); fim() })
                 }
-            }
+            } }
         }
     }
 }

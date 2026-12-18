@@ -1,6 +1,3 @@
 Novidades desta versão:
-- Boas-vindas na primeira abertura: escolha o curso e o ano de entrada, traga seus dados de outro aparelho pelo Google, importe o histórico ou veja o tutorial. O botão "Pular" do tutorial voltou a funcionar.
-- Outros cursos: o app baixa só a matriz do seu curso e do seu PPC (disciplinas, pré-requisitos e horas). Quem já usava continua com Engenharia Elétrica. Troque em Ajustes › Seu curso.
-- "Algo errado aqui?" em cada disciplina: abre um formulário para corrigir os dados do curso, conferidos por alunos. "Buscar correções do curso" traz a versão revisada.
-- Tablet e celular dobrável: as listas ficam centralizadas e com largura confortável.
-- Notas pelo Gmail saíram dos Ajustes (continuam para quem já usava).
+- Escolha de curso: busca pelo nome, e os nomes dos cursos aparecem certinhos no tema escuro (antes saíam pretos). O mesmo valia para as telas de boas-vindas e do tutorial.
+- Versão para computador (Windows): matérias, notas, faltas, matriz do curso, matrícula, horas complementares, importação do histórico e da oferta em PDF, ícone na bandeja e sincronização com o celular pelo Google Drive. Instalador: ufes-windows.msi.
