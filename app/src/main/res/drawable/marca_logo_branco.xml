@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fonte: Manual de Identidade Visual da UFES (prodesign.ufes.br), vetor extraído do PDF. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="312dp" android:height="165dp" android:viewportWidth="312.00" android:viewportHeight="165.00">
+  <group android:translateX="-333.00" android:translateY="-217.00">
+    <path android:pathData="M449.32 299.64L478.33 294.95L478.33 315.71L449.32 320.40L449.32 359.46L494.63 351.42L494.63 275.54L449.32 283.12L449.32 299.64" android:fillColor="#ffffff"/>
+    <path android:pathData="M397.98 367.27L397.98 368.38L424.77 363.69L424.77 313.03L423.43 313.03C422.98 343.83 414.72 359.68 397.98 367.27" android:fillColor="#ffffff"/>
+    <path android:pathData="M518.95 308.57L518.95 326.87L585.02 315.94C591.04 322.41 618.05 319.28 618.05 305.22C618.05 287.59 561.80 310.80 561.80 272.19C561.80 269.51 562.03 266.83 562.47 264.15L518.95 271.30L518.95 287.81L547.74 283.35L547.74 304.10L518.95 308.57" android:fillColor="#ffffff"/>
+    <path android:pathData="M617.82 260.14C616.48 246.74 585.91 252.32 585.91 264.82C585.91 279.78 626.30 265.27 638.81 284.69M638.81 256.79H639.92V284.69H638.81Z" android:fillColor="#ffffff"/>
+    <path android:pathData="M603.32 338.48C590.37 340.48 576.53 339.37 567.61 333.79L566.49 333.79L566.49 378.43L639.92 378.43L639.92 316.82L639.03 316.82C632.78 329.55 618.72 336.02 603.32 338.48" android:fillColor="#ffffff"/>
+    <path android:pathData="M337.32 221.52L337.32 280.92L362.72 276.63L362.72 320.17C362.72 343.61 366.51 354.10 381.24 351.87C395.97 349.64 399.32 337.36 399.32 314.37L399.32 270.45L566.05 242.28L566.05 252.55L567.16 252.55C573.63 242.28 585.91 235.81 602.87 233.13C620.05 230.23 634.56 235.14 639.03 248.75L639.92 248.75L639.92 221.52L337.32 221.52" android:fillColor="#ffffff"/>
+  </group>
+</vector>

@@ -57,6 +57,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -172,6 +173,7 @@ fun TelaAjustes(app: AppUfes) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TituloTela("Ajustes")
+            MarcaUfes(Ajustes.marca, Modifier.align(Alignment.CenterHorizontally).height(112.dp))
 
             TituloSecao("Sincronização e backup")
             Secao("Sincronizar aparelhos (Google Drive)", if (syncAtivo) "ligada" + (app.sincronizador.ultimaVez?.let { " · última $it" } ?: "") else "desligada", icone = Icons.Outlined.CloudSync, cor = br.ufes.appufes.ui.theme.Etiquetas.verde) {
@@ -295,6 +297,13 @@ fun TelaAjustes(app: AppUfes) {
                         )
                     }
                 }
+                Text("Marca da UFES", style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Ajustes.Marca.entries.forEach { m ->
+                        FilterChip(Ajustes.marca == m, { Ajustes.mudarMarca(ctx, m) }, { Text(m.rotulo) })
+                    }
+                }
+                Text("O manual da UFES recomenda as assinaturas \"Logo\"; o brasão é oficial, mas o manual sugere evitá-lo.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Tamanho do texto", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Ajustes.Texto.entries.forEach { t -> FilterChip(Ajustes.texto == t, { Ajustes.mudarTexto(ctx, t) }, { Text(t.rotulo) }) }
@@ -530,4 +539,22 @@ private fun DialogoVersoes(app: AppUfes, fechar: () -> Unit) {
             dismissButton = { TextButton(onClick = { escolhida = null }) { Text("Cancelar") } },
         )
     }
+}
+
+/** Marca escolhida em "Tema e texto", sobre fundo próprio (branco, ou preto para a versão branca) para ler em qualquer tema. */
+@Composable
+private fun MarcaUfes(marca: Ajustes.Marca, modifier: Modifier = Modifier) {
+    val recurso = when (marca) {
+        Ajustes.Marca.BRASAO -> br.ufes.appufes.R.drawable.marca_brasao_colorido
+        Ajustes.Marca.BRASAO_PB -> br.ufes.appufes.R.drawable.marca_brasao_pb
+        Ajustes.Marca.LOGO -> br.ufes.appufes.R.drawable.marca_logo_colorido
+        Ajustes.Marca.LOGO_PRETO -> br.ufes.appufes.R.drawable.marca_logo_preto
+        Ajustes.Marca.LOGO_BRANCO -> br.ufes.appufes.R.drawable.marca_logo_branco
+        Ajustes.Marca.NENHUMA -> return
+    }
+    val fundo = if (marca == Ajustes.Marca.LOGO_BRANCO) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White
+    androidx.compose.foundation.Image(
+        androidx.compose.ui.res.painterResource(recurso), "Marca da UFES",
+        modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(fundo).padding(12.dp),
+    )
 }
