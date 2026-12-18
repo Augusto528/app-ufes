@@ -67,6 +67,7 @@ compose.desktop {
             vendor = "Augusto"
             modules("java.sql", "java.logging") // Room e PDFBox
             windows {
+                iconFile.set(project.file("icones/ufes.ico")) // brasão da UFES (mesma capa do celular)
                 menuGroup = "UFES"
                 perUserInstall = true // instala sem pedir administrador
                 upgradeUuid = "6f0b8a52-6c55-4f4e-9d0a-2b7e1f3c9a10" // fixo: versões novas instalam por cima
