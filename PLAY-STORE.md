@@ -6,7 +6,7 @@ Nada aqui publica o app: é o roteiro para quando o Augusto decidir publicar.
 
 - Tipo de build `loja`: `./gradlew bundleLoja` gera o `.aab` assinado com a mesma chave. O workflow "Publicar versão" já gera esse arquivo e o deixa como artefato `play-store-aab` da execução.
 - A versão `loja` não procura nem instala APK sozinha (a loja atualiza) e não pede a permissão `REQUEST_INSTALL_PACKAGES`, que a política da Play não aceita para isso.
-- Gmail vem escondido: não entra na revisão do Google para escopos restritos. Drive (`drive.appdata`) e login são escopos não sensíveis.
+- Gmail vem DESLIGADO (`GMAIL_DISPONIVEL = false` em `NotasEmail.kt`): não entra na revisão do Google para escopos restritos. Drive (`drive.appdata`) e login são escopos não sensíveis.
 - Política de privacidade pública: https://augusto528.github.io/privacidade.html
 - `targetSdk` 36 e `minSdk` 26 atendem à exigência atual da Play.
 

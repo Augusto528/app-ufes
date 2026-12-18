@@ -27,10 +27,15 @@ object Ajustes {
     enum class Destaque(val rotulo: String, val cor: Long) {
         VERDE("Verde", 0xFF2FD46B), AZUL("Azul", 0xFF4FC3F7), ROXO("Roxo", 0xFFB388FF), LARANJA("Laranja", 0xFFFF8A50), ROSA("Rosa", 0xFFFF5C93),
     }
+    /** Marca da UFES mostrada nos Ajustes: o brasão e as assinaturas que o Manual de Identidade Visual da UFES recomenda. */
+    enum class Marca(val rotulo: String) {
+        BRASAO("Brasão"), BRASAO_PB("Brasão P&B"), LOGO("Logo UFES"), LOGO_PRETO("Logo preto"), LOGO_BRANCO("Logo branco"), NENHUMA("Nenhuma")
+    }
     enum class Texto(val rotulo: String, val escala: Float) { PEQUENO("Pequeno", 0.9f), NORMAL("Normal", 1f), GRANDE("Grande", 1.15f) }
 
     var tema by mutableStateOf(Tema.ESCURO); private set
     var destaque by mutableStateOf(Destaque.VERDE); private set
+    var marca by mutableStateOf(Marca.BRASAO); private set
     var texto by mutableStateOf(Texto.NORMAL); private set
     /** Rota da aba que abre primeiro. */
     var abaInicial by mutableStateOf("materias"); private set
@@ -44,6 +49,7 @@ object Ajustes {
 
     fun mudarTema(ctx: Context, v: Tema) { tema = v; prefs(ctx).edit().putString("tema", v.name).apply() }
     fun mudarDestaque(ctx: Context, v: Destaque) { destaque = v; prefs(ctx).edit().putString("destaque", v.name).apply() }
+    fun mudarMarca(ctx: Context, v: Marca) { marca = v; prefs(ctx).edit().putString("marca", v.name).apply() }
     fun mudarTexto(ctx: Context, v: Texto) { texto = v; prefs(ctx).edit().putString("texto", v.name).apply() }
     fun mudarAbaInicial(ctx: Context, rota: String) { abaInicial = rota; prefs(ctx).edit().putString("aba_inicial", rota).apply() }
     fun mudarPainel(ctx: Context, cr: Boolean = painelCr, numeros: Boolean = painelNumeros, provas: Boolean = painelProvas) {
@@ -60,6 +66,7 @@ object Ajustes {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         tema = Tema.entries.firstOrNull { it.name == p.getString("tema", null) } ?: Tema.ESCURO
         destaque = Destaque.entries.firstOrNull { it.name == p.getString("destaque", null) } ?: Destaque.VERDE
+        marca = Marca.entries.firstOrNull { it.name == p.getString("marca", null) } ?: Marca.BRASAO
         texto = Texto.entries.firstOrNull { it.name == p.getString("texto", null) } ?: Texto.NORMAL
         abaInicial = p.getString("aba_inicial", "materias") ?: "materias"
         painelCr = p.getBoolean("painel_cr", true); painelNumeros = p.getBoolean("painel_numeros", true); painelProvas = p.getBoolean("painel_provas", true)
