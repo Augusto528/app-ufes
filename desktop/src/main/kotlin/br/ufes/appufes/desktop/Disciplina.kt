@@ -100,6 +100,7 @@ fun TelaDisciplina(banco: BancoPc, id: Long, editar: () -> Unit, voltar: () -> U
                 Button({ editando = Avaliacao(disciplinaId = id, nome = "") }) { Text("Nova avaliação") }
             }
         }
+        item { PainelCategorias(banco, m, categorias, avaliacoes) }
         items(avaliacoes, key = { it.id }) { a ->
             CardApp {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -111,8 +112,10 @@ fun TelaDisciplina(banco: BancoPc, id: Long, editar: () -> Unit, voltar: () -> U
                     Text("${nota(a.nota)} / ${nota(a.notaMaxima)}", style = MaterialTheme.typography.titleLarge)
                     TextButton({ editando = a }) { Text("Editar") }
                 }
+                ExtrasDaAvaliacao(banco, a, extras, categorias, avaliacoes)
             }
         }
+        item { PainelExtras(banco, m, extras, categorias, avaliacoes) }
         item {
             Text("Faltas", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
             Text("${f.faltasRegistradas} de ${f.limite} horas-aula usadas · restam ${f.faltasRestantes}" +
@@ -121,7 +124,7 @@ fun TelaDisciplina(banco: BancoPc, id: Long, editar: () -> Unit, voltar: () -> U
                 progress = { if (f.limite == 0) 0f else (f.faltasRegistradas + f.faltasIncertas).toFloat() / f.limite },
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
             )
-            Text("Marque as faltas no celular; aqui elas aparecem depois de importar o backup.", style = MaterialTheme.typography.bodySmall,
+            Text("Marque as faltas na aba Faltas.", style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp))
         }
     }

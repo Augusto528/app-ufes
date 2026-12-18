@@ -272,7 +272,7 @@ private fun abreviar(nome: String) = nome.split(' ').filter { it.length > 2 || i
 
 /** Card que abre e fecha (a Secao do celular, sem o estado salvo entre telas). */
 @Composable
-private fun Secao(titulo: String, resumo: String, conteudo: @Composable () -> Unit) {
+fun Secao(titulo: String, resumo: String, conteudo: @Composable () -> Unit) {
     var aberta by remember { mutableStateOf(false) }
     CardApp(Modifier.clickable { aberta = !aberta }) {
         Text(titulo, style = MaterialTheme.typography.titleMedium)
