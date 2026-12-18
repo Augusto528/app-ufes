@@ -42,3 +42,9 @@ fun CampoDecimal(rotulo: String, valor: String, mudar: (String) -> Unit, erro: B
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier,
     )
 }
+
+fun crTexto(v: java.math.BigDecimal?) = v?.setScale(2, java.math.RoundingMode.DOWN)?.toPlainString()?.replace('.', ',') ?: "—"
+
+fun tentativaCr(d: br.ufes.appufes.data.Disciplina): br.ufes.appufes.dominio.MotorCR.Tentativa? =
+    if (d.contaNoCr && (d.notaFinal != null || d.situacao == br.ufes.appufes.data.SituacaoDisciplina.REPROVADO_FALTA))
+        br.ufes.appufes.dominio.MotorCR.Tentativa(d.notaFinal ?: java.math.BigDecimal.ZERO, d.creditos) else null
