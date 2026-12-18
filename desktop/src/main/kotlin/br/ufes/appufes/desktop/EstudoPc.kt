@@ -1,7 +1,7 @@
 package br.ufes.appufes.desktop
 
 import br.ufes.appufes.data.SituacaoDisciplina
-import br.ufes.appufes.data.StatusAvaliacao
+import br.ufes.appufes.dominio.StatusAvaliacao
 import br.ufes.appufes.data.configNotas
 import br.ufes.appufes.dominio.AgendaEstudo
 import br.ufes.appufes.dominio.MotorNotas

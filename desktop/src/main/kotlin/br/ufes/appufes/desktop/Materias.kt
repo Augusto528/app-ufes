@@ -174,3 +174,73 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
     }
     if (novoSemestre) DialogoTexto("Novo semestre", listOf("Nome (ex.: 2027/1)"), { novoSemestre = false }) { (nome) -> escopo.launch { escolhido = banco.semestres().criar(nome) } }
 }
+
+@Composable
+private fun Resumo(valor: String, rotulo: String, modifier: Modifier, cor: Color = MaterialTheme.colorScheme.onSurface) {
+    Column(modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).padding(14.dp)) {
+        Text(valor, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = cor, maxLines = 1)
+        Text(rotulo, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+/** CR em destaque, com a projeção (matérias em curso) menor e apagada. */
+@Composable
+private fun CardCr(cr: BigDecimal?, projecao: BigDecimal?) {
+    val base = MaterialTheme.colorScheme.primary
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
+            .background(Brush.linearGradient(listOf(base.copy(alpha = 0.34f), MaterialTheme.colorScheme.surfaceContainer))).padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("CR acumulado", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(crTexto(cr), style = MaterialTheme.typography.displaySmall)
+            if (projecao != null) {
+                val dif = cr?.let { projecao.setScale(2, RoundingMode.DOWN) - it.setScale(2, RoundingMode.DOWN) }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("projeção ${crTexto(projecao)}", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+                    dif?.takeIf { it.signum() != 0 }?.let { d ->
+                        Etiqueta((if (d.signum() > 0) "↑ +" else "↓ ") + d.toPlainString().replace('.', ','), if (d.signum() > 0) Etiquetas.verde else Etiquetas.vermelho)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CardDisciplina(d: Disciplina, r: ResultadoNotas?, f: ResultadoFrequencia?, avs: List<br.ufes.appufes.dominio.ItemAvaliacao>, abrir: () -> Unit) {
+    Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = abrir)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            AnelMedia(r?.mediaParcial, d.mediaAprovacao)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(d.nome, style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                Text(listOfNotNull(d.codigo.ifBlank { null }, plural(d.creditos, "crédito"), "${d.cargaHoraria} h").joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val (texto, cor) = when {
+                    d.situacao != SituacaoDisciplina.CURSANDO -> d.situacao.rotulo to (if (d.situacao == SituacaoDisciplina.APROVADO) Etiquetas.verde else Etiquetas.vermelho)
+                    r == null || r.mediaParcial == null -> "Sem notas" to Etiquetas.azul
+                    r.notaNecessariaNaFinal != null -> "Precisa de ${formatarNota(r.notaNecessariaNaFinal!!)} na final" to Etiquetas.vermelho
+                    r.necessariaNasRestantes != null ->
+                        if (r.necessariaNasRestantes!! > BigDecimal.TEN) "Não passa direto" to Etiquetas.vermelho
+                        else "Precisa de ${textoNecessaria(r.necessariaNasRestantes!!, avs)}" to corDificuldade(r.necessariaNasRestantes!!)
+                    else -> r.situacao.rotulo to Etiquetas.verde
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Etiqueta(texto, cor)
+                    if (d.optativa) {
+                        val linhas = CatalogoCurso.buscar(d.codigo, d.nome)?.siglasLinhas.orEmpty()
+                        if (linhas.isEmpty()) Etiqueta("Optativa", Etiquetas.roxo)
+                        linhas.forEach { Etiqueta(CatalogoCurso.LINHAS[it] ?: it, corDaLinha(it)) }
+                    }
+                }
+                if (f != null) {
+                    val c = when (f.situacao) { SituacaoFrequencia.OK -> MaterialTheme.colorScheme.onSurfaceVariant; SituacaoFrequencia.ATENCAO -> MaterialTheme.colorScheme.tertiary; else -> MaterialTheme.colorScheme.error }
+                    Text("Faltas ${f.faltasRegistradas} h · Presenças ${f.horasPresente} h", color = c, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}

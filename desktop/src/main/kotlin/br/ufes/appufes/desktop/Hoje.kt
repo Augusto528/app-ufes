@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import br.ufes.appufes.data.Aula
 import br.ufes.appufes.data.Avaliacao
 import br.ufes.appufes.data.Aula
 import br.ufes.appufes.data.Disciplina
@@ -100,3 +99,4 @@ private fun LinhaHoje(icone: ImageVector, cor: Color, titulo: String, texto: Str
         Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+private fun abreviarNome(nome: String) = nome.split(' ').filter { it.length > 2 || it.uppercase() == it }

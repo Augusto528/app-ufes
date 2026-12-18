@@ -96,12 +96,12 @@ fun TelaEditarDisciplina(banco: BancoPc, id: Long, semestreId: Long, voltar: () 
         }
     }
 
-    val nota = lerNota(notaFinal)
+    val nota = br.ufes.appufes.ui.telas.lerNota(notaFinal)
     val chNum = cargaHoraria.toIntOrNull() ?: 0
     fun inteiroValido(t: String) = t.isBlank() || (t.toIntOrNull()?.let { it >= 0 } == true)
     val camposInteiros = listOf(creditos, cargaHoraria, aulasPorSemana, duracaoAula, limiteFaltas)
-    val aprovacaoLida = lerNota(mediaAprovacao).getOrNull()
-    val minimaFinalLida = lerNota(mediaMinimaFinal).getOrNull()
+    val aprovacaoLida = br.ufes.appufes.ui.telas.lerNota(mediaAprovacao).getOrNull()
+    val minimaFinalLida = br.ufes.appufes.ui.telas.lerNota(mediaMinimaFinal).getOrNull()
     val valido = nome.isNotBlank() && camposInteiros.all(::inteiroValido) && nota.isSuccess &&
         aprovacaoLida != null && minimaFinalLida != null
 
