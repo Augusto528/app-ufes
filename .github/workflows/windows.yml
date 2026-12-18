@@ -37,7 +37,7 @@ jobs:
         env:
           GOOGLE_PC_ID: ${{ secrets.GOOGLE_PC_ID }}
           GOOGLE_PC_CHAVE: ${{ secrets.GOOGLE_PC_CHAVE }}
-        run: ./gradlew :nucleo:test :desktop:test :desktop:packageMsi --stacktrace
+        run: ./gradlew :nucleo:test :desktop:test :desktop:packageMsi
       - uses: actions/upload-artifact@v4
         continue-on-error: true # cota de armazenamento cheia não pode derrubar o build
         with:
