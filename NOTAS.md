@@ -1,3 +1,4 @@
 Novidades desta versão:
-- Escolha de curso: busca pelo nome, e os nomes dos cursos aparecem certinhos no tema escuro (antes saíam pretos). O mesmo valia para as telas de boas-vindas e do tutorial.
-- Versão para computador (Windows): matérias, notas, faltas, matriz do curso, matrícula, horas complementares, importação do histórico e da oferta em PDF, ícone na bandeja e sincronização com o celular pelo Google Drive. Instalador: ufes-windows.msi.
+- Marca da UFES à sua escolha: em Ajustes › Tema e texto você escolhe entre o brasão (colorido ou preto e branco) e os logos do manual (colorido, preto ou branco). O ícone do app agora usa o brasão da UFES.
+- A função de notas por e-mail (Gmail) ficou escondida. Nada mais pede acesso ao Gmail; o login e a sincronização com o Drive seguem iguais.
+- Versão para computador (Windows) com a cara do celular, com a aba Faltas igual à do celular. Instalador: ufes-v1.1.3-D.msi.
