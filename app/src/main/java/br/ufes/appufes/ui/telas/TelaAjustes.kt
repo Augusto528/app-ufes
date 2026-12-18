@@ -125,7 +125,7 @@ fun TelaAjustes(app: AppUfes) {
     var syncAtivo by remember { mutableStateOf(app.sincronizador.ativo) }
     var gmailLiberado by remember {
         val p = ctx.getSharedPreferences("email_notas", Context.MODE_PRIVATE)
-        mutableStateOf(p.getBoolean("liberado", false) || !p.getString("email", null).isNullOrBlank()) // quem já usava continua vendo
+        mutableStateOf(GMAIL_DISPONIVEL && (p.getBoolean("liberado", false) || !p.getString("email", null).isNullOrBlank())) // quem já usava continua vendo
     }
     var toquesVersao by remember { mutableIntStateOf(0) }
     val conectar = ContaGoogle.conectar { r ->
@@ -423,7 +423,7 @@ fun TelaAjustes(app: AppUfes) {
                 Text("UFES $versao", style = MaterialTheme.typography.titleSmall, modifier = Modifier.clickable {
                     // Sete toques liberam os testes (notas pelo Gmail), para quem o Augusto convidar.
                     toquesVersao++
-                    if (toquesVersao >= 7 && !gmailLiberado) { gmailLiberado = true; ctx.getSharedPreferences("email_notas", Context.MODE_PRIVATE).edit().putBoolean("liberado", true).apply() }
+                    if (GMAIL_DISPONIVEL && toquesVersao >= 7 && !gmailLiberado) { gmailLiberado = true; ctx.getSharedPreferences("email_notas", Context.MODE_PRIVATE).edit().putBoolean("liberado", true).apply() }
                 })
                 if (gmailLiberado) Text("Testes liberados: \"Notas por e-mail\" aparece em Integrações.", style = MaterialTheme.typography.bodySmall, color = br.ufes.appufes.ui.theme.Etiquetas.rosa)
                 Text("Funciona sem internet. Seus dados ficam neste aparelho e, se você ligar a sincronização ou o backup, numa pasta oculta do app no seu Google Drive.")
