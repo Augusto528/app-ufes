@@ -232,3 +232,21 @@ private fun LinhaNota(a: Avaliacao, materia: String, abrirDisciplina: (Long) -> 
         }
     }
 }
+
+/** Links da UFES que o aluno usa sempre; abrem no navegador. */
+@Composable
+fun TelaLinks(voltar: () -> Unit) {
+    val abrir = androidx.compose.ui.platform.LocalUriHandler.current
+    TelaComVoltar("Links da UFES", voltar) { pad ->
+        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 900.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(br.ufes.appufes.dominio.LinksUfes.todos, key = { it.url }) { l ->
+                Card(Modifier.fillMaxWidth().clickable { runCatching { abrir.openUri(l.url) } }) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(l.nome, style = MaterialTheme.typography.titleMedium)
+                        Text(l.descricao, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
