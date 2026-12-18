@@ -87,6 +87,7 @@ private class Tingido(val p: Painter, val cor: Color) : Painter() {
 }
 
 fun main() = application {
+    val brasao = remember { androidx.compose.ui.graphics.painter.BitmapPainter(androidx.compose.ui.res.useResource("icone.png", androidx.compose.ui.res.loadImageBitmap)) }
     var banco by remember { mutableStateOf(Dados.abrir()) }
     var claro by remember { mutableStateOf(prefs.getBoolean("tema_claro", false)) }
     var visivel by remember { mutableStateOf(true) }
@@ -96,7 +97,7 @@ fun main() = application {
     LaunchedEffect(banco) { while (true) { resumo = runCatching { resumoBandeja(banco) }.getOrDefault(resumo); delay(60_000) } }
     fun sair() { banco.close(); exitApplication() }
     Tray(
-        icon = Tingido(rememberVectorPainter(Icons.Outlined.School), VERDE), state = bandeja,
+        icon = brasao, state = bandeja,
         tooltip = "UFES" + resumo.firstOrNull()?.let { "\n$it" }.orEmpty(),
         onAction = { visivel = true },
         menu = {
@@ -115,7 +116,7 @@ fun main() = application {
                 prefs.putBoolean("avisou_bandeja", true)
             }
         },
-        visible = visivel,
+        visible = visivel, icon = brasao,
         // O instalador (jpackage) informa a versão; "-D" = desktop, o celular usa "-A".
         title = "UFES ${System.getProperty("jpackage.app-version") ?: "dev"}-D", state = rememberWindowState(width = 1200.dp, height = 800.dp),
     ) {
