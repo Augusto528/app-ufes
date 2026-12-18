@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Card
@@ -128,6 +129,7 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
             NavigationRailItem(aba == 1, { aba = 1 }, { Icon(Icons.Outlined.School, null) }, label = { Text("Curso") })
             NavigationRailItem(aba == 3, { aba = 3 }, { Icon(Icons.Outlined.CalendarMonth, null) }, label = { Text("Matrícula") })
             NavigationRailItem(aba == 2, { aba = 2 }, { Icon(Icons.Outlined.EmojiEvents, null) }, label = { Text("Horas") })
+            NavigationRailItem(aba == 4, { aba = 4 }, { Icon(Icons.Outlined.Link, null) }, label = { Text("Links") })
             NavigationRailItem(importando, { importando = true }, { Icon(Icons.Outlined.FileOpen, null) }, label = { Text("Importar") })
             NavigationRailItem(false, { mudarTema(!claro) }, { Icon(if (claro) Icons.Outlined.DarkMode else Icons.Outlined.LightMode, null) },
                 label = { Text(if (claro) "Escuro" else "Claro") })
@@ -138,6 +140,7 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
                 0 -> materiaAberta?.let { TelaDisciplina(banco, it) { materiaAberta = null } } ?: Materias(banco) { materiaAberta = it }
                 1 -> Matriz(banco)
                 2 -> Horas(banco)
+                4 -> Links()
                 else -> TelaMatricula(banco)
             }
         }

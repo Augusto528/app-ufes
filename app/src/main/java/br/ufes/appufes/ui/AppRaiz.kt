@@ -114,6 +114,7 @@ fun AppRaiz(app: AppUfes, atalho: String? = null, atalhoUsado: () -> Unit = {}) 
             composable(Destino.AJUSTES.rota) { TelaAjustes(app) }
             composable(Destino.FALTAS.rota) { TelaFaltas(app.banco, abrirDisciplina = { id -> nav.navigate("materia/$id") }) }
             composable("busca") { br.ufes.appufes.ui.telas.TelaBusca(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
+            composable("links") { br.ufes.appufes.ui.telas.TelaLinks { nav.popBackStack() } }
             composable("estudo") { br.ufes.appufes.ui.telas.TelaEstudo(app.banco) { nav.popBackStack() } }
             composable("lancar") { br.ufes.appufes.ui.telas.TelaLancarNotas(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
             composable("anexos") { br.ufes.appufes.ui.telas.TelaAnexos(app.banco) { nav.popBackStack() } }
