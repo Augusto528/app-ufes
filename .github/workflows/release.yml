@@ -28,9 +28,11 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          VERSION_CODE: ${{ github.run_number }}
         run: |
           export VERSION_NAME="${GITHUB_REF_NAME#publicar/}"
+          # versionCode pela versão (vX.Y.Z → X*10000+Y*100+Z): run_number reiniciou no repo novo e ficou menor que o instalado
+          IFS=. read -r MA MI PA <<< "${VERSION_NAME#v}"
+          export VERSION_CODE=$((10#$MA * 10000 + 10#$MI * 100 + 10#${PA%%-*}))
           ./gradlew testDebugUnitTest assembleRelease
           cp app/build/outputs/apk/release/app-release.apk "ufes-${VERSION_NAME}-A.apk" # A = Android
           # Pacote para a Play Store (sem atualização própria); fica como artefato do workflow.
