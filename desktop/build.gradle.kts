@@ -12,13 +12,24 @@ plugins {
 kotlin { jvmToolchain(17) }
 
 // Entidades e DAOs do app (Kotlin puro + Room). Arquivo novo com @Entity/@Dao no app: acrescentar aqui.
-val dadosDoApp = listOf("Entidades.kt", "Daos.kt", "Conversores.kt", "Categorias.kt", "Extras.kt", "Frequencia.kt", "Historico.kt", "Oferta.kt", "PlanoEnsino.kt", "PlanoHistorico.kt")
+val dadosDoApp = listOf("Entidades.kt", "Daos.kt", "Conversores.kt", "Categorias.kt", "Extras.kt", "Frequencia.kt", "Historico.kt", "Oferta.kt", "PlanoEnsino.kt", "PlanoHistorico.kt", "DriveApi.kt")
 // Copia só esses arquivos (o KSP ignora filtros de include e pegaria os arquivos Android da pasta).
 val copiarDados by tasks.registering(Sync::class) {
     from(rootDir.resolve("app/src/main/java/br/ufes/appufes/data")) { dadosDoApp.forEach { include(it) } }
     into(layout.buildDirectory.dir("dadosDoApp/br/ufes/appufes/data"))
 }
 sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("dadosDoApp")).builtBy(copiarDados)) }
+
+// Cliente OAuth "App para computador" (login Google para o Drive): vem de variáveis de ambiente, fora do código.
+val configGoogle by tasks.registering {
+    val saida = layout.buildDirectory.dir("google")
+    val id = System.getenv("GOOGLE_PC_ID").orEmpty()
+    val chave = System.getenv("GOOGLE_PC_CHAVE").orEmpty()
+    inputs.property("id", id); inputs.property("chave", chave)
+    outputs.dir(saida)
+    doLast { saida.get().file("google.properties").asFile.apply { parentFile.mkdirs() }.writeText("id=$id\nchave=$chave\n") }
+}
+sourceSets.main { resources.srcDir(files(layout.buildDirectory.dir("google")).builtBy(configGoogle)) }
 tasks.matching { it.name == "kspKotlin" || it.name == "compileKotlin" }.configureEach { dependsOn(copiarDados) }
 
 dependencies {

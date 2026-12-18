@@ -1,8 +1,17 @@
 name: App de PC (Windows)
 
+# Minutos do Windows contam em dobro: roda nas publicações e só nos PRs que mexem no PC ou no que ele usa.
 on:
   push:
+    branches: ["publicar/v*"]
   pull_request:
+    paths:
+      - "desktop/**"
+      - "nucleo/**"
+      - "app/src/main/java/br/ufes/appufes/data/**"
+      - "gradle/**"
+      - "*.kts"
+      - ".github/workflows/windows.yml"
 
 permissions:
   contents: write
@@ -17,7 +26,17 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Versão do instalador
+        # MSI só aceita versão numérica: publicar/v1.1.1 vira 1.1.1 (sem "-beta…").
+        if: startsWith(github.ref, 'refs/heads/publicar/v')
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#publicar/v}"
+          echo "VERSAO_PC=${V%%-*}" >> "$GITHUB_ENV"
       - name: Testes das regras e instalador
+        env:
+          GOOGLE_PC_ID: ${{ secrets.GOOGLE_PC_ID }}
+          GOOGLE_PC_CHAVE: ${{ secrets.GOOGLE_PC_CHAVE }}
         run: ./gradlew :nucleo:test :desktop:test :desktop:packageMsi --stacktrace
       - uses: actions/upload-artifact@v4
         continue-on-error: true # cota de armazenamento cheia não pode derrubar o build
@@ -25,12 +44,15 @@ jobs:
           name: ufes-windows-msi
           path: desktop/build/compose/binaries/main/msi/*.msi
           retention-days: 3
-      - name: Pôr o instalador na versão mais nova
-        # A cota de artefatos costuma estar cheia: no main, o .msi vai junto da release mais nova (ufes-windows.msi).
-        if: github.ref == 'refs/heads/main'
+      - name: Pôr o instalador na release da versão
+        # A cota de artefatos costuma estar cheia: o .msi vai junto da release (ufes-windows.msi).
+        # Só nas publicações: o release.yml cria a release no mesmo push, então espera ela aparecer (até 30 min).
+        if: startsWith(github.ref, 'refs/heads/publicar/v')
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          T="${GITHUB_REF_NAME#publicar/}"
+          for i in $(seq 60); do gh release view "$T" >/dev/null 2>&1 && break; sleep 30; done
           cp desktop/build/compose/binaries/main/msi/*.msi ufes-windows.msi
-          gh release upload "$(gh release view --json tagName -q .tagName)" ufes-windows.msi --clobber
+          gh release upload "$T" ufes-windows.msi --clobber

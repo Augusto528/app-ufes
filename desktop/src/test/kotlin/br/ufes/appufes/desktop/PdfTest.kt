@@ -41,3 +41,16 @@ class BandejaTest {
         b.close()
     }
 }
+
+class SyncPcTest {
+    @Test fun assinaturaMudaSoComOsDados() = runBlocking {
+        val b = Dados.abrir(File.createTempFile("sync", ".db").apply { delete() })
+        val vazio = SyncPc.assinatura(b)
+        assertEquals(vazio, SyncPc.assinatura(b))
+        b.semestres().criar("2026/2")
+        val com = SyncPc.assinatura(b)
+        assertTrue(com != vazio)
+        assertEquals(com, SyncPc.assinatura(b))
+        b.close()
+    }
+}
