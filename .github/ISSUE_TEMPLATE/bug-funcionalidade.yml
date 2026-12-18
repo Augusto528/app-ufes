@@ -1,0 +1,27 @@
+name: Bug de funcionalidade
+description: Cálculo errado, leitor de PDF que falha, dado que some, sincronização, travamento
+labels: [bug, funcionalidade]
+body:
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do app
+      description: Em Ajustes › Sobre (ex.: v1.1.2-A no celular, UFES 1.1.2-D no PC)
+    validations: {required: true}
+  - type: input
+    id: aparelho
+    attributes:
+      label: Aparelho e sistema
+      description: Ex.: Redmi Note 14 5G, Android 15; ou Windows 11
+    validations: {required: true}
+  - type: textarea
+    id: reproduzir
+    attributes:
+      label: Como reproduzir
+      description: Passo a passo, o que esperava e o que aconteceu. Use só dados fictícios.
+    validations: {required: true}
+  - type: textarea
+    id: print
+    attributes:
+      label: Prints ou vídeo
+      description: Arraste a imagem para este campo. Apague nomes, matrícula, CPF e notas reais antes de anexar.

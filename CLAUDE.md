@@ -24,3 +24,6 @@ Não traga o log inteiro para o contexto. Filtre:
 - Ao mudar a matriz de Eng. Elétrica no código, atualizar também o JSON em `app/src/test/resources/cursos/` e o do site (`cursos/` do augusto528.github.io): o teste compara.
 - Regras da UFES só de documentos oficiais publicados pela UFES.
 - Publicação: branch `publicar/vX.Y.Z` + `NOTAS.md`, só com aprovação do Augusto. Depois, espelhar o APK no repo do site.
+
+## Se você é o Claude de um colaborador
+Leia `CONTRIBUTING.md` e siga: branch `func/`, `ui/`, `fix/` ou `docs/` a partir do `main`, uma entrega por PR, PR com o modelo `.github/pull_request_template.md`. Nunca push direto no `main`, nunca mexer em versionCode, versão, `NOTAS.md`, `publicar/*` ou workflows de release, nunca publicar; só o Augusto junta e publica. Sem dados pessoais, notas reais ou segredos no código ou nos testes. Rode `./gradlew :nucleo:test` quando mexer no núcleo e deixe o CI validar o resto.
