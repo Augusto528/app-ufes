@@ -99,4 +99,6 @@ private fun LinhaHoje(icone: ImageVector, cor: Color, titulo: String, texto: Str
         Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-private fun abreviarNome(nome: String) = nome.split(' ').filter { it.length > 2 || it.uppercase() == it }
+/** Nome curto: "Circuitos Elétricos II" vira "Circ. Elét. II" (igual ao do celular). */
+fun abreviarNome(nome: String) = nome.split(' ').filter { it.length > 2 || it.uppercase() == it }
+    .joinToString(" ") { if (it.length > 6 && it.uppercase() != it) it.take(4) + "." else it }
