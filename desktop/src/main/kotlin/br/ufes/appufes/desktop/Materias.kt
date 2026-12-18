@@ -180,7 +180,7 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
         sugestao = { d -> resultados[d.id]?.let { it.notaFinal ?: it.mediaParcial } },
         historico = tentativas, crAtual = cr, fechar = { simular = false },
     )
-    if (verResumo && sem != null) br.ufes.appufes.ui.telas.ResumoSemestre(sem, semestres, ativas, todas, resultados, frequencias) { verResumo = false }
+    if (verResumo && sem != null) ResumoSemestre(sem, semestres, ativas, todas, resultados, frequencias) { verResumo = false }
     if (novoSemestre) DialogoTexto("Novo semestre", listOf("Nome (ex.: 2027/1)"), { novoSemestre = false }) { (nome) -> escopo.launch { escolhido = banco.semestres().criar(nome) } }
 }
 
