@@ -1,0 +1,40 @@
+Universidade Federal do Espírito Santo
+Coeficiente de Rendimento Acumulado: 7.56 	Coeficiente de Rendimento Normalizado: 5.71
+2025/1
+Código Disciplina CRED CHS 	Média 	Situação 	Estrutura curricular 	Titulação / Docente
+ELE15923 INTRODUÇÃO À ENGENHARIA 2 	30 	07,40 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+ELÉTRICA 	SOBRENOME
+ELE15924 PRÁTICAS DE LABORATÓRIO 1 	30 	08,90 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+INF15927 PROGRAMAÇÃO I 3 	60 	07,75 	AP 	Disciplinas Obrigatórias 	Mestrado : DOCENTE
+MAT15925 CÁLCULO I 6 	90 	06,20 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+QUI15926 QUÍMICA PARA ENGENHARIA 4 	60 	09,10 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+QUI15928 LABORATÓRIO DE QUÍMICA PARA 1 	30 	08,35 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+ENGENHARIA 	SOBRENOME
+2025/2
+Código Disciplina CRED CHS 	Média 	Situação 	Estrutura curricular 	Titulação / Docente
+ELE15929 DESENHO ASSISTIDO POR 2 	30 	07,05 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+COMPUTADOR
+FIS13696 FÍSICA I 4 	60 	05,90 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+HID15930 FUNDAMENTOS DE ENGENHARIA 2 	45 	08,45 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+AMBIENTAL
+INF15933 PROGRAMAÇÃO ORIENTADA A 3 	60 	07,30 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+OBJETOS 	SOBRENOME
+MAT15931 CÁLCULO II 4 	60 	06,80 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+MAT15932 ÁLGEBRA LINEAR 4 	60 	08,70 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+STA15932 PROBABILIDADE E ESTATÍSTICA 4 	60 	07,95 	AP 	Disciplinas Obrigatórias 	Mestrado : DOCENTE
+2026/1
+Código Disciplina CRED CHS 	Média 	Situação 	Estrutura curricular 	Titulação / Docente
+ELE15934 CIRCUITOS ELÉTRICOS I 4 	75 	08,60 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+ELE15935 CIRCUITOS LÓGICOS 3 	60 	07,25 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+	Este documento pode ser autenticado pelo QR Code ou no site autenticar.ufes.br
+Av. Fernando Ferrari, 514 - Campus Universitário Alaor de Queiroz Araújo - Goiabeiras, Vitória/ES - CEP 29075-910 	Página 1 	 de 3
+Universidade Federal do Espírito Santo
+	SOBRENOME
+ELE15938 METODOLOGIA DA PESQUISA 2 	30 	09,40 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+CIENTÍFICA
+FIS13735 FÍSICA II 4 	60 	06,55 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+FIS13737 FÍSICA EXPERIMENTAL I 1 	30 	07,80 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+MAT15936 CÁLCULO III 4 	60 	08,15 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+MAT15937 CÁLCULO IV 4 	60 	07,10 	AP 	Disciplinas Obrigatórias 	Doutorado : DOCENTE
+Estrutura curricular: Versão do curso: 2022 	CHS total: 4150
+	

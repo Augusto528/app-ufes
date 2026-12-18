@@ -1,0 +1,309 @@
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 1/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+ELE15923 - INTRODUÇÃO À ENGENHARIA
+1 30 06.1 N 1 M 45 0 45 Ter 11:00 13:00
+ELÉTRICA
+1 ELE15924 - PRÁTICAS DE LABORATÓRIO 30 06.1 N 1 M 10 0 10 Qua 11:00 13:00
+1 30 06.2 N 1 M 10 0 10 Qua 11:00 13:00
+1 30 06.3 N 1 M 10 0 10 Sex 11:00 13:00
+1 30 06.4 N 1 M 10 0 10 Sex 11:00 13:00
+1 INF15927 - PROGRAMAÇÃO I 60 06.1 N 1 M 25 0 25 Ter 09:00 11:00 WELLINGTON GASPERACCO
+1 60 06.1 N 1 M 25 0 25 Qui 09:00 11:00 WELLINGTON GASPERACCO
+1 60 06.2 N 1 M 25 0 25 Ter 09:00 11:00 BERILHES BORGES GARCIA
+1 60 06.2 N 1 M 25 0 25 Qui 09:00 11:00 BERILHES BORGES GARCIA
+1 MAT15925 - CÁLCULO I 90 06.1 N 1 M 45 0 45 Seg 09:00 11:00
+1 90 06.1 N 1 M 45 0 45 Qua 09:00 11:00
+1 90 06.1 N 1 M 45 0 45 Sex 09:00 11:00
+1 QUI15926 - QUÍMICA PARA ENGENHARIA 60 06.1 N 1 M 45 0 45 Qua 07:00 09:00
+1 60 06.1 N 1 M 45 0 45 Sex 07:00 09:00
+QUI15928 - LABORATÓRIO DE QUÍMICA PARA
+1 30 06.1 N 1 A 20 0 20 Ter 07:00 09:00 MAYARA DA SILVA
+ENGENHARIA
+1 30 06.2 N 1 A 20 0 20 Qui 07:00 09:00 MAYARA DA SILVA
+ELE15929 - DESENHO ASSISTIDO POR
+2 30 06.1 N 1 M 40 0 40 Qui 17:00 19:00
+COMPUTADOR
+2 FIS13696 - FÍSICA I 60 06.1 N 1 M 40 0 40 Seg 15:00 17:00
+2 60 06.1 N 1 M 40 0 40 Qua 15:00 17:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 2/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+HID15930 - FUNDAMENTOS DE ENGENHARIA
+2 45 06.1 N 1 M 40 0 40 Sex 13:00 15:00 FLAVIO VASSALLO MATTOS
+AMBIENTAL
+2 45 06.1 N 1 M 40 0 40 Sex 15:00 16:00 FLAVIO VASSALLO MATTOS
+INF15933 - PROGRAMAÇÃO ORIENTADA A
+2 60 06.1 N 1 M 40-15 0 25 Seg 17:00 19:00 WELLINGTON GASPERACCO
+OBJETOS
+2 60 06.1 N 1 M 40-15 0 25 Qua 17:00 19:00 WELLINGTON GASPERACCO
+2 60 06.2 N 1 M 40-20 0 20 Seg 17:00 19:00 WELLINGTON GASPERACCO
+2 60 06.2 N 1 M 40-20 0 20 Qua 17:00 19:00 WELLINGTON GASPERACCO
+2 MAT15931 - CÁLCULO II 60 06.1 N 1 M 45 0 45 Seg 13:00 15:00
+2 60 06.1 N 1 M 45 0 45 Qua 13:00 15:00
+2 MAT15932 - ÁLGEBRA LINEAR 60 06.1 N 1 M 45 0 45 Ter 15:00 17:00
+2 60 06.1 N 1 M 45 0 45 Qui 15:00 17:00
+2 STA15932 - PROBABILIDADE E ESTATÍSTICA 60 06.1 N 1 M 40 0 40 Ter 13:00 15:00 ALEXANDRE LOUREIROS RODRIGUES
+2 60 06.1 N 1 M 40 0 40 Qui 13:00 15:00 ALEXANDRE LOUREIROS RODRIGUES
+3 ELE15934 - CIRCUITOS ELÉTRICOS I 75 06.1 N 1 M 15 0 15 Ter 09:00 11:00
+3 75 06.1 N 1 M 15 0 15 Ter 11:00 12:00
+3 75 06.1 N 1 M 15 0 15 Qui 09:00 11:00
+3 75 06.2 N 1 M 15 0 15 Ter 09:00 11:00
+3 75 06.2 N 1 M 15 0 15 Qui 09:00 11:00
+3 75 06.2 N 1 M 15 0 15 Qui 11:00 12:00
+3 ELE15935 - CIRCUITOS LÓGICOS 60 06.1 N 1 M 20 0 20 Seg 07:00 09:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 3/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+3 60 06.1 N 1 M 20 0 20 Qua 07:00 09:00
+3 60 06.2 N 1 M 20 0 20 Seg 07:00 09:00
+3 60 06.2 N 1 M 20 0 20 Sex 07:00 09:00
+ELE15938 - METODOLOGIA DA PESQUISA
+3 30 06.1 N 1 M 45 0 45 Sex 09:00 11:00
+CIENTÍFICA
+3 FIS13735 - FÍSICA II 60 06.1 N 1 M 40 0 40 Seg 11:00 13:00
+3 60 06.1 N 1 M 40 0 40 Qua 11:00 13:00
+3 FIS13737 - FÍSICA EXPERIMENTAL I 30 06.1 N 1 M 15 0 15 Qua 07:00 09:00
+3 30 06.2 N 1 M 15 0 15 Sex 07:00 09:00
+3 MAT15936 - CÁLCULO III 60 06.1 N 1 M 45 0 45 Ter 07:00 09:00
+3 60 06.1 N 1 M 45 0 45 Qui 07:00 09:00
+3 MAT15937 - CÁLCULO IV 60 06.1 N 1 M 45 0 45 Seg 09:00 11:00
+3 60 06.1 N 1 M 45 0 45 Qua 09:00 11:00
+4 ELE15940 - CIRCUITOS ELÉTRICOS II 75 06.1 N 1 M 20 0 20 Seg 15:00 17:00
+4 75 06.1 N 1 M 20 0 20 Ter 17:00 18:00
+4 75 06.1 N 1 M 20 0 20 Qua 15:00 17:00
+4 75 06.2 N 1 M 20 0 20 Seg 15:00 17:00
+4 75 06.2 N 1 M 20 0 20 Ter 18:00 19:00
+4 75 06.2 N 1 M 20 0 20 Qua 15:00 17:00
+4 ELE15941 - ELETROMAGNETISMO I 60 06.1 N 1 M 40 0 40 Ter 15:00 17:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 4/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+4 60 06.1 N 1 M 40 0 40 Qui 15:00 17:00
+4 ELE15942 - SISTEMAS EMBARCADOS I 90 06.1 N 1 M 14 0 14 Seg 13:00 15:00
+4 90 06.1 N 1 M 14 0 14 Qua 13:00 15:00
+4 90 06.1 N 1 M 14 0 14 Sex 15:00 17:00
+4 90 06.2 N 1 M 14 0 14 Seg 13:00 15:00
+4 90 06.2 N 1 M 14 0 14 Qua 13:00 15:00
+4 90 06.2 N 1 M 14 0 14 Sex 17:00 19:00
+4 FIS14461 - FÍSICA IV 60 06.1 N 1 M 40 0 40 Seg 17:00 19:00
+4 60 06.1 N 1 M 40 0 40 Qua 17:00 19:00
+4 INF15939 - ALGORITMOS NUMÉRICOS 60 06.1 N 1 M 40-10 0 30 Ter 13:00 15:00 SAULO BORTOLON
+4 60 06.1 N 1 M 40-10 0 30 Qui 13:00 14:00 SAULO BORTOLON
+4 60 06.1 N 1 M 40-10 0 30 Qui 14:00 15:00 SAULO BORTOLON
+MAT09590 - Introdução às Variáveis
+4 30 06.1 N 1 M 40 0 40 Sex 13:00 15:00
+Complexas
+5 ELE15943 - ELETRÔNICA BÁSICA I 90 06.1 N 1 M 14 0 14 Ter 09:00 11:00
+5 90 06.1 N 1 M 14 0 14 Ter 11:00 13:00
+5 90 06.1 N 1 M 14 0 14 Qui 11:00 13:00
+5 90 06.2 N 1 M 14 0 14 Ter 11:00 13:00
+5 90 06.2 N 1 M 14 0 14 Qui 09:00 11:00
+5 90 06.2 N 1 M 14 0 14 Qui 11:00 13:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 5/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+5 ELE15944 - ELETROMAGNETISMO II 60 06.1 N 1 M 40 0 40 Seg 09:00 11:00
+5 60 06.1 N 1 M 40 0 40 Qua 09:00 11:00
+ELE15945 - LABORATÓRIO DE
+5 30 06.1 N 1 M 15 0 15 Seg 07:00 09:00
+ELETROMAGNETISMO
+5 30 06.2 N 1 M 15 0 15 Sex 09:00 11:00
+ELE15946 - CONVERSÃO ELETROMECÂNICA
+5 90 06.1 N 1 M 10 0 10 Ter 07:00 09:00
+DE ENERGIA
+5 90 06.1 N 1 M 10 0 10 Ter 09:00 11:00
+5 90 06.1 N 1 M 10 0 10 Qui 07:00 09:00
+5 90 06.2 N 1 M 10 0 10 Ter 07:00 09:00
+5 90 06.2 N 1 M 10 0 10 Qua 07:00 09:00
+5 90 06.2 N 1 M 10 0 10 Qui 07:00 09:00
+5 90 06.3 N 1 M 10 0 10 Ter 07:00 09:00
+5 90 06.3 N 1 M 10 0 10 Qui 07:00 09:00
+5 90 06.3 N 1 M 10 0 10 Qui 09:00 11:00
+5 ELE15947 - SINAIS E SISTEMAS 60 06.1 N 1 M 40 0 40 Qua 11:00 13:00
+5 60 06.1 N 1 M 40 0 40 Sex 11:00 13:00
+ELE15948 - PROJETO EXTENSIONISTA
+5 60 06.1 N 1 M 40 0 40 Seg 11:00 12:00
+INTEGRADO I
+5 60 06.1 N 1 M 40 0 40 Ter 13:00 16:00
+6 ELE15949 - ELETRÔNICA BÁSICA II 90 06.1 N 1 M 40 0 40 Seg 17:00 19:00
+6 90 06.1 N 1 M 40 0 40 Qua 17:00 19:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 6/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+6 90 06.1 N 1 M 40 0 40 Sex 13:00 15:00
+6 ELE15950 - MÁQUINAS ELÉTRICAS 90 06.1 N 1 M 8 0 8 Ter 15:00 17:00
+6 90 06.1 N 1 M 8 0 8 Ter 17:00 19:00
+6 90 06.1 N 1 M 8 0 8 Qui 15:00 17:00
+6 90 06.2 N 1 M 8 0 8 Ter 15:00 17:00
+6 90 06.2 N 1 M 8 0 8 Qui 15:00 17:00
+6 90 06.2 N 1 M 8 0 8 Qui 17:00 19:00
+6 90 06.3 N 1 M 8 0 8 Ter 15:00 17:00
+6 90 06.3 N 1 M 8 0 8 Qui 15:00 17:00
+6 90 06.3 N 1 M 8 0 8 Sex 15:00 17:00
+6 90 06.4 N 1 M 8 0 8 Ter 15:00 17:00
+6 90 06.4 N 1 M 8 0 8 Qui 15:00 17:00
+6 90 06.4 N 1 M 8 0 8 Sex 17:00 19:00
+ELE15951 - ANÁLISE E MODELAGEM DE
+6 60 06.1 N 2 M 20 0 20 Ter 13:00 15:00
+SISTEMAS DINÂMICOS
+6 60 06.1 N 2 M 20 0 20 Qui 13:00 15:00
+6 ELE15952 - PRINCÍPIOS DE COMUNICAÇÕES 75 06.1 N 1 M 15 0 15 Seg 13:00 15:00
+6 75 06.1 N 1 M 15 0 15 Ter 17:00 18:00
+6 75 06.1 N 1 M 15 0 15 Qua 13:00 15:00
+6 75 06.2 N 1 M 15 0 15 Seg 13:00 15:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 7/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+6 75 06.2 N 1 M 15 0 15 Qua 13:00 15:00
+6 75 06.2 N 1 M 15 0 15 Qui 17:00 18:00
+6 EPR15953 - PRINCÍPIOS DE ECONOMIA 60 06.1 N 1 M 40 0 40 Seg 15:00 17:00 JOAO JOSE FERREIRA SIMOES
+6 60 06.1 N 1 M 40 0 40 Qua 15:00 17:00 JOAO JOSE FERREIRA SIMOES
+ELE15954 - FILTROS ANALÓGICOS E
+7 60 06.1 N 1 M 40 0 40 Ter 07:00 09:00
+DIGITAIS
+7 60 06.1 N 1 M 40 0 40 Qui 07:00 09:00
+ELE15955 - GERAÇÃO, TRANSMISSÃO E
+7 60 06.1 N 1 M 40 0 40 Seg 07:00 09:00
+DISTRIBUIÇÃO
+7 60 06.1 N 1 M 40 0 40 Qua 07:00 09:00
+7 ELE15956 - SISTEMAS REALIMENTADOS 60 06.1 N 1 M 40 0 40 Ter 09:00 11:00
+7 60 06.1 N 1 M 40 0 40 Qui 09:00 11:00
+7 ELE15957 - LABORATÓRIO DE CONTROLE 30 06.1 N 1 M 8 0 8 Ter 11:00 13:00
+7 30 06.2 N 1 M 8 0 8 Qua 11:00 13:00
+7 30 06.3 N 1 M 8 0 8 Qui 11:00 13:00
+ELE15958 - SISTEMAS E REDES DE
+7 60 06.1 N 1 M 40 0 40 Seg 09:00 11:00
+COMUNICAÇÃO
+7 60 06.1 N 1 M 40 0 40 Qua 09:00 11:00
+ELE15959 - PROJETO EXTENSIONISTA
+7 60 06.1 N 1 M 40 0 40 Seg 11:00 12:00
+INTEGRADO II
+7 60 06.1 N 1 M 40 0 40 Qui 13:00 16:00
+8 ELE10820 - Estágio Supervisionado 300 06.1 1 M 0 0 0
+8 ELE15960 - ELETRÔNICA DE POTÊNCIA I 60 06.1 N 1 M 8 0 8 Seg 13:00 16:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 8/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+8 60 06.1 N 1 M 8 0 8 Qua 13:00 14:00
+8 60 06.2 N 1 M 8 0 8 Seg 13:00 16:00
+8 60 06.2 N 1 M 8 0 8 Qua 14:00 15:00
+8 60 06.3 N 1 M 8 0 8 Seg 13:00 16:00
+8 60 06.3 N 1 M 8 0 8 Seg 16:00 17:00
+ELE15961 - INSTALAÇÕES ELÉTRICAS
+8 75 06.1 N 1 M 40 0 40 Seg 17:00 18:00
+PREDIAIS
+8 75 06.1 N 1 M 40 0 40 Ter 13:00 15:00
+8 75 06.1 N 1 M 40 0 40 Qui 13:00 15:00
+ELE15962 - ANÁLISE DE SISTEMAS
+8 60 06.1 N 1 M 40 0 40 Ter 15:00 17:00
+ELÉTRICOS DE POTÊNCIA I
+8 60 06.1 N 1 M 40 0 40 Qui 15:00 17:00
+8 EPR12990 - Engenharia Econômica 60 06.1 N 1 M 40 0 40 Qua 15:00 19:00 GREGORIO COELHO DE MORAIS NETO
+8 EPR15963 - Gestão Empresarial 60 06.1 N 1 M 40 0 40 Ter 17:00 19:00 FRANCISCO ESTEVAO COTA
+8 60 06.1 N 1 M 40 0 40 Qui 17:00 19:00 FRANCISCO ESTEVAO COTA
+HID15964 - Higiene e Segurança do
+8 45 06.1 N 1 M 40 0 40 Sex 13:00 16:00 FLAVIO VASSALLO MATTOS
+Trabalho
+9 ELE08552 - Projeto de Graduação I 30 06.1 1 M 20 0 20 Seg 11:00 13:00
+ELE15965 - GESTÃO E EFICIÊNCIA
+9 60 06.1 N 1 M 40 0 40 Seg 09:00 11:00
+ENERGÉTICA
+9 60 06.1 N 1 M 40 0 40 Qua 09:00 11:00
+ELE15966 - TRABALHO DE CONCLUSÃO DE
+9 30 06.1 N 1 M 20 0 20 Qua 11:00 13:00
+CURSO I
+ELE15967 - INSTALAÇÕES ELÉTRICAS
+9 60 06.1 N 1 M 40 0 40 Ter 09:00 11:00
+INDUSTRIAIS
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 9/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+9 60 06.1 N 1 M 40 0 40 Qui 09:00 11:00
+ELE15968 - PROJETO EXTENSIONISTA
+9 60 06.1 N 1 M 40 0 40 Seg 11:00 12:00
+INTEGRADO III
+9 60 06.1 N 1 M 40 0 40 Sex 09:00 12:00
+ELE16033 - ESTÁGIO SUPERVISIONADO
+9 300 06.1 N 1 M 0 0 0
+OBRIGATÓRIO
+10 ELE08553 - Projeto de Graduação II 30 06.1 1 M 40 0 40
+ELE15970 - TRABALHO DE CONCLUSÃO DE
+10 60 06.1 N 1 M 40 0 40
+CURSO II
+EPR15969 - ASPECTOS LEGAIS E ÉTICOS DA
+10 60 06.1 N 1 M 40 0 40 Seg 13:00 15:00 RITA DE CASSIA FERONI
+ENGENHARIA
+10 60 06.1 N 1 M 40 0 40 Qua 13:00 15:00 RITA DE CASSIA FERONI
+ELE15971 - REDES DE COMPUTADORES E DE
+60 06.1 N 1 M 15 0 15 Seg 15:00 17:00
+AUTOMAÇÃO
+60 06.1 N 1 M 15 0 15 Qua 15:00 17:00
+ELE15983 - VISÃO COMPUTACIONAL 60 06.1 N 1 M 15 0 15 Ter 11:00 13:00
+60 06.1 N 1 M 15 0 15 Qui 11:00 13:00
+ELE15986 - ROBÓTICA MÓVEL 60 06.1 N 1 M 15 0 15 Seg 07:00 09:00
+60 06.1 N 1 M 15 0 15 Qua 07:00 09:00
+ELE15991 - TRANSMISSÃO DE ENERGIA
+60 06.1 N 1 M 15 0 15 Ter 11:00 13:00
+ELÉTRICA
+60 06.1 N 1 M 15 0 15 Qui 11:00 13:00
+ELE15998 - OTIMIZAÇÃO EM SISTEMAS DE
+60 06.1 N 1 M 15 0 15 Ter 13:00 15:00
+ENERGIA ELÉTRICA
+60 06.1 N 1 M 15 0 15 Qui 13:00 14:00
+60 06.1 N 1 M 15 0 15 Qui 14:00 15:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa
+Relatório Oferta - [06] Engenharia Elétrica | 2027 | 1º Semestre 09/12/2026 13:56:03 Página 10/10
+Vagas Horários
+Período Disciplina CH Turma Escopo Situação Docente
+Ofertadas Ocupadas Disponíveis Dia Início Fim
+ELE16003 - PROJETO DE SISTEMAS DE
+60 06.1 N 1 M 20 0 20 Ter 07:00 09:00
+AUTOMAÇÃO INDUSTRIAL
+60 06.1 N 1 M 20 0 20 Qui 07:00 09:00
+ELE16010 - SISTEMAS EMBARCADOS II 60 06.1 N 1 M 15 0 15 Ter 15:00 17:00
+60 06.1 N 1 M 15 0 15 Ter 17:00 19:00
+ELE16011 - SISTEMAS DIGITAIS 60 06.1 N 1 M 10 0 10 Ter 13:00 15:00
+60 06.1 N 1 M 10 0 10 Qui 13:00 15:00
+ELE16012 - MICROELETRÔNICA 45 06.1 N 2 M 15 0 15 Sex 13:00 16:00
+ELE17120 - PROCESSAMENTO DIGITAL DE
+60 06.1 N 1 M 15 0 15 Seg 15:00 17:00
+IMAGENS
+60 06.1 N 1 M 15 0 15 Qua 15:00 16:00
+60 06.1 N 1 M 15 0 15 Qua 16:00 17:00
+ELE17126 - PRINCÍPIOS DE AUTOMAÇÃO
+60 06.1 N 1 M 10 0 10 Seg 07:00 09:00
+INDUSTRIAL
+60 06.1 N 1 M 10 0 10 Qua 07:00 09:00
+ELE17129 - ESTATÍSTICA APLICADA A
+60 06.1 N 1 M 10 0 10 Ter 17:00 19:00
+PROCESSOS INDUSTRIAIS
+60 06.1 N 1 M 10 0 10 Qui 17:00 19:00
+Escopo: [1] - Exclusivo para alunos do curso [2] - Para alunos que tenham a disciplina no currículo [3] - Para qualquer aluno [4] - Para alunos de ênfases/habilitações [5] - Resolução
+Situação: [S] - Solicitada [A] - Análise [M] - Matrícula [H] - Ajuste Horário [L] - Lançamento de nota [I] - Inativa

@@ -1,0 +1,61 @@
+name: Publicar versão
+
+# Roda quando um branch publicar/<versão> é enviado (ex.: publicar/v0.1.0-beta1); a tag é criada pela release.
+# Cada publicação é autorizada pelo Augusto.
+# Versão estável: depois rodar scripts/espelhar-apk.sh <versão> para o app achar a atualização.
+on:
+  push:
+    branches: ["publicar/v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Chave de assinatura
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Testes e APK assinado
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export VERSION_NAME="${GITHUB_REF_NAME#publicar/}"
+          ./gradlew testDebugUnitTest assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "ufes-${VERSION_NAME}.apk"
+          # Pacote para a Play Store (sem atualização própria); fica como artefato do workflow.
+          ./gradlew bundleLoja
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true # cota de armazenamento cheia não pode derrubar o build
+        with:
+          name: play-store-aab
+          path: app/build/outputs/bundle/loja/*.aab
+          retention-days: 3
+      - name: Criar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#publicar/}"
+          # Versão com "beta" no nome sai como pré-lançamento; as outras, como versão estável.
+          if [[ "$V" == *beta* ]]; then
+            gh release create "$V" "ufes-$V.apk" --target "$GITHUB_SHA" --prerelease --title "$V" --notes "APK de teste. Instale por cima da versão anterior para manter os dados."
+          else
+            gh release create "$V" "ufes-$V.apk" --target "$GITHUB_SHA" --latest --title "UFES ${V#v}" --notes-file NOTAS.md
+          fi
+      - name: Apagar as versões antigas
+        # Fica só a release nova; o histórico completo de versões está no site (augusto528.github.io/versoes.html). As tags ficam.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#publicar/}"
+          gh release list --limit 500 --json tagName -q '.[].tagName' | grep -vxF "$V" | while read -r t; do gh release delete "$t" --yes; done

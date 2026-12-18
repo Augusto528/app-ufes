@@ -1,0 +1,36 @@
+name: App de PC (Windows)
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  msi:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Testes das regras e instalador
+        run: ./gradlew :nucleo:test :desktop:test :desktop:packageMsi --stacktrace
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true # cota de armazenamento cheia não pode derrubar o build
+        with:
+          name: ufes-windows-msi
+          path: desktop/build/compose/binaries/main/msi/*.msi
+          retention-days: 3
+      - name: Pôr o instalador na versão mais nova
+        # A cota de artefatos costuma estar cheia: no main, o .msi vai junto da release mais nova (ufes-windows.msi).
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp desktop/build/compose/binaries/main/msi/*.msi ufes-windows.msi
+          gh release upload "$(gh release view --json tagName -q .tagName)" ufes-windows.msi --clobber

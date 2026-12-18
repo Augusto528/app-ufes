@@ -1,0 +1,44 @@
+package br.ufes.appufes.data
+
+import android.content.Context
+import androidx.room.AutoMigration
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+
+@Database(
+    entities = [Semestre::class, Disciplina::class, Avaliacao::class, Horario::class, Aula::class, Feriado::class, Concluida::class, PlanoEnsino::class, PlanoMatricula::class, AtividadeComplementar::class, Anotacao::class, Contato::class, Categoria::class, PontoExtraSalvo::class, OfertaSalva::class, ArquivoAnexo::class],
+    version = BancoApp.VERSAO,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10, spec = Migracao9para10::class)],
+)
+@TypeConverters(Conversores::class)
+abstract class BancoApp : RoomDatabase() {
+    abstract fun semestres(): SemestreDao
+    abstract fun disciplinas(): DisciplinaDao
+    abstract fun avaliacoes(): AvaliacaoDao
+    abstract fun frequencia(): FrequenciaDao
+    abstract fun historico(): HistoricoDao
+    abstract fun planos(): PlanoEnsinoDao
+    abstract fun extras(): ExtrasDao
+    abstract fun categorias(): CategoriaDao
+    abstract fun ofertas(): OfertaDao
+
+    companion object {
+        const val NOME = "app-ufes.db"
+        const val VERSAO = 10
+
+        // Sem fallbackToDestructiveMigration: se faltar migração, o app falha em vez de apagar seus dados.
+        fun criar(context: Context): BancoApp =
+            Room.databaseBuilder(context, BancoApp::class.java, NOME).build()
+    }
+}
+
+/** 9→10: anexos com vários arquivos. O arquivo único antigo de cada anotação vira um [ArquivoAnexo]. */
+class Migracao9para10 : androidx.room.migration.AutoMigrationSpec {
+    override fun onPostMigrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("INSERT INTO anexo_arquivo(anotacaoId, arquivo, nome) SELECT id, arquivo, '' FROM anotacao WHERE arquivo != ''")
+        db.execSQL("UPDATE anotacao SET arquivo = ''")
+    }
+}

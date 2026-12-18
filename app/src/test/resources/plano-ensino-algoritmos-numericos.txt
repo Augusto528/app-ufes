@@ -1,0 +1,156 @@
+                                   UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO
+                                            CENTRO TECNOLÓGICO
+                                        DEPARTAMENTO DE INFORMÁTICA
+
+                                                Plano de Ensino
+
+Universidade Federal do Espírito Santo                           Campus de Goiabeiras
+Curso: Engenharia Elétrica
+Departamento Responsável: Departamento de Informática
+Data de Aprovação (Art. nº 91): 18/08/2026
+DOCENTE PRINCIPAL : (removido)
+
+Qualificação / link para o Currículo Lattes:
+Disciplina: ALGORITMOS NUMÉRICOS                                                        Código: INF15939
+Período: 2026 / 2                                                                       Turma: 06.1 N
+Pré-requisito:                                                                          Carga Horária Semestral: 60
+     Disciplina: MAT15932 - ÁLGEBRA LINEAR
+      Disciplina: MAT15937 - CÁLCULO IV
+      Disciplina: INF15933 - PROGRAMAÇÃO ORIENTADA A OBJETOS
+                                                       Distribuição da Carga Horária Semestral
+Créditos: 3                                          Teórica           Exercício       Laboratório
+                                                       45                 0                15
+
+Ementa:
+Computação numérica. Resolução de sistemas lineares via métodos numéricos. Ajuste de curvas pelo método dos
+quadrados mínimos. Interpolação. Integração numérica. Raízes de equações. Resolução numérica de equações
+diferenciais. Uso de linguagens e ferramentas computacionais na resolução de aplicações numéricas.
+Objetivos Específicos:
+Aplicar algoritmos numéricos para solucionar problemas, modelados matematicamente, nas mais diversas áreas do
+conhecimento humano.
+Conteúdo Programático:
+1. Computação numérica (6 horas):
+   Etapas na solução de um problema através de modelos matemáticos.
+   Tipos de erros.
+   Aritmética de ponto flutuante.
+
+2. Resolução de sistemas lineares via métodos numéricos (12 horas):
+   Os sistemas triangulares.
+   O método de eliminação de Gauss.
+   Os métodos iterativos de Gauss Jacobi e Gauss Seidel.
+
+3. Ajuste de curvas (10 horas):
+   Regressão linear simples. Regressão linear múltipla.
+   O método dos mínimos quadrados para o caso geral (discreto).
+
+4. Métodos para obtenção de raízes de funções (6 horas):
+   Isolamento das raízes.
+   Os métodos da bissecção, da tangente (Newton) e da secante.
+
+5. Métodos numéricos para resolver EDOs e sistemas de EDOs (12 horas):
+   Solução numérica de EDOs de 1a ordem
+   Os métodos baseados na série de Taylor e os métodos de Runge-Kutta.
+   Solução numérica de sistemas de EDOs de 1a ordem e EDOs de ordem superior.
+
+6. Interpolação (8 horas):
+   A interpolação polinomial.
+   A obtenção do polinômio interpolador via a forma de Newton.
+
+
+ PLANO DE ENSINO - UFES                                                                                 Página 1 de 3
+7. Integração numérica (6 horas):
+  Os métodos de Newton-Cotes (regras simples e compostas).
+  A quadratura de Gauss-Legendre.
+
+
+
+
+Metodologia:
+O desenvolvimento do curso se dará com aulas expositivas e com aulas de exercícios, feitos em sala de aula ou no
+laboratório de informática.
+Para a demonstração prática de alguns algoritmos e para a realização de exercícios de implementação será usada a
+linguagem de programação Python.
+Após cada tópico ter sido abordado, uma lista com exercícios e com atividades computacionais (exercícios de
+implementação) será disponibilizada. A resolução das listas não valerá ponto, serve apenas para o aprendizado.
+Alguns exercícios, principalmente de implementação, serão realizados no laboratório e alguns poderão valer pontuação.
+O Google Classroom e o portal do professor serão usados para a interação entre a professora e os(as) estudantes.
+
+
+Critérios / Processo de avaliação da Aprendizagem :
+A avaliação será feita por meio de testes e provas, com pesos distintos, valendo 10 pontos cada, da seguinte forma:
+ - dois testes com abordagem mais teórica, individuais, realizados em sala e que serão denominados de Testes Escritos
+(TE1 e TE2);
+- duas provas, individuais, que serão realizadas em sala (P1 e P2).
+
+A média parcial (MP) será calculada da seguinte forma:
+ MP = (N1+ N2)/2
+   onde
+   N1 = 0,3*TE1 + 0,7*P1
+   N2 = 0,3*TE2 + 0,7*P2
+
+Assuntos que serão cobrados nos testes/provas:
+ TE1: Computação numérica e o método de eliminação de Gauss.
+ P1: Computação numérica, métodos para resolver sistemas lineares, ajuste de curvas e métodos para obtenção das
+raízes de funções.
+ TE2: Métodos numéricos para resolver EDOS ou interpolação.
+ P2: Métodos numéricos para resolver equações diferenciais, interpolação e integração.
+
+  Quem obtiver média parcial (MP) >=6,7 estará aprovado(a) sem necessidade de prova final (PF). Os(as) demais deverão
+fazer uma prova final escrita.
+
+    Média final = (MP + PF)/2
+
+Em alguns pontos do conteúdo, a depender do desenrolar das atividades, alguns exercícios serão cobrados para entrega e
+fornecerão pontuação extra àquela definida pela MP descrita acima (1,0 ponto por atividade), para aqueles(as) estudantes
+que estiverem presentes na aula e quiserem fazer a atividade.
+
+O CRONOGRAMA (datas) das avaliações será disponibilizado na sala de aula virtual do Google (no Google Classroom).
+Neste cronograma, as datas dos Testes Escritos (TE1 e TE2) e das Provas (P1 e P2) estarão definidas. Estas datas
+poderão ser ajustadas, em comum acordo com a turma, com antecedência, devido a uma eventual necessidade (conflitos
+com outra prova no mesmo dia, por exemplo).
+
+
+FREQUÊNCIA:
+Lembrando que a aprovação em qualquer disciplina somente será concedida ao\à aluno\a que, satisfeitas as demais
+exigências, obtiver um mínimo de 3/4 (três quartos) ou 75% de frequência às aulas dadas na disciplina.
+
+
+Bibliografia básica:
+1. CAMPOS, Frederico Ferreira. Algoritmos numéricos. 2. ed. Rio de Janeiro: LTC, 2007. xiv, 428 p.
+
+ 2. CHAPRA, Steven C.; CANALE, Raymond P. Métodos numéricos para engenharia. 5. ed. São Paulo: McGraw-Hill, 2008.
+xxi, 809 p.
+
+3. TEODORESCU, P.; STANESCU, N.-D.; PANDREA, N. Numerical analysis with applications in mechanics and
+engineering. John Wiley & Sons. 2013.
+
+ PLANO DE ENSINO - UFES                                                                                  Página 2 de 3
+Bibliografia complementar:
+1. CUNHA, M. Cristina C. Métodos numéricos. 2. ed. Campinas: Ed. da Unicamp, 2000.
+2. KIUSALAAS, Jaan. Numerical methods in engineering with MATLAB. 1. ed. Cambridge University Press, 2005. viii, 426
+p.
+
+3. SPERANDIO, Décio; MENDES, João Teixeira; SILVA, Luiz Henry Monken e. Cálculo numérico: características
+matemáticas e computacionais dos métodos numéricos. 1. ed. São Paulo: Pearson Prentice Hall, 2003. ix, 354 p.
+
+4. RUGGIERO, Márcia A. Gomes; LOPES, Vera Lúcia da Rocha. Cálculo numérico: aspectos teóricos e computacionais.
+2. ed. São Paulo: Makron Books, 1997. xvi, 406 p.
+
+5. FRANCO, Neide Maria Bertoldi. Cálculo numérico. São Paulo: Pearson Prentice Hall, 2007. xii, 505 p.
+Cronograma:
+
+
+Observação:
+O seguinte material bibliográfico poderá, também, ser utilizado para o acompanhamento do conteúdo. São publicados
+dentro de variadas licenças Creative Commons (estão disponíveis gratuitamente).
+1) JUSTO, D. A. R.; SAUTER, E.; AZEVEDO, F. S. de; GUIDI, L. F.; KONZEN, P. H. A Cálculo Numérico - Um Livro
+Colaborativo da UFRGS
+       https://www.ufrgs.br/reamat/CalculoNumerico/index.html
+       versão em python
+              https://www.ufrgs.br/reamat/CalculoNumerico/livro-py/main.html
+
+
+
+
+ PLANO DE ENSINO - UFES                                                                                  Página 3 de 3
+

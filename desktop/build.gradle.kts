@@ -1,0 +1,56 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
+// App de PC (Windows). Usa as regras de :nucleo e o MESMO banco do celular (entidades e DAOs compilados daqui,
+// sem tocar no app Android), então o arquivo de backup do celular abre direto no PC.
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.ksp)
+}
+
+kotlin { jvmToolchain(17) }
+
+// Entidades e DAOs do app (Kotlin puro + Room). Arquivo novo com @Entity/@Dao no app: acrescentar aqui.
+val dadosDoApp = listOf("Entidades.kt", "Daos.kt", "Conversores.kt", "Categorias.kt", "Extras.kt", "Frequencia.kt", "Historico.kt", "Oferta.kt", "PlanoEnsino.kt", "PlanoHistorico.kt")
+// Copia só esses arquivos (o KSP ignora filtros de include e pegaria os arquivos Android da pasta).
+val copiarDados by tasks.registering(Sync::class) {
+    from(rootDir.resolve("app/src/main/java/br/ufes/appufes/data")) { dadosDoApp.forEach { include(it) } }
+    into(layout.buildDirectory.dir("dadosDoApp/br/ufes/appufes/data"))
+}
+sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("dadosDoApp")).builtBy(copiarDados)) }
+tasks.matching { it.name == "kspKotlin" || it.name == "compileKotlin" }.configureEach { dependsOn(copiarDados) }
+
+dependencies {
+    implementation(project(":nucleo"))
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+    implementation(compose.materialIconsExtended)
+    implementation(libs.room.runtime)
+    implementation(libs.sqlite.bundled)
+    implementation(libs.kotlinx.coroutines.swing)
+    implementation(libs.org.json)
+    implementation(libs.pdfbox.pc)
+    ksp(libs.room.compiler)
+    testImplementation(libs.junit)
+}
+
+compose.desktop {
+    application {
+        mainClass = "br.ufes.appufes.desktop.MainKt"
+        nativeDistributions {
+            targetFormats(TargetFormat.Msi)
+            packageName = "UFES"
+            // MSI só aceita versão numérica (MAJOR.MINOR.BUILD); vem do workflow.
+            packageVersion = System.getenv("VERSAO_PC") ?: "1.0.0"
+            description = "Gestão acadêmica pessoal"
+            vendor = "Augusto"
+            modules("java.sql", "java.logging") // Room e PDFBox
+            windows {
+                menuGroup = "UFES"
+                perUserInstall = true // instala sem pedir administrador
+                upgradeUuid = "6f0b8a52-6c55-4f4e-9d0a-2b7e1f3c9a10" // fixo: versões novas instalam por cima
+            }
+        }
+    }
+}
