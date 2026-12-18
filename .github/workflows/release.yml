@@ -32,7 +32,7 @@ jobs:
         run: |
           export VERSION_NAME="${GITHUB_REF_NAME#publicar/}"
           ./gradlew testDebugUnitTest assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "ufes-${VERSION_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "ufes-${VERSION_NAME}-A.apk" # A = Android
           # Pacote para a Play Store (sem atualização própria); fica como artefato do workflow.
           ./gradlew bundleLoja
       - uses: actions/upload-artifact@v4
@@ -48,9 +48,9 @@ jobs:
           V="${GITHUB_REF_NAME#publicar/}"
           # Versão com "beta" no nome sai como pré-lançamento; as outras, como versão estável.
           if [[ "$V" == *beta* ]]; then
-            gh release create "$V" "ufes-$V.apk" --target "$GITHUB_SHA" --prerelease --title "$V" --notes "APK de teste. Instale por cima da versão anterior para manter os dados."
+            gh release create "$V" "ufes-$V-A.apk" --target "$GITHUB_SHA" --prerelease --title "$V" --notes "APK de teste. Instale por cima da versão anterior para manter os dados."
           else
-            gh release create "$V" "ufes-$V.apk" --target "$GITHUB_SHA" --latest --title "UFES ${V#v}" --notes-file NOTAS.md
+            gh release create "$V" "ufes-$V-A.apk" --target "$GITHUB_SHA" --latest --title "UFES ${V#v}" --notes-file NOTAS.md
           fi
       - name: Apagar as versões antigas
         # Fica só a release nova; o histórico completo de versões está no site (augusto528.github.io/versoes.html). As tags ficam.
