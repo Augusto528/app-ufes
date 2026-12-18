@@ -85,10 +85,9 @@ private fun corDificuldade(n: BigDecimal): Color = when {
 /** Tela inicial: igual à aba Matérias do celular (CR em destaque, resumo, cards com anel de média). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> Unit) {
+fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long, semestre: Long) -> Unit, abrir: (String) -> Unit) {
     val escopo = rememberCoroutineScope()
     var novoSemestre by remember { mutableStateOf(false) }
-    var novaMateria by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var escolhido by remember { mutableStateOf<Long?>(null) }
     val semestres by banco.semestres().todos().collectAsState(initial = emptyList())
@@ -128,7 +127,9 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> 
                         }
                     }
                     Box(Modifier.weight(1f))
-                    TextButton(abrirLinks) { Text("Links da UFES") }
+                    TextButton({ abrir("estudo") }) { Text("Agenda de estudo") }
+                    TextButton({ abrir("lancar") }) { Text("Lançar notas") }
+                    TextButton({ abrir("links") }) { Text("Links da UFES") }
                 }
                 TituloTela(if (ativas.size == 1) "Sua 1 matéria" else "Suas ${ativas.size} matérias", sem?.let { "Semestre ${it.nome}" })
             }
@@ -138,6 +139,7 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> 
                 Button({ novoSemestre = true }) { Text("Criar semestre") }
             }
         } else {
+            if (sem.atual) item(span = { GridItemSpan(maxLineSpan) }) { CardHoje(banco, ativas, aulas, avaliacoes, abrirDisciplina, abrir) }
             item(span = { GridItemSpan(maxLineSpan) }) {
                 val comMedia = ativas.mapNotNull { d -> resultados[d.id]?.mediaParcial?.let { d to it } }
                 val peso = comMedia.sumOf { (d, _) -> d.creditos.coerceAtLeast(1) }
@@ -156,7 +158,7 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> 
                 }
             }
             if (ativas.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                EstadoVazio(Icons.Outlined.MenuBook, "Nenhuma matéria neste semestre.") { Button({ novaMateria = true }) { Text("Cadastrar matéria") } }
+                EstadoVazio(Icons.Outlined.MenuBook, "Nenhuma matéria neste semestre.") { Button({ editar(0, sem.id) }) { Text("Cadastrar matéria") } }
             } else {
                 val (optativas, obrigatorias) = ativas.partition { it.optativa }
                 val grupos = if (optativas.isEmpty()) listOf(null to ativas) else listOf("Obrigatórias" to obrigatorias, "Optativas" to optativas)
@@ -166,19 +168,11 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> 
                         CardDisciplina(d, resultados[d.id], frequencias[d.id], avaliacoes.filter { it.disciplinaId == d.id }.map { it.item() }) { abrirDisciplina(d.id) }
                     }
                 }
-                item(span = { GridItemSpan(maxLineSpan) }) { Row { TextButton({ novaMateria = true }) { Icon(Icons.Filled.Add, null); Text(" Matéria") } } }
+                item(span = { GridItemSpan(maxLineSpan) }) { Row { TextButton({ editar(0, sem.id) }) { Icon(Icons.Filled.Add, null); Text(" Matéria") } } }
             }
         }
     }
     if (novoSemestre) DialogoTexto("Novo semestre", listOf("Nome (ex.: 2027/1)"), { novoSemestre = false }) { (nome) -> escopo.launch { escolhido = banco.semestres().criar(nome) } }
-    if (novaMateria && sem != null) DialogoTexto("Nova matéria em ${sem.nome}", listOf("Nome", "Código (ex.: ELE15934)", "Créditos", "Carga horária (h)"), { novaMateria = false }) { (nome, codigo, cr2, ch) ->
-        // Se estiver na matriz do curso, completa créditos e horas como no celular.
-        val m = CatalogoCurso.buscar(codigo.ifBlank { null }, nome)
-        escopo.launch {
-            banco.disciplinas().inserir(Disciplina(semestreId = sem.id, nome = m?.nome ?: nome.trim(), codigo = codigo.trim().uppercase().ifBlank { m?.codigo ?: "" },
-                creditos = cr2.toIntOrNull() ?: m?.creditos ?: 0, cargaHoraria = ch.toIntOrNull() ?: m?.cargaHoraria ?: 0, optativa = m?.optativa ?: false))
-        }
-    }
 }
 
 @Composable
