@@ -1,6 +1,7 @@
 package br.ufes.appufes.ui.telas
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -14,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
 
 /** Mesma `Escolha` do celular (que mora na TelaDisciplina), para os diálogos de Frequencia.kt compilarem no PC. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -30,4 +32,13 @@ fun Escolha(rotulo: String, atual: String, opcoes: List<String>, escolher: (Int)
             opcoes.forEachIndexed { i, o -> DropdownMenuItem(text = { Text(o) }, onClick = { escolher(i); aberto = false }) }
         }
     }
+}
+
+/** Mesmo `CampoDecimal` do celular. */
+@Composable
+fun CampoDecimal(rotulo: String, valor: String, mudar: (String) -> Unit, erro: Boolean, modifier: Modifier) {
+    OutlinedTextField(
+        value = valor, onValueChange = mudar, label = { Text(rotulo) }, isError = erro, singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = modifier,
+    )
 }

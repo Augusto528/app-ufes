@@ -85,10 +85,9 @@ private fun corDificuldade(n: BigDecimal): Color = when {
 /** Tela inicial: igual à aba Matérias do celular (CR em destaque, resumo, cards com anel de média). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> Unit) {
+fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long, semestre: Long) -> Unit, abrir: (String) -> Unit) {
     val escopo = rememberCoroutineScope()
     var novoSemestre by remember { mutableStateOf(false) }
-    var novaMateria by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var escolhido by remember { mutableStateOf<Long?>(null) }
     val semestres by banco.semestres().todos().collectAsState(initial = emptyList())
@@ -128,7 +127,9 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> 
                         }
                     }
                     Box(Modifier.weight(1f))
-                    TextButton(abrirLinks) { Text("Links da UFES") }
+                    TextButton({ abrir("estudo") }) { Text("Agenda de estudo") }
+                    TextButton({ abrir("lancar") }) { Text("Lançar notas") }
+                    TextButton({ abrir("links") }) { Text("Links da UFES") }
                 }
                 TituloTela(if (ativas.size == 1) "Sua 1 matéria" else "Suas ${ativas.size} matérias", sem?.let { "Semestre ${it.nome}" })
             }
@@ -138,6 +139,7 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> 
                 Button({ novoSemestre = true }) { Text("Criar semestre") }
             }
         } else {
+            if (sem.atual) item(span = { GridItemSpan(maxLineSpan) }) { CardHoje(banco, ativas, aulas, avaliacoes, abrirDisciplina, abrir) }
             item(span = { GridItemSpan(maxLineSpan) }) {
                 val comMedia = ativas.mapNotNull { d -> resultados[d.id]?.mediaParcial?.let { d to it } }
                 val peso = comMedia.sumOf { (d, _) -> d.creditos.coerceAtLeast(1) }
@@ -156,7 +158,7 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> 
                 }
             }
             if (ativas.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                EstadoVazio(Icons.Outlined.MenuBook, "Nenhuma matéria neste semestre.") { Button({ novaMateria = true }) { Text("Cadastrar matéria") } }
+                EstadoVazio(Icons.Outlined.MenuBook, "Nenhuma matéria neste semestre.") { Button({ editar(0, sem.id) }) { Text("Cadastrar matéria") } }
             } else {
                 val (optativas, obrigatorias) = ativas.partition { it.optativa }
                 val grupos = if (optativas.isEmpty()) listOf(null to ativas) else listOf("Obrigatórias" to obrigatorias, "Optativas" to optativas)
@@ -166,87 +168,9 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, abrirLinks: () -> 
                         CardDisciplina(d, resultados[d.id], frequencias[d.id], avaliacoes.filter { it.disciplinaId == d.id }.map { it.item() }) { abrirDisciplina(d.id) }
                     }
                 }
-                item(span = { GridItemSpan(maxLineSpan) }) { Row { TextButton({ novaMateria = true }) { Icon(Icons.Filled.Add, null); Text(" Matéria") } } }
+                item(span = { GridItemSpan(maxLineSpan) }) { Row { TextButton({ editar(0, sem.id) }) { Icon(Icons.Filled.Add, null); Text(" Matéria") } } }
             }
         }
     }
     if (novoSemestre) DialogoTexto("Novo semestre", listOf("Nome (ex.: 2027/1)"), { novoSemestre = false }) { (nome) -> escopo.launch { escolhido = banco.semestres().criar(nome) } }
-    if (novaMateria && sem != null) DialogoTexto("Nova matéria em ${sem.nome}", listOf("Nome", "Código (ex.: ELE15934)", "Créditos", "Carga horária (h)"), { novaMateria = false }) { (nome, codigo, cr2, ch) ->
-        // Se estiver na matriz do curso, completa créditos e horas como no celular.
-        val m = CatalogoCurso.buscar(codigo.ifBlank { null }, nome)
-        escopo.launch {
-            banco.disciplinas().inserir(Disciplina(semestreId = sem.id, nome = m?.nome ?: nome.trim(), codigo = codigo.trim().uppercase().ifBlank { m?.codigo ?: "" },
-                creditos = cr2.toIntOrNull() ?: m?.creditos ?: 0, cargaHoraria = ch.toIntOrNull() ?: m?.cargaHoraria ?: 0, optativa = m?.optativa ?: false))
-        }
-    }
-}
-
-@Composable
-private fun Resumo(valor: String, rotulo: String, modifier: Modifier, cor: Color = MaterialTheme.colorScheme.onSurface) {
-    Column(modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).padding(14.dp)) {
-        Text(valor, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = cor, maxLines = 1)
-        Text(rotulo, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-    }
-}
-
-/** CR em destaque, com a projeção (matérias em curso) menor e apagada. */
-@Composable
-private fun CardCr(cr: BigDecimal?, projecao: BigDecimal?) {
-    val base = MaterialTheme.colorScheme.primary
-    Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(listOf(base.copy(alpha = 0.34f), MaterialTheme.colorScheme.surfaceContainer))).padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text("CR acumulado", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(crTexto(cr), style = MaterialTheme.typography.displaySmall)
-            if (projecao != null) {
-                val dif = cr?.let { projecao.setScale(2, RoundingMode.DOWN) - it.setScale(2, RoundingMode.DOWN) }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("projeção ${crTexto(projecao)}", style = MaterialTheme.typography.bodySmall, fontStyle = FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
-                    dif?.takeIf { it.signum() != 0 }?.let { d ->
-                        Etiqueta((if (d.signum() > 0) "↑ +" else "↓ ") + d.toPlainString().replace('.', ','), if (d.signum() > 0) Etiquetas.verde else Etiquetas.vermelho)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CardDisciplina(d: Disciplina, r: ResultadoNotas?, f: ResultadoFrequencia?, avs: List<br.ufes.appufes.dominio.ItemAvaliacao>, abrir: () -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = abrir)) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            AnelMedia(r?.mediaParcial, d.mediaAprovacao)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(d.nome, style = MaterialTheme.typography.titleMedium, maxLines = 2)
-                Text(listOfNotNull(d.codigo.ifBlank { null }, plural(d.creditos, "crédito"), "${d.cargaHoraria} h").joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val (texto, cor) = when {
-                    d.situacao != SituacaoDisciplina.CURSANDO -> d.situacao.rotulo to (if (d.situacao == SituacaoDisciplina.APROVADO) Etiquetas.verde else Etiquetas.vermelho)
-                    r == null || r.mediaParcial == null -> "Sem notas" to Etiquetas.azul
-                    r.notaNecessariaNaFinal != null -> "Precisa de ${formatarNota(r.notaNecessariaNaFinal!!)} na final" to Etiquetas.vermelho
-                    r.necessariaNasRestantes != null ->
-                        if (r.necessariaNasRestantes!! > BigDecimal.TEN) "Não passa direto" to Etiquetas.vermelho
-                        else "Precisa de ${textoNecessaria(r.necessariaNasRestantes!!, avs)}" to corDificuldade(r.necessariaNasRestantes!!)
-                    else -> r.situacao.rotulo to Etiquetas.verde
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Etiqueta(texto, cor)
-                    if (d.optativa) {
-                        val linhas = CatalogoCurso.buscar(d.codigo, d.nome)?.siglasLinhas.orEmpty()
-                        if (linhas.isEmpty()) Etiqueta("Optativa", Etiquetas.roxo)
-                        linhas.forEach { Etiqueta(CatalogoCurso.LINHAS[it] ?: it, corDaLinha(it)) }
-                    }
-                }
-                if (f != null) {
-                    val c = when (f.situacao) { SituacaoFrequencia.OK -> MaterialTheme.colorScheme.onSurfaceVariant; SituacaoFrequencia.ATENCAO -> MaterialTheme.colorScheme.tertiary; else -> MaterialTheme.colorScheme.error }
-                    Text("Faltas ${f.faltasRegistradas} h · Presenças ${f.horasPresente} h", color = c, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-    }
 }

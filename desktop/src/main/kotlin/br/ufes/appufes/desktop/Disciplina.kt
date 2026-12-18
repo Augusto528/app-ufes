@@ -54,7 +54,7 @@ fun lerNota(t: String): BigDecimal? = t.trim().replace(',', '.').takeIf { it.isN
 
 /** Detalhe da matéria: notas com o que falta para passar (MotorNotas, igual ao celular) e faltas. */
 @Composable
-fun TelaDisciplina(banco: BancoPc, id: Long, voltar: () -> Unit) {
+fun TelaDisciplina(banco: BancoPc, id: Long, editar: () -> Unit, voltar: () -> Unit) {
     val d by remember(id) { banco.disciplinas().observar(id) }.collectAsState(initial = null)
     val avaliacoes by remember(id) { banco.avaliacoes().daDisciplina(id) }.collectAsState(initial = emptyList())
     val categorias by remember(id) { banco.categorias().daDisciplina(id) }.collectAsState(initial = emptyList())
@@ -70,10 +70,11 @@ fun TelaDisciplina(banco: BancoPc, id: Long, voltar: () -> Unit) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(voltar) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar") }
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text(m.nome, style = MaterialTheme.typography.headlineMedium)
                     Text(listOf(m.codigo, "${m.creditos} créditos", m.professor, m.sala).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                 }
+                TextButton(editar) { Text("Editar matéria") }
             }
         }
         item {

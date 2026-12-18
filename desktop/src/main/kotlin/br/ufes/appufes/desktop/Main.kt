@@ -131,6 +131,8 @@ fun main() = application {
 private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, trocarBanco: (BancoPc) -> Unit) {
     var aba by remember { mutableStateOf(Aba.MATERIAS) }
     var materiaAberta by remember { mutableStateOf<Long?>(null) }
+    var tela by remember { mutableStateOf<String?>(null) }
+    var editando by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
     var importando by remember { mutableStateOf(false) }
     var drive by remember { mutableStateOf(false) }
@@ -155,17 +157,24 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
         NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
             Spacer(Modifier.height(12.dp))
             Aba.entries.filter { it != Aba.LINKS }.forEach { a ->
-                NavigationRailItem(aba == a, { aba = a; materiaAberta = null }, { Icon(a.icone, null) }, label = { Text(a.rotulo) })
+                NavigationRailItem(aba == a, { aba = a; materiaAberta = null; tela = null; editando = null }, { Icon(a.icone, null) }, label = { Text(a.rotulo) })
             }
         }
         Column(Modifier.fillMaxSize()) {
             aviso?.let { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)); TextButton({ aviso = null }) { Text("Ok") } } }
             when (aba) {
-                Aba.MATERIAS -> materiaAberta?.let { TelaDisciplina(banco, it) { materiaAberta = null } } ?: Materias(banco, { materiaAberta = it }) { aba = Aba.LINKS }
+                Aba.MATERIAS -> when {
+                    tela == "estudo" -> TelaEstudo(banco) { tela = null }
+                    tela == "lancar" -> TelaLancarNotas(banco, { materiaAberta = it; tela = null }) { tela = null }
+                    tela == "links" -> Links { tela = null }
+                    editando != null -> editando!!.let { (id, sem) -> TelaEditarDisciplina(banco, id, sem, { editando = null }, { editando = null; materiaAberta = null }) }
+                    materiaAberta != null -> TelaDisciplina(banco, materiaAberta!!, { editando = materiaAberta!! to 0L }) { materiaAberta = null }
+                    else -> Materias(banco, { materiaAberta = it }, { id, sem -> editando = id to sem }) { tela = it }
+                }
                 Aba.FALTAS -> TelaFaltas(banco) { materiaAberta = it; aba = Aba.MATERIAS }
                 Aba.MATRICULA -> TelaMatricula(banco)
                 Aba.CURSO -> Curso(banco)
-                Aba.LINKS -> Links { aba = Aba.MATERIAS }
+                Aba.LINKS -> Links { aba = Aba.AJUSTES }
                 Aba.AJUSTES -> Ajustes(claro, mudarTema, conectado, { drive = true }, { importando = true }) { aba = Aba.LINKS }
             }
         }
