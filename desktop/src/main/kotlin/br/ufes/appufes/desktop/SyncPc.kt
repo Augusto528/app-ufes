@@ -20,7 +20,7 @@ import java.time.format.DateTimeFormatter
  * Sincronização do PC com a mesma cópia do celular (ufes.db na pasta oculta do Drive), com a mesma regra (DecisaoSync):
  * se os dois lados mudaram, vale a mudança mais recente e a outra versão fica guardada em %APPDATA%\UFES.
  * Receber troca o banco do PC (como Importar), por isso devolve o banco novo.
- * shortcut: não sincroniza os arquivos dos anexos (só o banco); fazer se o PC ganhar a tela de anexos.
+ * Os arquivos dos anexos seguem a mesma regra do celular (anexo-<nome> no Drive), depois de cada troca de dados e uma vez por abertura.
  */
 object SyncPc {
     private const val ARQUIVO = "ufes.db"
@@ -57,6 +57,21 @@ object SyncPc {
     suspend fun conferirMudanca(banco: BancoPc) {
         val a = assinatura(banco)
         if (a != prefs.get("vista", null)) { prefs.put("vista", a); prefs.putLong("mudanca_em", System.currentTimeMillis()) }
+    }
+
+    @Volatile private var anexosConferidos = false
+
+    /** Envia os arquivos de anexo que só existem aqui e baixa os que o banco cita e faltam (igual ao Sincronizador do celular). */
+    private suspend fun sincronizarAnexos(banco: BancoPc, api: DriveApi) {
+        val usados = banco.extras().nomesDeArquivos().filter { it.isNotBlank() }.toSet()
+        if (usados.isEmpty()) return
+        val noDrive = api.listar("anexo-", 1000).associate { (id, nome) -> nome.removePrefix("anexo-") to id }
+        for (n in usados) runCatching {
+            val local = AnexosPc.arquivo(n)
+            val remoto = noDrive[n]
+            if (local.exists() && remoto == null) api.criar("anexo-$n", local)
+            else if (!local.exists() && remoto != null) api.baixar(remoto, local)
+        }
     }
 
     private fun identidade(a: DriveApi.Arquivo) = "${a.id}:${a.md5 ?: a.versao}"
@@ -99,6 +114,7 @@ object SyncPc {
                 }
                 Acao.CONFLITO -> error("conflito já resolvido acima")
             }
+            if (acao != Acao.NADA || !anexosConferidos) runCatching { sincronizarAnexos(r.first, api) }.onSuccess { anexosConferidos = true }
             prefs.put("ultima", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM HH:mm")) + " · " + r.second)
             prefs.flush()
             r
