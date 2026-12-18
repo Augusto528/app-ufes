@@ -25,6 +25,12 @@ import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.EditCalendar
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
@@ -112,7 +118,7 @@ fun main() = application {
         // O instalador (jpackage) informa a versão; "-D" = desktop, o celular usa "-A".
         title = "UFES ${System.getProperty("jpackage.app-version") ?: "dev"}-D", state = rememberWindowState(width = 1200.dp, height = 800.dp),
     ) {
-        MaterialTheme(colorScheme = if (claro) lightColorScheme(primary = Color(0xFF1B8F4A)) else darkColorScheme(primary = VERDE)) {
+        TemaPc(claro) {
             Surface(Modifier.fillMaxSize()) {
                 App(banco, claro, { claro = it; prefs.putBoolean("tema_claro", it) }) { banco = it }
             }
@@ -122,7 +128,7 @@ fun main() = application {
 
 @Composable
 private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, trocarBanco: (BancoPc) -> Unit) {
-    var aba by remember { mutableStateOf(0) }
+    var aba by remember { mutableStateOf(Aba.MATERIAS) }
     var materiaAberta by remember { mutableStateOf<Long?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
     var importando by remember { mutableStateOf(false) }
@@ -144,72 +150,35 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
     if (drive) DialogoDrive(conectado, situacaoSync, { conectado = it; if (!it) situacaoSync = null }, { sincronizar() }) { drive = false }
     if (importando) Importar(window, banco, { importando = false }, { aviso = it }, trocarBanco)
     Row(Modifier.fillMaxSize()) {
-        NavigationRail {
-            NavigationRailItem(aba == 0, { aba = 0 }, { Icon(Icons.Outlined.GridView, null) }, label = { Text("Matérias") })
-            NavigationRailItem(aba == 1, { aba = 1 }, { Icon(Icons.Outlined.School, null) }, label = { Text("Curso") })
-            NavigationRailItem(aba == 3, { aba = 3 }, { Icon(Icons.Outlined.CalendarMonth, null) }, label = { Text("Matrícula") })
-            NavigationRailItem(aba == 2, { aba = 2 }, { Icon(Icons.Outlined.EmojiEvents, null) }, label = { Text("Horas") })
-            NavigationRailItem(aba == 4, { aba = 4 }, { Icon(Icons.Outlined.Link, null) }, label = { Text("Links") })
-            NavigationRailItem(drive, { drive = true }, { Icon(if (conectado) Icons.Outlined.CloudDone else Icons.Outlined.CloudOff, null) }, label = { Text("Drive") })
-            NavigationRailItem(importando, { importando = true }, { Icon(Icons.Outlined.FileOpen, null) }, label = { Text("Importar") })
-            NavigationRailItem(false, { mudarTema(!claro) }, { Icon(if (claro) Icons.Outlined.DarkMode else Icons.Outlined.LightMode, null) },
-                label = { Text(if (claro) "Escuro" else "Claro") })
+        // Mesmas abas do celular (a de Faltas vem no próximo PR); o resto fica em Ajustes, como lá.
+        NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+            Spacer(Modifier.height(12.dp))
+            Aba.entries.filter { it != Aba.LINKS }.forEach { a ->
+                NavigationRailItem(aba == a, { aba = a; materiaAberta = null }, { Icon(a.icone, null) }, label = { Text(a.rotulo) })
+            }
         }
         Column(Modifier.fillMaxSize()) {
-            aviso?.let { Row(Modifier.padding(12.dp)) { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)); TextButton({ aviso = null }) { Text("Ok") } } }
+            aviso?.let { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)); TextButton({ aviso = null }) { Text("Ok") } } }
             when (aba) {
-                0 -> materiaAberta?.let { TelaDisciplina(banco, it) { materiaAberta = null } } ?: Materias(banco) { materiaAberta = it }
-                1 -> Matriz(banco)
-                2 -> Horas(banco)
-                4 -> Links()
-                else -> TelaMatricula(banco)
+                Aba.MATERIAS -> materiaAberta?.let { TelaDisciplina(banco, it) { materiaAberta = null } } ?: Materias(banco, { materiaAberta = it }) { aba = Aba.LINKS }
+                Aba.MATRICULA -> TelaMatricula(banco)
+                Aba.CURSO -> Curso(banco)
+                Aba.LINKS -> Links { aba = Aba.MATERIAS }
+                Aba.AJUSTES -> Ajustes(claro, mudarTema, conectado, { drive = true }, { importando = true }) { aba = Aba.LINKS }
             }
         }
     }
+}
+
+enum class Aba(val rotulo: String, val icone: ImageVector) {
+    MATERIAS("Matérias", Icons.Outlined.GridView),
+    MATRICULA("Matrícula", Icons.Outlined.EditCalendar),
+    CURSO("Curso", Icons.Outlined.School),
+    AJUSTES("Ajustes", Icons.Outlined.Tune),
+    LINKS("Links", Icons.Outlined.Link),
 }
 
 fun nota(v: BigDecimal?) = v?.setScale(2, RoundingMode.HALF_UP)?.toPlainString()?.replace('.', ',') ?: "—"
-
-@Composable
-private fun Materias(banco: BancoPc, abrir: (Long) -> Unit) {
-    val escopo = rememberCoroutineScope()
-    var novoSemestre by remember { mutableStateOf(false) }
-    var novaMateria by remember { mutableStateOf(false) }
-    val semestres by banco.semestres().todos().collectAsState(initial = emptyList())
-    val todas by banco.disciplinas().observarTodas().collectAsState(initial = emptyList())
-    var escolhido by remember { mutableStateOf<Long?>(null) }
-    val sem = semestres.firstOrNull { it.id == escolhido } ?: semestres.firstOrNull { it.atual } ?: semestres.firstOrNull()
-    // Mesma regra do celular (TelaMaterias): reprovação por falta sem nota conta 0.
-    val cr = MotorCR.calcular(todas.filter { it.contaNoCr && (it.notaFinal != null || it.situacao == SituacaoDisciplina.REPROVADO_FALTA) }
-        .map { MotorCR.Tentativa(it.notaFinal ?: BigDecimal.ZERO, it.creditos) })
-    LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 1000.dp).fillMaxWidth(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item {
-            Text("Matérias", style = MaterialTheme.typography.headlineLarge)
-            Text("CR ${nota(cr)}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-            if (semestres.isEmpty()) Text("Nenhum dado ainda. No celular, salve um backup (Ajustes › Backup) e use Importar aqui ao lado.",
-                modifier = Modifier.padding(top = 12.dp))
-            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                semestres.forEach { s -> FilterChip(s.id == sem?.id, { escolhido = s.id }, { Text(s.nome) }) }
-                TextButton({ novoSemestre = true }) { Text("+ Semestre") }
-                if (sem != null) TextButton({ novaMateria = true }) { Text("+ Matéria") }
-            }
-        }
-        items(todas.filter { it.semestreId == sem?.id && !it.arquivada }.sortedBy { it.nome }, key = { it.id }) { d ->
-            Box(Modifier.clickable { abrir(d.id) }) { CardMateria(d) }
-        }
-    }
-    if (novoSemestre) DialogoTexto("Novo semestre", listOf("Nome (ex.: 2027/1)"), { novoSemestre = false }) { (nome) ->
-        escopo.launch { escolhido = banco.semestres().criar(nome) }
-    }
-    if (novaMateria && sem != null) DialogoTexto("Nova matéria em ${sem.nome}", listOf("Nome", "Código (ex.: ELE15934)", "Créditos", "Carga horária (h)"), { novaMateria = false }) { (nome, codigo, cr, ch) ->
-        // Se estiver na matriz do curso, completa créditos e horas como no celular.
-        val m = CatalogoCurso.buscar(codigo.ifBlank { null }, nome)
-        escopo.launch {
-            banco.disciplinas().inserir(Disciplina(semestreId = sem.id, nome = m?.nome ?: nome.trim(), codigo = codigo.trim().uppercase().ifBlank { m?.codigo ?: "" },
-                creditos = cr.toIntOrNull() ?: m?.creditos ?: 0, cargaHoraria = ch.toIntOrNull() ?: m?.cargaHoraria ?: 0, optativa = m?.optativa ?: false))
-        }
-    }
-}
 
 /** Diálogo com alguns campos de texto; o primeiro é obrigatório. */
 @Composable
@@ -226,67 +195,4 @@ fun DialogoTexto(titulo: String, rotulos: List<String>, fechar: () -> Unit, ok: 
         confirmButton = { TextButton(enabled = valores[0].isNotBlank(), onClick = { ok(valores.map { it.trim() }); fechar() }) { Text("Salvar") } },
         dismissButton = { TextButton(fechar) { Text("Cancelar") } },
     )
-}
-
-@Composable
-private fun CardMateria(d: Disciplina) {
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(d.nome, style = MaterialTheme.typography.titleMedium)
-                Text(listOf(d.codigo, "${d.creditos} créditos", d.professor).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
-            }
-            Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
-                Text(nota(d.notaFinal), style = MaterialTheme.typography.titleLarge)
-                Text(d.situacao.rotulo, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-}
-
-@Composable
-private fun Matriz(banco: BancoPc) {
-    val c = CatalogoCurso.atual
-    var optativas by remember { mutableStateOf(false) }
-    val lista = c.itens.filter { it.optativa == optativas }.sortedWith(compareBy({ it.periodo ?: 99 }, { it.nome }))
-    val (concluidas, cursando) = situacaoAtual(banco)
-    val p = CatalogoCurso.progresso(concluidas, cursando)
-    LazyColumn(
-        Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 1000.dp).fillMaxWidth(),
-        contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item {
-            Text(c.curso, style = MaterialTheme.typography.headlineLarge)
-            Text("${c.campus} · PPC ${c.ppc}", style = MaterialTheme.typography.bodyMedium)
-            Text("${p.obrigatoriasFeitas} de ${p.obrigatoriasTotal} obrigatórias · ${p.creditosOptativosFeitos} créditos de optativas", style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
-            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!optativas, { optativas = false }, { Text("Obrigatórias") })
-                FilterChip(optativas, { optativas = true }, { Text("Optativas") })
-            }
-        }
-        items(lista, key = { it.nome }) { d ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    val (acesso, faltam) = CatalogoCurso.acesso(d, concluidas, cursando)
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Text(d.nome, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        val (rotulo, cor) = when {
-                            d.nome in concluidas -> "Cursada" to MaterialTheme.colorScheme.primary
-                            d.nome in cursando -> "Cursando" to Color(0xFFFFD54F)
-                            acesso == CatalogoCurso.Acesso.PODE -> "Pode fazer" to MaterialTheme.colorScheme.primary
-                            acesso == CatalogoCurso.Acesso.APOS_SEMESTRE -> "Próximo período" to Color(0xFF4FC3F7)
-                            else -> "Travada" to Color(0xFFFF6B6B)
-                        }
-                        Text(rotulo, color = cor, style = MaterialTheme.typography.labelLarge)
-                    }
-                    if (faltam.isNotEmpty() && d.nome !in concluidas) Text("Falta: " + faltam.joinToString(", "), color = Color(0xFFFF6B6B), style = MaterialTheme.typography.bodySmall)
-                    Text(listOfNotNull(d.periodo?.let { "${it}º período" }, d.codigo, "${d.creditos} créditos", "${d.cargaHoraria} h").joinToString(" · "),
-                        style = MaterialTheme.typography.bodySmall)
-                    if (d.preRequisitos.isNotEmpty()) Text("Pré-requisitos: " + d.preRequisitos.joinToString(", "), style = MaterialTheme.typography.bodySmall)
-                    if (d.siglasLinhas.isNotEmpty()) Text(d.siglasLinhas.joinToString(", ") { c.linhas[it] ?: it }, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-    }
 }

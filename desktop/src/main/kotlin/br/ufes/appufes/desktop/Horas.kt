@@ -1,5 +1,8 @@
 package br.ufes.appufes.desktop
 
+import br.ufes.appufes.ui.telas.CardApp
+import br.ufes.appufes.ui.telas.TituloTela
+import br.ufes.appufes.ui.telas.fundoTela
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,9 +48,9 @@ fun Horas(banco: BancoPc) {
     var editando by remember { mutableStateOf<AtividadeComplementar?>(null) }
     val r = AtividadesComplementares.resumo(atividades.map { it.categoria to it.horas })
     val minimo = AtividadesComplementares.MINIMO
-    LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 1000.dp).fillMaxWidth(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).wrapContentWidth().widthIn(max = 1000.dp).fillMaxWidth(), contentPadding = PaddingValues(28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text("Horas complementares", style = MaterialTheme.typography.headlineLarge)
+            TituloTela("Horas complementares")
             Text("${r.contam} h de $minimo h" + if (r.faltam == 0) " · completas" else " · faltam ${r.faltam} h", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
             LinearProgressIndicator({ if (minimo == 0) 1f else (r.contam / minimo.toFloat()).coerceAtMost(1f) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
             r.eixos.forEach { e ->
@@ -60,8 +63,8 @@ fun Horas(banco: BancoPc) {
             TextButton({ editando = AtividadeComplementar(descricao = "", horas = 0, data = LocalDate.now()) }) { Text("+ Atividade") }
         }
         items(atividades, key = { it.id }) { a ->
-            Card(Modifier.fillMaxWidth().clickable { editando = a }) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            CardApp(Modifier.clickable { editando = a }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(a.descricao, style = MaterialTheme.typography.titleMedium)
                         val tipo = AtividadesComplementares.tipo(a.categoria)
