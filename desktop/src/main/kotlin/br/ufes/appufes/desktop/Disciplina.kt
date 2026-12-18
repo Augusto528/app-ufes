@@ -1,5 +1,8 @@
 package br.ufes.appufes.desktop
 
+import br.ufes.appufes.ui.telas.CardApp
+import br.ufes.appufes.ui.telas.TituloTela
+import br.ufes.appufes.ui.telas.fundoTela
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -63,7 +66,7 @@ fun TelaDisciplina(banco: BancoPc, id: Long, voltar: () -> Unit) {
     val r = MotorNotas.calcular(avaliacoes.map { it.item() }, m.regra, config = configNotas(m, categorias, extras))
     val f = MotorFrequencia.calcular(aulas.map { it.info() }, m.cargaHoraria, m.limiteFaltasEfetivo, LocalDateTime.now())
 
-    LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 1000.dp).fillMaxWidth(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).wrapContentWidth().widthIn(max = 1000.dp).fillMaxWidth(), contentPadding = PaddingValues(28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(voltar) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar") }
@@ -97,8 +100,8 @@ fun TelaDisciplina(banco: BancoPc, id: Long, voltar: () -> Unit) {
             }
         }
         items(avaliacoes, key = { it.id }) { a ->
-            Card(Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            CardApp {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(a.nome, style = MaterialTheme.typography.titleMedium)
                         Text(listOfNotNull(a.tipo.rotulo, "peso ${nota(a.peso)}", a.data?.let { "%02d/%02d".format(it.dayOfMonth, it.monthValue) }, a.status.rotulo).joinToString(" · "),
@@ -131,8 +134,8 @@ fun TelaDisciplina(banco: BancoPc, id: Long, voltar: () -> Unit) {
 
 @Composable
 private fun Numero(valor: String, rotulo: String, modifier: Modifier) {
-    Card(modifier) {
-        Column(Modifier.padding(16.dp)) {
+    CardApp(modifier) {
+        Column {
             Text(valor, style = MaterialTheme.typography.headlineSmall)
             Text(rotulo, style = MaterialTheme.typography.bodySmall)
         }

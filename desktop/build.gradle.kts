@@ -20,6 +20,15 @@ val copiarDados by tasks.registering(Sync::class) {
 }
 sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("dadosDoApp")).builtBy(copiarDados)) }
 
+// Visual compartilhado com o celular (Compose puro): paleta/tipografia/formas e os componentes básicos. Mesmo arquivo, mesma cara.
+val copiarVisual by tasks.registering(Sync::class) {
+    val ui = rootDir.resolve("app/src/main/java/br/ufes/appufes/ui")
+    from(ui.resolve("theme")) { include("Paleta.kt"); into("theme") }
+    from(ui.resolve("telas")) { include("Kit.kt", "Etiqueta.kt", "AnelMedia.kt", "Formatos.kt"); into("telas") }
+    into(layout.buildDirectory.dir("visualDoApp/br/ufes/appufes/ui"))
+}
+sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("visualDoApp")).builtBy(copiarVisual)) }
+
 // Cliente OAuth "App para computador" (login Google para o Drive): vem de variáveis de ambiente, fora do código.
 val configGoogle by tasks.registering {
     val saida = layout.buildDirectory.dir("google")
@@ -30,7 +39,7 @@ val configGoogle by tasks.registering {
     doLast { saida.get().file("google.properties").asFile.apply { parentFile.mkdirs() }.writeText("id=$id\nchave=$chave\n") }
 }
 sourceSets.main { resources.srcDir(files(layout.buildDirectory.dir("google")).builtBy(configGoogle)) }
-tasks.matching { it.name == "kspKotlin" || it.name == "compileKotlin" }.configureEach { dependsOn(copiarDados) }
+tasks.matching { it.name == "kspKotlin" || it.name == "compileKotlin" }.configureEach { dependsOn(copiarDados, copiarVisual) }
 
 dependencies {
     implementation(project(":nucleo"))

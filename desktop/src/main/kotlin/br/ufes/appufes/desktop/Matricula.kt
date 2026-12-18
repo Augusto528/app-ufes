@@ -1,5 +1,8 @@
 package br.ufes.appufes.desktop
 
+import br.ufes.appufes.ui.telas.CardApp
+import br.ufes.appufes.ui.telas.TituloTela
+import br.ufes.appufes.ui.telas.fundoTela
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -90,9 +93,9 @@ fun TelaMatricula(banco: BancoPc) {
         escopo.launch { banco.ofertas().salvar(atual.comEscolhas(novo)) }
     }
 
-    LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max = 1100.dp).fillMaxWidth(), contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).wrapContentWidth().widthIn(max = 1100.dp).fillMaxWidth(), contentPadding = PaddingValues(28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text("Matrícula", style = MaterialTheme.typography.headlineLarge)
+            TituloTela("Matrícula", "Monte o horário do próximo semestre")
             if (oferta == null) {
                 Text("Importe o PDF \"Relatório Oferta\" do colegiado (Importar › Oferta) para montar o horário do próximo semestre.", modifier = Modifier.padding(top = 12.dp))
                 return@item
@@ -111,8 +114,8 @@ fun TelaMatricula(banco: BancoPc) {
             }
         }
         items(itens.filter { it.status == status }.sortedWith(compareBy({ it.disciplina.periodo ?: 99 }, { it.nome })), key = { it.disciplina.codigo }) { i ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            CardApp {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(i.nome, style = MaterialTheme.typography.titleMedium)
                     Text(listOfNotNull(i.disciplina.periodo?.let { "${it}º período" }, i.disciplina.codigo, i.creditos?.let { "$it créditos" }, "${i.disciplina.cargaHoraria} h").joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall)
