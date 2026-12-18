@@ -56,7 +56,7 @@ fun Tutorial(fechar: () -> Unit) {
     val estado = rememberPagerState { PAGINAS.size }
     val escopo = rememberCoroutineScope()
     Dialog(onDismissRequest = fechar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).fundoTela(MaterialTheme.colorScheme.primary).safeDrawingPadding()) {
+        androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).safeDrawingPadding()) {
             HorizontalPager(estado, Modifier.fillMaxSize()) { i ->
                 val p = PAGINAS[i]
                 Column(
@@ -82,6 +82,6 @@ fun Tutorial(fechar: () -> Unit) {
             }
             // Depois do pager: desenhado por cima dele, senão o pager engole o toque.
             TextButton(onClick = fechar, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) { Text("Pular") }
-        }
+        } }
     }
 }

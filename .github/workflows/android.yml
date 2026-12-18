@@ -1,7 +1,7 @@
 name: Android CI
 
+# Só nos PRs: antes rodava também a cada push, duplicando os minutos do Actions (a publicação usa o release.yml).
 on:
-  push:
   pull_request:
 
 jobs:

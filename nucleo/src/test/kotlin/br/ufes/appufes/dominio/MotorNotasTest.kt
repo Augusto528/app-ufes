@@ -86,7 +86,7 @@ class MotorNotasTest {
 
     @Test fun substitutivaMenorNaoPiora() {
         val r = MotorNotas.calcular(listOf(av("1", "6"), av("1", "8"), av("0", "5", SUBSTITUTIVA)))
-        assertNum("7.1", r.notaFinal)
+        assertNum("7", r.notaFinal)
     }
 
     @Test fun substitutivaNaoTrocaTrabalho() {
