@@ -108,7 +108,9 @@ fun main() = application {
                 prefs.putBoolean("avisou_bandeja", true)
             }
         },
-        visible = visivel, title = "UFES", state = rememberWindowState(width = 1200.dp, height = 800.dp),
+        visible = visivel,
+        // O instalador (jpackage) informa a versão; "-D" = desktop, o celular usa "-A".
+        title = "UFES ${System.getProperty("jpackage.app-version") ?: "dev"}-D", state = rememberWindowState(width = 1200.dp, height = 800.dp),
     ) {
         MaterialTheme(colorScheme = if (claro) lightColorScheme(primary = Color(0xFF1B8F4A)) else darkColorScheme(primary = VERDE)) {
             Surface(Modifier.fillMaxSize()) {

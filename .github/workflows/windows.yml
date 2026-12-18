@@ -45,7 +45,7 @@ jobs:
           path: desktop/build/compose/binaries/main/msi/*.msi
           retention-days: 3
       - name: Pôr o instalador na release da versão
-        # A cota de artefatos costuma estar cheia: o .msi vai junto da release (ufes-windows.msi).
+        # A cota de artefatos costuma estar cheia: o .msi vai junto da release (ufes-vX.Y.Z-D.msi; D = desktop).
         # Só nas publicações: o release.yml cria a release no mesmo push, então espera ela aparecer (até 30 min).
         if: startsWith(github.ref, 'refs/heads/publicar/v')
         shell: bash
@@ -54,5 +54,5 @@ jobs:
         run: |
           T="${GITHUB_REF_NAME#publicar/}"
           for i in $(seq 60); do gh release view "$T" >/dev/null 2>&1 && break; sleep 30; done
-          cp desktop/build/compose/binaries/main/msi/*.msi ufes-windows.msi
-          gh release upload "$T" ufes-windows.msi --clobber
+          cp desktop/build/compose/binaries/main/msi/*.msi "ufes-$T-D.msi"
+          gh release upload "$T" "ufes-$T-D.msi" --clobber
