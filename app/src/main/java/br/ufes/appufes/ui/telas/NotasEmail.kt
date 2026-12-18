@@ -59,6 +59,13 @@ private class Linha(val s: LeitorEmailNotas.Sugestao, val materia: LeitorEmailNo
     val pronta get() = (criar || avaliacaoId != null) && lerDecimal(nota).getOrNull() != null
 }
 
+/**
+ * Interruptor único da função "Notas por e-mail" (Gmail). Desligado (decisão de 18/12/2026, até haver aval da UFES):
+ * some da UI, inclusive o easter egg de 7 toques e a opção de quem já tinha e-mail salvo (prefs email_notas),
+ * e o escopo gmail.readonly nunca é pedido. Para reativar, troque para true.
+ */
+const val GMAIL_DISPONIVEL = false
+
 /** Seção dos Ajustes: buscar notas no e-mail institucional (teste). */
 @Composable
 fun SecaoNotasEmail(app: AppUfes) {
