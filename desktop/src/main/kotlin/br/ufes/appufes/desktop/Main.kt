@@ -1,6 +1,8 @@
 package br.ufes.appufes.desktop
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +33,8 @@ import androidx.compose.material.icons.outlined.EventAvailable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Card
@@ -123,14 +127,14 @@ fun main() = application {
     ) {
         TemaPc(claro) {
             Surface(Modifier.fillMaxSize()) {
-                App(banco, claro, { claro = it; prefs.putBoolean("tema_claro", it) }) { banco = it }
+                App(brasao, banco, claro, { claro = it; prefs.putBoolean("tema_claro", it) }) { banco = it }
             }
         }
     }
 }
 
 @Composable
-private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, trocarBanco: (BancoPc) -> Unit) {
+private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, trocarBanco: (BancoPc) -> Unit) {
     var aba by remember { mutableStateOf(Aba.MATERIAS) }
     var materiaAberta by remember { mutableStateOf<Long?>(null) }
     var tela by remember { mutableStateOf<String?>(null) }
@@ -156,14 +160,25 @@ private fun FrameWindowScope.App(banco: BancoPc, claro: Boolean, mudarTema: (Boo
     if (importando) Importar(window, banco, { importando = false }, { aviso = it }, trocarBanco)
     Row(Modifier.fillMaxSize()) {
         // Mesmas abas do celular o resto fica em Ajustes, como lá.
-        NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-            Spacer(Modifier.height(12.dp))
+        NavigationRail(
+            Modifier.width(96.dp), containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            header = { Spacer(Modifier.height(16.dp)); androidx.compose.foundation.Image(brasao, null, Modifier.size(44.dp)); Spacer(Modifier.height(8.dp)) },
+        ) {
+            Spacer(Modifier.height(8.dp))
             Aba.entries.filter { it != Aba.LINKS }.forEach { a ->
-                NavigationRailItem(aba == a, { aba = a; materiaAberta = null; tela = null; editando = null }, { Icon(a.icone, null) }, label = { Text(a.rotulo) })
+                NavigationRailItem(
+                    aba == a, { aba = a; materiaAberta = null; tela = null; editando = null }, { Icon(a.icone, null) },
+                    Modifier.padding(vertical = 4.dp), label = { Text(a.rotulo, style = MaterialTheme.typography.labelMedium) },
+                )
             }
         }
         Column(Modifier.fillMaxSize()) {
-            aviso?.let { Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f)); TextButton({ aviso = null }) { Text("Ok") } } }
+            aviso?.let {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 8.dp).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.primaryContainer).padding(start = 16.dp, end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { Text(it, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f)); TextButton({ aviso = null }) { Text("Ok") } }
+            }
             when (aba) {
                 Aba.MATERIAS -> when {
                     tela == "estudo" -> TelaEstudo(banco) { tela = null }

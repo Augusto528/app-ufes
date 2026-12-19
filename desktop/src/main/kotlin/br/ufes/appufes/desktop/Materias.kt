@@ -19,7 +19,15 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.outlined.AttachFile
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -129,12 +137,14 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
                         }
                     }
                     Box(Modifier.weight(1f))
-                    TextButton({ abrir("busca") }) { Text("Buscar") }
-                    TextButton({ abrir("anexos") }) { Text("Anexos") }
-                    TextButton({ verResumo = true }) { Text("Resumo do semestre") }
-                    TextButton({ abrir("estudo") }) { Text("Agenda de estudo") }
-                    TextButton({ abrir("lancar") }) { Text("Lançar notas") }
-                    TextButton({ abrir("links") }) { Text("Links da UFES") }
+                }
+                FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Atalho(Icons.Outlined.Search, "Buscar") { abrir("busca") }
+                    Atalho(Icons.Outlined.AttachFile, "Anexos") { abrir("anexos") }
+                    Atalho(Icons.Outlined.Summarize, "Resumo do semestre") { verResumo = true }
+                    Atalho(Icons.Outlined.CalendarMonth, "Agenda de estudo") { abrir("estudo") }
+                    Atalho(Icons.Outlined.EditNote, "Lançar notas") { abrir("lancar") }
+                    Atalho(Icons.Outlined.Link, "Links da UFES") { abrir("links") }
                 }
                 TituloTela(if (ativas.size == 1) "Sua 1 matéria" else "Suas ${ativas.size} matérias", sem?.let { "Semestre ${it.nome}" })
             }
@@ -184,6 +194,11 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
     )
     if (verResumo && sem != null) ResumoSemestre(sem, semestres, ativas, todas, resultados, frequencias) { verResumo = false }
     if (novoSemestre) DialogoTexto("Novo semestre", listOf("Nome (ex.: 2027/1)"), { novoSemestre = false }) { (nome) -> escopo.launch { escolhido = banco.semestres().criar(nome) } }
+}
+
+@Composable
+private fun Atalho(icone: androidx.compose.ui.graphics.vector.ImageVector, texto: String, clique: () -> Unit) {
+    AssistChip(clique, { Text(texto) }, leadingIcon = { Icon(icone, null, Modifier.size(18.dp)) }, shape = MaterialTheme.shapes.large)
 }
 
 @Composable
