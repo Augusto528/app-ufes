@@ -89,7 +89,7 @@ private class Tingido(val p: Painter, val cor: Color) : Painter() {
 
 fun main() = application {
     val brasao = remember { androidx.compose.ui.res.useResource("icone.png") { androidx.compose.ui.graphics.painter.BitmapPainter(javax.imageio.ImageIO.read(it).toComposeImageBitmap()) } }
-    var banco by remember { mutableStateOf(Dados.abrir()) }
+    var banco by remember { mutableStateOf(Dados.run { limpar(); abrir() }) }
     var claro by remember { mutableStateOf(prefs.getBoolean("tema_claro", false)) }
     var visivel by remember { mutableStateOf(true) }
     var resumo by remember { mutableStateOf(emptyList<String>()) }
