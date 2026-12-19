@@ -40,7 +40,14 @@ abstract class BancoPc : RoomDatabase() {
 object Dados {
     /** %APPDATA%\UFES no Windows; ~/.ufes nos outros sistemas. */
     val pasta: File = (System.getenv("APPDATA")?.let { File(it, "UFES") } ?: File(System.getProperty("user.home"), ".ufes")).apply { mkdirs() }
-    val arquivo = File(pasta, "app-ufes.db")
+    private val ponteiro = java.util.prefs.Preferences.userRoot().node("br/ufes/appufes/dados")
+
+    /**
+     * Arquivo do banco em uso. Fica num ponteiro (e não num nome fixo) porque no Windows um banco aberto não deixa
+     * ser apagado nem sobrescrito: trocar os dados = gravar OUTRO arquivo, abri-lo e só então largar o antigo.
+     */
+    val arquivo: File get() = arquivoDe(pasta, ponteiro)
+    private fun arquivoDe(pasta: File, p: java.util.prefs.Preferences) = File(pasta, p.get("arquivo", "app-ufes.db"))
 
     fun abrir(destino: File = arquivo): BancoPc =
         Room.databaseBuilder<BancoPc>(destino.absolutePath)
@@ -48,21 +55,29 @@ object Dados {
             .setQueryCoroutineContext(Dispatchers.IO)
             .build()
 
+    /** Apaga bancos que sobraram de trocas anteriores (o Windows pode ter segurado o arquivo na hora); falha em silêncio. */
+    fun limpar(pasta: File = Dados.pasta, p: java.util.prefs.Preferences = ponteiro) {
+        val atual = arquivoDe(pasta, p).name
+        pasta.listFiles { f -> f.name.startsWith("app-ufes") && f.name.substringBefore(".db") != atual.substringBefore(".db") && ".db" in f.name }
+            ?.forEach { runCatching { it.delete() } }
+    }
+
     /**
-     * Troca os dados do PC pelo backup do celular (Ajustes › Backup › Salvar). Confere o arquivo abrindo-o antes;
-     * o banco atual fica guardado em antes-da-importacao.db. Devolve o banco novo aberto.
+     * Troca os dados do PC pelo backup do celular (Ajustes › Backup › Salvar). Grava o backup num arquivo novo e o abre
+     * (isso confere se é um banco do app); só depois larga o banco atual, que fica guardado em antes-da-importacao.db.
+     * Se qualquer passo falhar, o banco atual continua aberto e intacto. Devolve o banco novo aberto.
      */
-    suspend fun importar(atual: BancoPc, backup: File): BancoPc {
-        val teste = File(pasta, "importando.db")
-        backup.copyTo(teste, overwrite = true)
-        val conferido = abrir(teste)
-        try { conferido.semestres().quantidadeAtuais() } // falha se não for um banco do app nesta versão
-        finally { conferido.close() }
-        atual.close()
-        if (arquivo.exists()) arquivo.copyTo(File(pasta, "antes-da-importacao.db"), overwrite = true)
-        listOf("-wal", "-shm").forEach { File(arquivo.path + it).delete() }
-        teste.copyTo(arquivo, overwrite = true)
-        listOf("", "-wal", "-shm").forEach { File(teste.path + it).delete() }
-        return abrir()
+    suspend fun importar(atual: BancoPc, backup: File, pasta: File = Dados.pasta, p: java.util.prefs.Preferences = ponteiro): BancoPc {
+        val antigo = arquivoDe(pasta, p)
+        val destino = File(pasta, "app-ufes-${System.currentTimeMillis()}.db")
+        backup.copyTo(destino, overwrite = true)
+        val novo = abrir(destino)
+        try { novo.semestres().quantidadeAtuais() } // falha se não for um banco do app nesta versão
+        catch (e: Throwable) { runCatching { novo.close() }; listOf("", "-wal", "-shm").forEach { runCatching { File(destino.path + it).delete() } }; throw e }
+        p.put("arquivo", destino.name); p.flush()
+        runCatching { atual.close() }
+        runCatching { antigo.copyTo(File(pasta, "antes-da-importacao.db"), overwrite = true) }
+        limpar(pasta, p)
+        return novo
     }
 }
