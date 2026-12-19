@@ -1,3 +1,7 @@
-Novidades desta versão:
-- Escolha de curso: busca pelo nome, e os nomes dos cursos aparecem certinhos no tema escuro (antes saíam pretos). O mesmo valia para as telas de boas-vindas e do tutorial.
-- Versão para computador (Windows): matérias, notas, faltas, matriz do curso, matrícula, horas complementares, importação do histórico e da oferta em PDF, ícone na bandeja e sincronização com o celular pelo Google Drive. Instalador: ufes-windows.msi.
+Novidades desta versão (Windows):
+- Corrigido: ao importar o backup do celular, o app não zera mais os dados ao trocar de aba, e criar semestre volta a funcionar.
+- Corrigido: sincronizar com o Google Drive não dá mais erro de arquivo em uso.
+- Windows com a cara do celular: nova navegação, Matérias, Faltas, Hoje, estudo, anexos, simulador, categorias de nota, desempenho, meta de CR e boletim em PDF.
+- Ícone do brasão da UFES no instalador, na janela e na bandeja.
+- Celular: sem mudanças desta vez (mesmo código da 1.1.4).
+Instalador: ufes-v1.1.5-D.msi.
