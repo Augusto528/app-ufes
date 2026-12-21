@@ -1,6 +1,6 @@
 package br.ufes.appufes.ui
 
-import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -83,7 +82,7 @@ private fun Inicio(escolher: () -> Unit, pular: () -> Unit) {
 
 @Composable
 private fun ComoComecar(app: AppUfes, tutorial: () -> Unit, fim: () -> Unit) {
-    val ctx = LocalContext.current
+    val activity = LocalActivity.current // dentro do Dialog o LocalContext não é a Activity
     val escopo = rememberCoroutineScope()
     var aviso by remember { mutableStateOf<String?>(null) }
     val importar = importadorDeHistorico(app.banco) { aviso = it }
@@ -97,7 +96,7 @@ private fun ComoComecar(app: AppUfes, tutorial: () -> Unit, fim: () -> Unit) {
     Text("Tudo pronto", style = MaterialTheme.typography.headlineMedium)
     Text(CatalogoCurso.atual.rotulo, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
     Text("Como você quer começar? Pode fazer mais de um.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-    Opcao(Icons.Outlined.CloudSync, "Já uso em outro aparelho", "Entra com o Google e traz seus dados do Drive.") { conectar(ctx as Activity) }
+    Opcao(Icons.Outlined.CloudSync, "Já uso em outro aparelho", "Entra com o Google e traz seus dados do Drive.") { activity?.let(conectar) }
     Opcao(Icons.Outlined.Description, "Importar o histórico (PDF)", "Do Portal do Aluno: preenche as matérias que você já fez.", importar)
     Opcao(Icons.Outlined.TipsAndUpdates, "Ver o tutorial", "Um minuto mostrando cada aba.", tutorial)
     aviso?.let { Text(it, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center) }
