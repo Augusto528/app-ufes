@@ -65,7 +65,8 @@ fun AppRaiz(app: AppUfes, atalho: String? = null, atalhoUsado: () -> Unit = {}) 
     // Primeira abertura: escolher o curso (baixa só ele) e depois o tutorial. Quem já usava o app fica com a Engenharia Elétrica.
     var inicioOk by remember {
         val c = br.ufes.appufes.data.Cursos
-        mutableStateOf(c.boasVindasFeita(app) || (Ajustes.tutorialVisto && run { c.marcarPadrao(app); c.marcarBoasVindas(app); true }))
+        // Quem já tem dados (veio de versão antiga) não passa pela boas-vindas: o "Já uso em outro aparelho" confundia.
+        mutableStateOf(c.boasVindasFeita(app) || ((Ajustes.tutorialVisto || app.backup.temDados()) && run { c.marcarPadrao(app); c.marcarBoasVindas(app); true }))
     }
     if (!inicioOk) BoasVindas(app) { Ajustes.mudarTutorial(app, true); inicioOk = true }
     else if (!Ajustes.tutorialVisto) Tutorial { Ajustes.mudarTutorial(app, true) }

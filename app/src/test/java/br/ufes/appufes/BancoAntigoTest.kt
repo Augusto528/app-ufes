@@ -80,4 +80,14 @@ class BancoAntigoTest {
         assertEquals(false, ctx.getSharedPreferences("sync", Context.MODE_PRIVATE).getBoolean("ativo", true))
         banco.close()
     }
+
+    @Test fun temDadosSoDepoisDeCriarSemestre() {
+        ctx.deleteDatabase(BancoApp.NOME)
+        val banco = BancoApp.criar(ctx)
+        val backup = Backup(ctx) { banco }
+        assertEquals(false, backup.temDados())
+        banco.openHelper.writableDatabase.execSQL("INSERT INTO semestre(nome, atual) VALUES ('2026/1', 1)")
+        assertEquals(true, backup.temDados())
+        banco.close()
+    }
 }

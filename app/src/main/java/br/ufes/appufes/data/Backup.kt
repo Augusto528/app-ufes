@@ -102,6 +102,10 @@ class Backup(private val context: Context, private val banco: () -> BancoApp) {
         return true
     }
 
+    /** Este aparelho já tem matérias ou semestres (não é uma instalação vazia). Ler no IO. */
+    fun temDados(): Boolean = banco().openHelper.readableDatabase
+        .query("SELECT EXISTS(SELECT 1 FROM semestre) OR EXISTS(SELECT 1 FROM disciplina)").use { it.moveToFirst() && it.getInt(0) == 1 }
+
     /** Resumo (SHA-256) do conteúdo de todas as tabelas, sem depender da ordem das linhas: muda só se os dados mudarem. */
     fun assinatura(): String {
         val db = banco().openHelper.readableDatabase
