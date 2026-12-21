@@ -15,7 +15,7 @@ object Pdf {
 
     fun oferta(f: File): LeitorOferta.Oferta {
         val o = LeitorOferta.ler(texto(f, PDFTextStripper()).lines())
-        require(o.disciplinas.isNotEmpty()) { "Não achei disciplinas. É o PDF \"Relatório Oferta\" do colegiado?" }
+        require(o.disciplinas.isNotEmpty()) { "Não achei disciplinas. É o PDF \"Oferta de Disciplinas por Curso\" do Portal do Aluno?" }
         return o
     }
 

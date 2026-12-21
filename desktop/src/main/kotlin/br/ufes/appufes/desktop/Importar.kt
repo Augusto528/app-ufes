@@ -105,7 +105,7 @@ fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String)
                         }
                     }) { Text("Histórico acadêmico (PDF)") }
                     OutlinedButton({
-                        val f = escolherArquivo(janela, "Relatório Oferta do colegiado (PDF)", ".pdf") ?: return@OutlinedButton
+                        val f = escolherArquivo(janela, "Oferta de Disciplinas por Curso (PDF)", ".pdf") ?: return@OutlinedButton
                         rodar {
                             val o = withContext(Dispatchers.IO) { Pdf.oferta(f) }
                             Oferta.salvar(banco.ofertas(), o, banco.ofertas().ultima().first())

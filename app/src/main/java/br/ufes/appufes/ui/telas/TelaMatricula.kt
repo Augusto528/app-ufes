@@ -165,7 +165,7 @@ private fun MontarHorario(banco: BancoApp) {
         if (oferta == null) {
             item {
                 CardApp {
-                    EstadoVazio(Icons.Outlined.UploadFile, "Importe o PDF \"Relatório Oferta\" do colegiado para ver as turmas, horários e vagas do próximo semestre.") {
+                    EstadoVazio(Icons.Outlined.UploadFile, "Importe o PDF \"Oferta de Disciplinas por Curso\" do Portal do Aluno para ver as turmas, horários e vagas do próximo semestre.") {
                         Button(onClick = { importar.launch(arrayOf("application/pdf")) }) { Text("Importar PDF da oferta") }
                     }
                 }

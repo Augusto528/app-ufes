@@ -43,4 +43,29 @@ class LeitorOfertaTest {
         assertTrue(d("ELE15970").turmas.single().blocos.isEmpty())
         assertEquals(10, d("ELE15970").periodo)
     }
+
+    @Test fun portalVariosCursos() {
+        val o = LeitorOferta.ler(javaClass.classLoader!!.getResource("oferta-portal-ficticia.txt")!!.readText().lines())
+        assertEquals("2030/1", o.semestre)
+        assertEquals(listOf("90 - Curso Ficticio", "92 - Segundo Curso"), o.cursos)
+        assertEquals(4, o.disciplinas.size)
+        val intro = o.disciplinas.first { it.codigo == "ABC00001" }
+        assertEquals("Introducao a Coisas", intro.nome)
+        assertEquals(1, intro.periodo) // o período do primeiro curso vale; a turma do segundo entra junto
+        assertEquals(listOf("01", "02"), intro.turmas.map { it.turma })
+        assertEquals("30+1", intro.turmas[0].ofertadas)
+        val des = o.disciplinas.first { it.codigo == "ABC00002" }
+        assertEquals(90, des.cargaHoraria)
+        assertEquals(listOf("01", "02.1"), des.turmas.map { it.turma })
+        // 08–09 + 09–12 viram 08–12; vagas negativas somem; nome de curso quebrado não vira horário.
+        assertEquals(LocalTime.of(12, 0), des.turmas[0].blocos.single().fim)
+        assertEquals(0, des.turmas[1].disponiveis)
+        assertEquals(listOf(DayOfWeek.MONDAY, DayOfWeek.SATURDAY), des.turmas[1].blocos.map { it.dia })
+        assertEquals("PROFESSOR NÃO DEFINIDO", des.turmas[1].docente)
+        assertTrue(o.disciplinas.first { it.codigo == "ABC00003" }.optativa)
+        // Mesmo código em dois períodos: vale o do bloco que tem turma do curso do PDF; as turmas dos dois blocos entram.
+        val rep = o.disciplinas.first { it.codigo == "ABC00004" }
+        assertEquals(2, rep.periodo)
+        assertEquals(listOf("01", "02"), rep.turmas.map { it.turma })
+    }
 }

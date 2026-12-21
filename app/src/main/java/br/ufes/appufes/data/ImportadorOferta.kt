@@ -18,7 +18,7 @@ object ImportadorOferta {
         val texto = runCatching { PDDocument.load(entrada) }.getOrElse { throw IllegalArgumentException("O arquivo não é um PDF válido.") }
             .use { doc -> PDFTextStripper().apply { sortByPosition = true }.getText(doc) }
         val o = LeitorOferta.ler(texto.lines())
-        require(o.disciplinas.isNotEmpty()) { "Não achei disciplinas. É o PDF \"Relatório Oferta\" do colegiado?" }
+        require(o.disciplinas.isNotEmpty()) { "Não achei disciplinas. É o PDF \"Oferta de Disciplinas por Curso\" do Portal do Aluno?" }
         return o
     }
 
