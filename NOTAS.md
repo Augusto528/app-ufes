@@ -1,3 +1,5 @@
-Novidades desta versão:
-- Escolha de curso: busca pelo nome, e os nomes dos cursos aparecem certinhos no tema escuro (antes saíam pretos). O mesmo valia para as telas de boas-vindas e do tutorial.
-- Versão para computador (Windows): matérias, notas, faltas, matriz do curso, matrícula, horas complementares, importação do histórico e da oferta em PDF, ícone na bandeja e sincronização com o celular pelo Google Drive. Instalador: ufes-windows.msi.
+Novidades desta versão (correção de bugs):
+- Dados de versões antigas não derrubam mais o app: o backup do Drive é convertido antes de trocar o banco, e um banco que não abre é guardado e o app começa vazio, com aviso.
+- Ao entrar no Google Drive pela primeira vez, o app pergunta qual cópia vale (a do aparelho ou a do Drive). Quem já tem dados pula as boas-vindas.
+- Matrícula: leitura do PDF "Oferta de Disciplinas por Curso" do Portal do Aluno (um ou vários cursos), mantendo o formato antigo.
+- Windows: visual da barra lateral e dos atalhos mais polido. Instalador: ufes-v1.1.6-D.msi.
