@@ -4,15 +4,17 @@ import java.time.DayOfWeek
 import java.time.LocalTime
 
 /**
- * Lê o "Relatório Oferta" da UFES (PDF do colegiado, texto por linha): disciplina, período da matriz, CH, turmas,
- * vagas e horários. Nome longo quebra em duas linhas, uma acima e outra abaixo da primeira linha de dados.
+ * Lê a oferta da UFES em dois formatos de PDF (texto por linha): "Oferta de Disciplinas por Curso (Modelo Ufes)", do
+ * Portal do Aluno, que traz um ou vários cursos; e o antigo "Relatório Oferta" do colegiado. Dá a disciplina, período da
+ * matriz, CH, turmas, vagas e horários. [ler] escolhe o formato pelo cabeçalho.
  */
 object LeitorOferta {
     data class Turma(val turma: String, val ofertadas: String, val ocupadas: Int, val disponiveis: Int, val docente: String, val blocos: List<Planejador.Bloco>)
     data class Disciplina(val codigo: String, val nome: String, val periodo: Int?, val cargaHoraria: Int, val turmas: List<Turma>) {
         val optativa get() = periodo == null
     }
-    data class Oferta(val semestre: String?, val disciplinas: List<Disciplina>)
+    /** [cursos]: nomes dos cursos do PDF do Portal (vazio no formato antigo). Não é guardado no banco. */
+    data class Oferta(val semestre: String?, val disciplinas: List<Disciplina>, val cursos: List<String> = emptyList())
 
     private val CODIGO = Regex("""([A-Z]{3}\d{5})\s*-\s*(.*)""")
     // [período] [CÓDIGO - NOME] CH turma [N] escopo situação ofertadas ocupadas disponíveis [dia início fim] [docente]
@@ -30,9 +32,61 @@ object LeitorOferta {
         // turma -> (dados da linha, blocos)
         val turmas = linkedMapOf<String, Pair<Turma, MutableList<Planejador.Bloco>>>()
         var linhas = 0
+        var periodoDoCurso = false
     }
 
-    fun ler(linhas: List<String>): Oferta {
+    fun ler(linhas: List<String>): Oferta =
+        if (linhas.any { PORTAL_TITULO.containsMatchIn(it) }) lerPortal(linhas) else lerColegiado(linhas)
+
+    private val PORTAL_TITULO = Regex("""Oferta de Disciplinas por Curso""")
+    private val PORTAL_CURSO = Regex("""^Nome do Curso:\s*(.+?)\s+Per\S*odo:\s*(\d{4})/(\d)""")
+    private val PORTAL_DISCIPLINA = Regex("""^(\d{1,2})\s+([A-Z]{3}\d{5})\s+(.+?)\s+CH Total\s+(\d+)$""")
+    // turma [N] escopo curso... ofertadas aumentadas ocupadas disponíveis docente situação
+    private val PORTAL_TURMA = Regex("""^(\S+)(?:\s+[NMV])?\s+[1-5]\s+(.+?)\s+(\d+)\s+(-?\d+)\s+(\d+)\s+(-?\d+)\s+(.*?)\s+[A-Z]$""")
+    private val PORTAL_HORARIO = Regex("""^(Segunda|Ter\S*a|Quarta|Quinta|Sexta|S\S*bado|Domingo)\S*\s+(\d{1,2}:\d{2})\s+(\d{1,2}:\d{2})$""")
+
+    /** Formato do Portal: cabeçalho da disciplina, tabela de turmas e uma linha de horário por bloco. Período 99 = optativa. */
+    private fun lerPortal(linhas: List<String>): Oferta {
+        var semestre: String? = null
+        val cursos = linkedSetOf<String>()
+        val feitas = linkedMapOf<String, Montando>()
+        var atual: Montando? = null
+        var curso: String? = null
+        var periodoBloco: Int? = null
+        var turma: Pair<Turma, MutableList<Planejador.Bloco>>? = null
+        for (bruta in linhas) {
+            val l = bruta.trim().replace(Regex("\\s+"), " ")
+            PORTAL_CURSO.find(l)?.let { c -> curso = c.groupValues[1]; cursos += curso!!; if (semestre == null) semestre = "${c.groupValues[2]}/${c.groupValues[3]}"; return@let }
+            PORTAL_DISCIPLINA.find(l)?.let { d ->
+                val g = d.groupValues
+                periodoBloco = g[1].toInt().takeIf { it != 99 }
+                atual = feitas.getOrPut(g[2]) { Montando(g[2], g[3], periodoBloco, g[4].toInt()) }
+                turma = null
+                return@let
+            } ?: run {
+                val m = atual ?: return@run
+                PORTAL_TURMA.find(l)?.let { t ->
+                    val g = t.groupValues
+                    val aum = g[4].toInt()
+                    // O mesmo código aparece em vários períodos (um por currículo); vale o do bloco com turma do curso do PDF.
+                    if (!m.periodoDoCurso && curso != null && g[2].startsWith(curso)) { m.periodoDoCurso = true; m.periodo = periodoBloco }
+                    turma = m.turmas.getOrPut(g[1]) {
+                        Turma(g[1], if (aum != 0) "${g[3]}${if (aum > 0) "+" else ""}$aum" else g[3], g[5].toInt(), g[6].toInt().coerceAtLeast(0), g[7].trim(), emptyList()) to mutableListOf()
+                    }
+                } ?: PORTAL_HORARIO.find(l)?.let { h ->
+                    val dia = DIAS[h.groupValues[1].take(3).lowercase()]
+                    val ini = runCatching { LocalTime.parse(h.groupValues[2].padStart(5, '0')) }.getOrNull()
+                    val fim = runCatching { LocalTime.parse(h.groupValues[3].padStart(5, '0')) }.getOrNull()
+                    if (dia != null && ini != null && fim != null && fim > ini) turma?.second?.add(Planejador.Bloco(dia, ini, fim))
+                }
+            }
+        }
+        return Oferta(semestre, feitas.values.map { m ->
+            Disciplina(m.codigo, nomeLegivel(m.nome), m.periodo, m.ch, m.turmas.values.map { (t, b) -> t.copy(blocos = juntar(b)) })
+        }.filter { it.turmas.isNotEmpty() }, cursos.toList())
+    }
+
+    private fun lerColegiado(linhas: List<String>): Oferta {
         val semestre = linhas.firstNotNullOfOrNull { SEMESTRE.find(it) }?.let { "${it.groupValues[1]}/${it.groupValues[2]}" }
         val feitas = mutableListOf<Montando>()
         var atual: Montando? = null

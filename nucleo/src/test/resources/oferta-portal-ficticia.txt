@@ -1,0 +1,43 @@
+UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO Página: 1
+Data: 01/01/2030
+Oferta de Disciplinas por Curso (Modelo Ufes) Hora: 10:00:00
+Nome do Curso: 90 - Curso Ficticio Período: 2030/1º Semestre
+Período Nome da Disciplina
+1 ABC00001 INTRODUCAO A COISAS CH Total 60
+Vagas
+Turma Escopo Curso Ofertadas Aumentadas Ocupadas Disponíveis Nome do Professor Situação
+01 1 90 - Curso Ficticio 30 1 28 3 FULANO DE TAL L
+Quarta-feira 08:00 12:00
+1 ABC00002 DESENHO de observação CH Total 90
+Vagas
+Turma Escopo Curso Ofertadas Aumentadas Ocupadas Disponíveis Nome do Professor Situação
+01 N 1 90 - Curso Ficticio 15 0 15 0 CICRANO S
+Sexta-feira 08:00 09:00
+Sexta-feira 09:00 12:00
+02.1 3 91 V - Outro Curso - 25 -4 20 -1 PROFESSOR NÃO DEFINIDO L
+Vespertino
+Segunda-feira 13:00 15:00
+Sábado 08:00 10:00
+99 ABC00003 TOPICOS ESPECIAIS CH Total 30
+Vagas
+Turma Escopo Curso Ofertadas Aumentadas Ocupadas Disponíveis Nome do Professor Situação
+01 2 90 - Curso Ficticio 10 0 2 8 BELTRANO M
+4 ABC00004 ALGO REPETIDO CH Total 60
+Vagas
+Turma Escopo Curso Ofertadas Aumentadas Ocupadas Disponíveis Nome do Professor Situação
+01 2 91 V - Outro Curso - 20 0 8 12 PROFESSOR NÃO DEFINIDO L
+Quinta-feira 10:00 12:00
+2 ABC00004 ALGO REPETIDO CH Total 60
+Vagas
+Turma Escopo Curso Ofertadas Aumentadas Ocupadas Disponíveis Nome do Professor Situação
+02 1 90 - Curso Ficticio 20 0 8 12 FULANO DE TAL L
+Terça-feira 10:00 12:00
+Escopo 2 - Para Alunos que tem a disciplina no currículo
+UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO Página: 2
+Nome do Curso: 92 - Segundo Curso Período: 2030/1º Semestre
+Período Nome da Disciplina
+3 ABC00001 INTRODUCAO A COISAS CH Total 60
+Vagas
+Turma Escopo Curso Ofertadas Aumentadas Ocupadas Disponíveis Nome do Professor Situação
+02 1 92 - Segundo Curso 20 0 5 15 FULANO DE TAL L
+Terça-feira 10:00 12:00

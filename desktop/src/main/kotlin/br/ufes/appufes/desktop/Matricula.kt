@@ -97,7 +97,7 @@ fun TelaMatricula(banco: BancoPc) {
         item {
             TituloTela("Matrícula", "Monte o horário do próximo semestre")
             if (oferta == null) {
-                Text("Importe o PDF \"Relatório Oferta\" do colegiado (Importar › Oferta) para montar o horário do próximo semestre.", modifier = Modifier.padding(top = 12.dp))
+                Text("Importe o PDF \"Oferta de Disciplinas por Curso\" do Portal do Aluno (Importar › Oferta) para montar o horário do próximo semestre.", modifier = Modifier.padding(top = 12.dp))
                 return@item
             }
             Text("Oferta ${oferta.semestre ?: ""} · ${oferta.disciplinas.size} disciplinas · ${escolhidas.size} escolhidas, ${escolhidas.sumOf { it.first.creditos ?: 0 }} créditos",
