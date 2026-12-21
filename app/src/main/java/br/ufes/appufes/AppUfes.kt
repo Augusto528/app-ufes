@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 
 class AppUfes : Application() {
     val banco: BancoApp by lazy {
-        BancoApp.criar(this).also { db ->
+        BancoApp.abrirSeguro(this).also { db ->
             db.invalidationTracker.addObserver(object : InvalidationTracker.Observer(TABELAS) {
                 override fun onInvalidated(tables: Set<String>) {
                     sincronizador.marcarMudanca(); Agenda.marcarMudanca(this@AppUfes)

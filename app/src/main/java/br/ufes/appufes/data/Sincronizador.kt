@@ -105,14 +105,20 @@ class Sincronizador(private val ctx: Context, private val backup: Backup) {
                     Resultado.ENVIADO
                 }
                 Acao.BAIXAR -> {
-                    val temp = File(ctx.cacheDir, "baixado.db")
-                    api.baixar(remoto!!.id, temp)
-                    Backup.validar(temp)
+                    val baixado = File(ctx.cacheDir, "baixado.db")
+                    // Cópia que já falhou na conversão: não baixa de novo a cada 20 s (só quando o usuário escolher).
+                    if (escolha == null && prefs.getString("falha_id", null) == identidade(remoto!!)) return@withContext Resultado.NADA
+                    api.baixar(remoto!!.id, baixado)
+                    Backup.validar(baixado)
+                    val temp = try { backup.migrar(baixado) } catch (e: Exception) {
+                        prefs.edit().putString("falha_id", identidade(remoto)).commit()
+                        throw e
+                    }
                     VersoesSync.guardar(ctx, backup, "antes de receber do outro aparelho")
                     aplicadoEm = System.currentTimeMillis()
                     if (backup.aplicarAoVivo(temp)) {
                         aplicadoEm = System.currentTimeMillis()
-                        temp.delete()
+                        temp.delete(); baixado.delete()
                         prefs.edit().putString("base_id", identidade(remoto)).putLong("geracao_enviada", geracao).putString("assinatura", backup.assinatura()).commit()
                         marcarHora()
                         Resultado.ATUALIZADO

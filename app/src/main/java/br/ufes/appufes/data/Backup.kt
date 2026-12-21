@@ -31,8 +31,10 @@ class Backup(private val context: Context, private val banco: () -> BancoApp) {
     }
 
     /** Valida [temp] e troca o banco por ele (guardando o atual). Depois disso o processo precisa ser reiniciado. */
-    fun restaurarArquivo(temp: File) {
-        validar(temp)
+    fun restaurarArquivo(origem: File) {
+        validar(origem)
+        // Converte para a versão atual ANTES de trocar: se a cópia antiga não migra, o banco atual fica intacto.
+        val temp = migrar(origem)
         val atual = context.getDatabasePath(BancoApp.NOME)
         banco().close()
         if (atual.exists()) atual.copyTo(File(context.filesDir, "antes-da-restauracao.db"), overwrite = true)
@@ -40,6 +42,29 @@ class Backup(private val context: Context, private val banco: () -> BancoApp) {
         File(atual.path + "-shm").delete()
         temp.copyTo(atual, overwrite = true)
         temp.delete()
+        if (origem != temp) origem.delete()
+    }
+
+    /**
+     * Devolve um arquivo na versão atual do banco: o próprio [arquivo] se já está, senão uma cópia migrada pelo Room
+     * (num banco à parte, sem tocar no atual). Lança IllegalArgumentException se a cópia antiga não puder ser convertida.
+     */
+    fun migrar(arquivo: File): File {
+        val versao = SQLiteDatabase.openDatabase(arquivo.path, null, SQLiteDatabase.OPEN_READONLY).use { it.version }
+        if (versao == BancoApp.VERSAO) return arquivo
+        val nome = "migrando.db"
+        val tmp = context.getDatabasePath(nome).also { it.parentFile?.mkdirs() }
+        context.deleteDatabase(nome)
+        arquivo.copyTo(tmp, overwrite = true)
+        try {
+            val b = androidx.room.Room.databaseBuilder(context, BancoApp::class.java, nome).build()
+            try { b.openHelper.writableDatabase } finally { b.close() }
+            val saida = File(context.cacheDir, "migrado.db")
+            tmp.copyTo(saida, overwrite = true)
+            return saida
+        } catch (e: Exception) {
+            throw IllegalArgumentException("Não consegui converter essa cópia (versão $versao) para a versão atual do app.", e)
+        } finally { context.deleteDatabase(nome) }
     }
 
     /**

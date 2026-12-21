@@ -32,6 +32,32 @@ abstract class BancoApp : RoomDatabase() {
         // Sem fallbackToDestructiveMigration: se faltar migração, o app falha em vez de apagar seus dados.
         fun criar(context: Context): BancoApp =
             Room.databaseBuilder(context, BancoApp::class.java, NOME).build()
+
+        /**
+         * Abre o banco; se o arquivo for de uma versão antiga que não migra (ou estiver corrompido), guarda-o como
+         * "banco-com-problema-*.db", desliga a sincronização (para não enviar um banco vazio por cima do Drive) e começa vazio.
+         * O app nunca fecha por causa de dados antigos. [Recuperado.arquivo] diz o que foi guardado.
+         */
+        fun abrirSeguro(context: Context): BancoApp {
+            val b = criar(context)
+            try { b.openHelper.writableDatabase; return b } catch (e: Exception) {
+                if (e is android.database.sqlite.SQLiteFullException || e is android.database.sqlite.SQLiteDiskIOException) throw e
+                runCatching { b.close() }
+                val atual = context.getDatabasePath(NOME)
+                val guardado = java.io.File(context.filesDir, "banco-com-problema-" + System.currentTimeMillis() + ".db")
+                runCatching { atual.copyTo(guardado, overwrite = true) }
+                context.deleteDatabase(NOME)
+                context.getSharedPreferences("sync", Context.MODE_PRIVATE).edit().putBoolean("ativo", false).commit()
+                context.getSharedPreferences("recuperacao", Context.MODE_PRIVATE).edit().putString("arquivo", guardado.name).commit()
+                return criar(context)
+            }
+        }
+
+        /** Nome do arquivo guardado pela última recuperação ainda não avisada (e já limpa o aviso). */
+        fun avisoDeRecuperacao(context: Context): String? {
+            val p = context.getSharedPreferences("recuperacao", Context.MODE_PRIVATE)
+            return p.getString("arquivo", null)?.also { p.edit().remove("arquivo").apply() }
+        }
     }
 }
 
