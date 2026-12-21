@@ -91,7 +91,7 @@ private fun ComoComecar(app: AppUfes, tutorial: () -> Unit, fim: () -> Unit) {
         r.onSuccess { token ->
             app.sincronizador.ativo = true; app.sincronizador.esquecerConta()
             aviso = "Sincronização ligada. Trazendo seus dados do Drive…"
-            escopo.launch { SyncUi.rodar(app, token, manual = true); aviso = "Pronto: seus dados do outro aparelho chegaram." }
+            escopo.launch { SyncUi.rodar(app, token, manual = true); aviso = if (SyncUi.perguntar) "Escolha qual cópia vale." else if (SyncUi.aviso == null) "Pronto: seus dados do outro aparelho chegaram." else null }
         }.onFailure { aviso = "Não deu para conectar: ${it.message}" }
     }
     Text("Tudo pronto", style = MaterialTheme.typography.headlineMedium)

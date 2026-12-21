@@ -17,8 +17,8 @@ import java.time.format.DateTimeFormatter
  * Quando os dois aparelhos mudaram, vale a mudança mais recente; a versão descartada fica guardada no aparelho.
  */
 class Sincronizador(private val ctx: Context, private val backup: Backup) {
-    /** ATUALIZADO: dados do outro aparelho aplicados com o app aberto. BAIXADO: banco trocado, o app precisa reiniciar. */
-    enum class Resultado { NADA, ENVIADO, ATUALIZADO, BAIXADO }
+    /** PERGUNTAR: primeiro contato com uma cópia do Drive e este aparelho já tem dados: a pessoa escolhe o lado. ATUALIZADO: dados do outro aparelho aplicados com o app aberto. BAIXADO: banco trocado, o app precisa reiniciar. */
+    enum class Resultado { NADA, ENVIADO, ATUALIZADO, BAIXADO, PERGUNTAR }
     enum class Escolha { MANTER_ESTE, USAR_DRIVE }
 
     private val prefs = ctx.getSharedPreferences("sync", Context.MODE_PRIVATE)
@@ -75,6 +75,7 @@ class Sincronizador(private val ctx: Context, private val backup: Backup) {
                 "Cópia no Drive: gravada em " + java.time.Instant.ofEpochMilli(it.modificado).atZone(java.time.ZoneId.systemDefault()).format(fmt) +
                     (if (copias.size > 1) " (há ${copias.size} cópias, vale a mais recente)" else "")
             } ?: "Nenhuma cópia no Drive")).apply()
+            if (remoto != null && versaoBase == null && escolha == null && backup.temDados()) return@withContext Resultado.PERGUNTAR
             var acao = DecisaoSync.decidir(remoto?.let(::identidade), versaoBase, mudouAqui)
             if (remoto != null && (escolha != null || versaoBase == "antiga")) acao = Acao.CONFLITO
             if (acao == Acao.CONFLITO) {
@@ -105,14 +106,20 @@ class Sincronizador(private val ctx: Context, private val backup: Backup) {
                     Resultado.ENVIADO
                 }
                 Acao.BAIXAR -> {
-                    val temp = File(ctx.cacheDir, "baixado.db")
-                    api.baixar(remoto!!.id, temp)
-                    Backup.validar(temp)
+                    val baixado = File(ctx.cacheDir, "baixado.db")
+                    // Cópia que já falhou na conversão: não baixa de novo a cada 20 s (só quando o usuário escolher).
+                    if (escolha == null && prefs.getString("falha_id", null) == identidade(remoto!!)) return@withContext Resultado.NADA
+                    api.baixar(remoto!!.id, baixado)
+                    Backup.validar(baixado)
+                    val temp = try { backup.migrar(baixado) } catch (e: Exception) {
+                        prefs.edit().putString("falha_id", identidade(remoto)).commit()
+                        throw e
+                    }
                     VersoesSync.guardar(ctx, backup, "antes de receber do outro aparelho")
                     aplicadoEm = System.currentTimeMillis()
                     if (backup.aplicarAoVivo(temp)) {
                         aplicadoEm = System.currentTimeMillis()
-                        temp.delete()
+                        temp.delete(); baixado.delete()
                         prefs.edit().putString("base_id", identidade(remoto)).putLong("geracao_enviada", geracao).putString("assinatura", backup.assinatura()).commit()
                         marcarHora()
                         Resultado.ATUALIZADO
