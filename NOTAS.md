@@ -1,3 +1,3 @@
-Novidades desta versão:
-- Escolha de curso: busca pelo nome, e os nomes dos cursos aparecem certinhos no tema escuro (antes saíam pretos). O mesmo valia para as telas de boas-vindas e do tutorial.
-- Versão para computador (Windows): matérias, notas, faltas, matriz do curso, matrícula, horas complementares, importação do histórico e da oferta em PDF, ícone na bandeja e sincronização com o celular pelo Google Drive. Instalador: ufes-windows.msi.
+Novidades desta versão (correção de bug):
+- Corrigido o travamento ao tocar em "Já uso em outro aparelho" (e nos botões de conectar o Google Drive) em alguns aparelhos, como o Galaxy A30s com Android 11. Se o login não puder abrir, o app mostra um erro em vez de fechar.
+- Windows: instalador ufes-v1.1.7-D.msi (sem mudanças além da numeração).
