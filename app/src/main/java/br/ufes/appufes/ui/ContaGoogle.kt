@@ -39,7 +39,7 @@ object ContaGoogle {
 
     /** Pede a autorização mostrando a tela do Google. [pronto] recebe o token, ou a mensagem de erro. */
     @Composable
-    fun conectar(pedido: () -> AuthorizationRequest = { this.pedido }, pronto: (Result<String>) -> Unit): (Activity) -> Unit {
+    fun conectar(pedido: () -> AuthorizationRequest = { this.pedido }, pronto: (Result<String>) -> Unit): (Context) -> Unit {
         val ctx = LocalContext.current
         val lancador = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
             pronto(
@@ -49,8 +49,9 @@ object ContaGoogle {
                 },
             )
         }
-        return { activity ->
-            Identity.getAuthorizationClient(activity).authorize(pedido())
+        return { contexto ->
+            val activity = contexto.achaActivity()
+            if (activity == null) pronto(Result.failure(IllegalStateException("Não consegui abrir o login do Google."))) else Identity.getAuthorizationClient(activity).authorize(pedido())
                 .addOnSuccessListener { r: AuthorizationResult ->
                     val pi = r.pendingIntent
                     if (r.hasResolution() && pi != null) lancador.launch(IntentSenderRequest.Builder(pi.intentSender).build())
@@ -65,6 +66,13 @@ object ContaGoogle {
         ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         exitProcess(0)
     }
+}
+
+/** Dentro de Dialog/tema o contexto vem embrulhado (ContextThemeWrapper); desembrulha até a Activity. */
+tailrec fun Context.achaActivity(): Activity? = when (this) {
+    is Activity -> this
+    is android.content.ContextWrapper -> baseContext.achaActivity()
+    else -> null
 }
 
 suspend fun <T> Task<T>.aguardar(): T = suspendCancellableCoroutine { c ->

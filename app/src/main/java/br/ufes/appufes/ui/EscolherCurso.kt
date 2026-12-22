@@ -1,6 +1,5 @@
 package br.ufes.appufes.ui
 
-import android.app.Activity
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -197,7 +196,7 @@ fun SecaoSeuCurso() {
         aviso = "Procurando…"
         escopo.launch {
             aviso = runCatching { withContext(Dispatchers.IO) { Cursos.atualizar(ctx) } }.fold(
-                { mudou -> if (mudou) { (ctx as? Activity)?.recreate(); "Curso atualizado." } else "Já está na versão mais nova." },
+                { mudou -> if (mudou) { ctx.achaActivity()?.recreate(); "Curso atualizado." } else "Já está na versão mais nova." },
                 { "Não deu para buscar: ${it.message}" },
             )
         }
@@ -205,5 +204,5 @@ fun SecaoSeuCurso() {
     OutlinedButton(onClick = { trocar = true }, modifier = Modifier.fillMaxWidth()) { Text("Trocar de curso ou ano de entrada") }
     AlgoErrado("Dados gerais do curso (horas, PPC, ênfases)")
     aviso?.let { Text(it) }
-    if (trocar) EscolherCurso(cancelar = { trocar = false }) { trocar = false; (ctx as? Activity)?.recreate() }
+    if (trocar) EscolherCurso(cancelar = { trocar = false }) { trocar = false; ctx.achaActivity()?.recreate() }
 }
