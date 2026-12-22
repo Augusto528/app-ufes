@@ -101,7 +101,6 @@ import br.ufes.appufes.AppUfes
 import br.ufes.appufes.data.Agenda
 import br.ufes.appufes.data.TrabalhoLembretes
 import android.Manifest
-import android.app.Activity
 import androidx.compose.material3.RadioButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -184,7 +183,7 @@ fun TelaAjustes(app: AppUfes) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (!syncAtivo) {
-                    Button(onClick = { conectar(ctx as Activity) }, modifier = Modifier.fillMaxWidth()) { Text("Conectar Google Drive") }
+                    Button(onClick = { conectar(ctx) }, modifier = Modifier.fillMaxWidth()) { Text("Conectar Google Drive") }
                 } else {
                     Button(enabled = !SyncUi.rodando, onClick = {
                         escopo.launch { SyncUi.rodar(app, runCatching { ContaGoogle.tokenSilencioso(app) }.getOrNull(), manual = true) }
@@ -198,7 +197,7 @@ fun TelaAjustes(app: AppUfes) {
                     TextButton(enabled = !SyncUi.rodando, onClick = { forcar(br.ufes.appufes.data.Sincronizador.Escolha.USAR_DRIVE) }) { Text("Este está errado: trazer do Drive") }
                     TextButton(enabled = !SyncUi.rodando, onClick = { forcar(br.ufes.appufes.data.Sincronizador.Escolha.MANTER_ESTE) }) { Text("Este está certo: enviar para o Drive") }
                     TextButton(onClick = { verVersoes = true }) { Text("Versões anteriores (voltar no tempo)") }
-                    TextButton(onClick = { conectar(ctx as Activity) }) { Text("Conectar Google Drive de novo") }
+                    TextButton(onClick = { conectar(ctx) }) { Text("Conectar Google Drive de novo") }
                     TextButton(onClick = { app.sincronizador.ativo = false; syncAtivo = false }) { Text("Desligar sincronização") }
                 }
             }
@@ -226,19 +225,19 @@ fun TelaAjustes(app: AppUfes) {
                         if (!liga) { BackupDrive.mudar(ctx, false); backupAuto = false }
                         else escopo.launch {
                             val token = runCatching { ContaGoogle.tokenSilencioso(ctx) }.getOrNull()
-                            if (token == null) conectarBackup(ctx as Activity)
+                            if (token == null) conectarBackup(ctx)
                             else { BackupDrive.mudar(ctx, true); backupAuto = true; backupAgora(token) }
                         }
                     })
                 }
                 if (backupAuto) Row {
                     TextButton(onClick = {
-                        escopo.launch { runCatching { ContaGoogle.tokenSilencioso(ctx) }.getOrNull()?.let { backupAgora(it) } ?: conectarBackup(ctx as Activity) }
+                        escopo.launch { runCatching { ContaGoogle.tokenSilencioso(ctx) }.getOrNull()?.let { backupAgora(it) } ?: conectarBackup(ctx) }
                     }) { Text("Fazer agora") }
                     TextButton(onClick = {
                         escopo.launch {
                             val token = runCatching { ContaGoogle.tokenSilencioso(ctx) }.getOrNull()
-                            if (token == null) { conectarBackup(ctx as Activity); return@launch }
+                            if (token == null) { conectarBackup(ctx); return@launch }
                             val r = runCatching { withContext(Dispatchers.IO) { BackupDrive.listar(token) } }
                             r.onSuccess { copiasDrive = it }.onFailure { avisos.showSnackbar("Falha ao listar: ${it.message}") }
                         }

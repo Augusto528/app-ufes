@@ -1,6 +1,5 @@
 package br.ufes.appufes.ui.telas
 
-import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -111,7 +110,7 @@ fun SecaoNotasEmail(app: AppUfes) {
     OutlinedTextField(nome, { nome = it }, label = { Text("Seu nome completo (opcional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     Button(enabled = "@" in email, onClick = {
         prefs.edit().putString("email", email.trim()).putString("matricula", matricula.trim()).putString("nome", nome.trim()).apply()
-        conectar(ctx as Activity)
+        conectar(ctx)
     }, modifier = Modifier.fillMaxWidth()) { Text("Buscar notas no e-mail") }
     estado?.let { Text(it) }
 

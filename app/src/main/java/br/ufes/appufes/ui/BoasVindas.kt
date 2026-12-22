@@ -1,6 +1,5 @@
 package br.ufes.appufes.ui
 
-import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -97,7 +96,7 @@ private fun ComoComecar(app: AppUfes, tutorial: () -> Unit, fim: () -> Unit) {
     Text("Tudo pronto", style = MaterialTheme.typography.headlineMedium)
     Text(CatalogoCurso.atual.rotulo, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
     Text("Como você quer começar? Pode fazer mais de um.", color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-    Opcao(Icons.Outlined.CloudSync, "Já uso em outro aparelho", "Entra com o Google e traz seus dados do Drive.") { conectar(ctx as Activity) }
+    Opcao(Icons.Outlined.CloudSync, "Já uso em outro aparelho", "Entra com o Google e traz seus dados do Drive.") { conectar(ctx) }
     Opcao(Icons.Outlined.Description, "Importar o histórico (PDF)", "Do Portal do Aluno: preenche as matérias que você já fez.", importar)
     Opcao(Icons.Outlined.TipsAndUpdates, "Ver o tutorial", "Um minuto mostrando cada aba.", tutorial)
     aviso?.let { Text(it, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center) }
