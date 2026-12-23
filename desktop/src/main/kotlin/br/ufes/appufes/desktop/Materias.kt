@@ -19,10 +19,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Summarize
@@ -140,11 +137,8 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
                 }
                 FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Atalho(Icons.Outlined.Search, "Buscar") { abrir("busca") }
-                    Atalho(Icons.Outlined.AttachFile, "Anexos") { abrir("anexos") }
                     Atalho(Icons.Outlined.Summarize, "Resumo do semestre") { verResumo = true }
-                    Atalho(Icons.Outlined.CalendarMonth, "Agenda de estudo") { abrir("estudo") }
                     Atalho(Icons.Outlined.EditNote, "Lançar notas") { abrir("lancar") }
-                    Atalho(Icons.Outlined.Link, "Links da UFES") { abrir("links") }
                 }
                 TituloTela(if (ativas.size == 1) "Sua 1 matéria" else "Suas ${ativas.size} matérias", sem?.let { "Semestre ${it.nome}" })
             }

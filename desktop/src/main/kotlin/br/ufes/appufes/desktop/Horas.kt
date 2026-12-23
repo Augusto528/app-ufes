@@ -1,7 +1,7 @@
 package br.ufes.appufes.desktop
 
 import br.ufes.appufes.ui.telas.CardApp
-import br.ufes.appufes.ui.telas.TituloTela
+import br.ufes.appufes.ui.telas.CabecalhoTela
 import br.ufes.appufes.ui.telas.fundoTela
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +51,7 @@ fun Horas(banco: BancoPc) {
     val minimo = AtividadesComplementares.MINIMO
     LazyColumn(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).wrapContentWidth().widthIn(max = 1000.dp).fillMaxWidth(), contentPadding = PaddingValues(28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            TituloTela("Horas complementares")
+            CabecalhoTela("Atividades", "Certificados e horas") { Button({ editando = AtividadeComplementar(descricao = "", horas = 0, data = LocalDate.now()) }) { Text("Registrar") } }
             Text("${r.contam} h de $minimo h" + if (r.faltam == 0) " · completas" else " · faltam ${r.faltam} h", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
             LinearProgressIndicator({ if (minimo == 0) 1f else (r.contam / minimo.toFloat()).coerceAtMost(1f) }, Modifier.fillMaxWidth().padding(vertical = 8.dp))
             r.eixos.forEach { e ->
@@ -60,7 +61,6 @@ fun Horas(banco: BancoPc) {
             if (r.semTipo > 0) Text("${r.semTipo} h sem tipo do PPC: escolha o tipo para contarem.", style = MaterialTheme.typography.bodySmall)
             Text("Regras do PPC ${CatalogoCurso.atual.ppc}: mínimo de $minimo h, até ${AtividadesComplementares.MAXIMO_EIXO} h por eixo. O registro oficial é pela coordenação.",
                 style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
-            TextButton({ editando = AtividadeComplementar(descricao = "", horas = 0, data = LocalDate.now()) }) { Text("+ Atividade") }
         }
         items(atividades, key = { it.id }) { a ->
             CardApp(Modifier.clickable { editando = a }) {

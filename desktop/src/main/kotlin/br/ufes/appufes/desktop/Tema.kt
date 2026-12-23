@@ -19,7 +19,7 @@ private val Inter = FontFamily(
     Font("font/inter_400.ttf", FontWeight.Normal), Font("font/inter_500.ttf", FontWeight.Medium),
     Font("font/inter_600.ttf", FontWeight.SemiBold), Font("font/inter_700.ttf", FontWeight.Bold),
 )
-private val Tipografia = tipografiaApp(Manrope, Inter)
+private val Tipografia = tipografiaApp(Manrope, Inter, tituloDeTela = 44.0)
 
 /** Mesmo tema do celular (paleta, tipografia e formas vêm do mesmo arquivo), com o verde padrão como destaque. */
 @Composable

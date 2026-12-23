@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import java.math.BigDecimal
 
 /** Fundo de tela com um brilho da cor no topo que some no preto. */
@@ -76,6 +77,13 @@ fun TituloSecao(titulo: String, direita: (@Composable () -> Unit)? = null) {
         direita?.invoke()
     }
 }
+
+/** Nome de um grupo de seções: pequeno, em maiúsculas. */
+@Composable
+fun TituloGrupo(titulo: String) = Text(
+    titulo.uppercase(), Modifier.padding(top = 10.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold,
+    letterSpacing = 0.08.em, color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 /** Número grande com rótulo pequeno embaixo. */
 @Composable

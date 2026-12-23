@@ -83,8 +83,8 @@ val PaletaClara = lightColorScheme(
 fun Color.escurecida() = Color(red * 0.62f, green * 0.62f, blue * 0.62f, alpha)
 
 
-/** [titulos] = Manrope (títulos e números); [texto] = Inter. Cada plataforma carrega os arquivos do seu jeito. */
-fun tipografiaApp(titulos: FontFamily, texto: FontFamily): Typography {
+/** [titulos] = Manrope (títulos e números); [texto] = Inter. Cada plataforma carrega os arquivos do seu jeito; no PC o título da tela é maior. */
+fun tipografiaApp(titulos: FontFamily, texto: FontFamily, tituloDeTela: Double = 30.0): Typography {
     fun titulo(tam: Double, linha: Double, peso: FontWeight, espaco: Double = 0.0) =
         TextStyle(fontFamily = titulos, fontWeight = peso, fontSize = tam.sp, lineHeight = linha.sp, letterSpacing = espaco.em)
     fun corpo(tam: Double, linha: Double, peso: FontWeight = FontWeight.Normal) =
@@ -92,7 +92,7 @@ fun tipografiaApp(titulos: FontFamily, texto: FontFamily): Typography {
     val forte = FontWeight.ExtraBold
     return Typography(
         displayLarge = titulo(56.0, 58.0, forte, -0.03), displayMedium = titulo(48.0, 50.0, forte, -0.03), displaySmall = titulo(44.0, 47.0, forte, -0.03),
-        headlineLarge = titulo(30.0, 34.0, forte, -0.02), headlineMedium = titulo(26.0, 30.0, forte, -0.02), headlineSmall = titulo(22.0, 26.0, forte, -0.01),
+        headlineLarge = titulo(tituloDeTela, tituloDeTela * 1.12, forte, -0.02), headlineMedium = titulo(26.0, 30.0, forte, -0.02), headlineSmall = titulo(22.0, 26.0, forte, -0.01),
         titleLarge = titulo(18.0, 23.0, forte, -0.01), titleMedium = titulo(16.0, 21.0, FontWeight.Bold), titleSmall = titulo(15.0, 19.5, FontWeight.Bold),
         bodyLarge = corpo(15.0, 22.0), bodyMedium = corpo(14.0, 20.0), bodySmall = corpo(13.0, 18.5),
         labelLarge = corpo(14.0, 19.0, FontWeight.SemiBold), labelMedium = corpo(12.5, 17.0, FontWeight.Medium), labelSmall = corpo(11.5, 15.5, FontWeight.Medium),

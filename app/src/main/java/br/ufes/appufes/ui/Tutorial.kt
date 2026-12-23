@@ -46,8 +46,8 @@ private val PAGINAS = listOf(
     Pagina(Icons.Outlined.GridView, "Matérias", "Comece importando o PDF do horário (botão Importar PDF) ou do histórico (menu ⋮). Toque numa matéria para lançar notas e avaliações."),
     Pagina(Icons.Outlined.Insights, "CR e \"E se…\"", "O card do CR mostra o real e a projeção. Toque nele para simular notas. Na matéria, a aba Notas diz quanto você precisa no que falta."),
     Pagina(Icons.Outlined.EventAvailable, "Faltas", "Marque só quando faltar: aula sem marcação conta como presença. \"Faltei hoje\" marca o dia inteiro. A barra mostra quanto do limite você já usou."),
-    Pagina(Icons.Outlined.StarOutline, "Matrícula e Curso", "Matrícula monta o horário do próximo semestre pela oferta e mostra obrigatórias e optativas que você já pode cursar. Curso tem o calendário da UFES, horas complementares, meta de CR, desempenho e exportação."),
-    Pagina(Icons.Outlined.Tune, "Ajustes", "Sincronize com o Drive, ponha provas na Agenda, configure o widget e mude tema, cor e tamanho do texto. O tutorial pode ser revisto lá."),
+    Pagina(Icons.Outlined.StarOutline, "Planejar e o curso", "Planejar monta o horário do próximo semestre pela oferta e mostra obrigatórias e optativas que você já pode cursar. Calendários tem as datas da UFES. Em Mais ficam carga horária, atividades, simulação, desempenho, anexos, agenda de estudo, links e ajustes."),
+    Pagina(Icons.Outlined.Tune, "Ajustes", "Sincronize com o Drive, ponha provas na Agenda, configure o widget exporte o boletim e mude tema, cor e tamanho do texto. Fica no botão Mais. O tutorial pode ser revisto lá."),
 )
 
 /** Tutorial da primeira abertura. "Pular" fica sempre visível. */

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.outlined.Palette
 
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.IosShare
 
 import androidx.compose.material.icons.outlined.Backup
 
@@ -172,7 +173,7 @@ fun TelaAjustes(app: AppUfes) {
             TituloTela("Ajustes")
             MarcaUfes(Ajustes.marca, Modifier.align(Alignment.CenterHorizontally).height(112.dp))
 
-            TituloSecao("Sincronização e backup")
+            TituloGrupo("Sincronização e backup")
             Secao("Sincronizar aparelhos (Google Drive)", if (syncAtivo) "ligada" + (app.sincronizador.ultimaVez?.let { " · última $it" } ?: "") else "desligada", icone = Icons.Outlined.CloudSync, cor = br.ufes.appufes.ui.theme.Etiquetas.verde) {
                 Text(
                     "Guarda uma cópia dos seus dados numa pasta oculta do app no seu Google Drive e mantém celular e tablet iguais. " +
@@ -251,7 +252,7 @@ fun TelaAjustes(app: AppUfes) {
                     }
                 }
             }
-            TituloSecao("Avisos")
+            TituloGrupo("Avisos")
             Secao("Lembretes", if (lembretes) "ligados" else "desligados", icone = Icons.Outlined.NotificationsActive, cor = br.ufes.appufes.ui.theme.Etiquetas.amarelo) {
                 Text(
                     "Avisa 3 dias e 1 dia antes de cada avaliação com data e sem nota, avisa quando vier uma semana de provas e manda um resumo da semana no domingo. O estudo do dia tem um aviso próprio na Agenda de estudo. Funciona sem internet. " +
@@ -263,7 +264,7 @@ fun TelaAjustes(app: AppUfes) {
                     Switch(checked = lembretes, onCheckedChange = { lembretes = it; TrabalhoLembretes.mudar(ctx, it) })
                 }
             }
-            Secao("Frequência", "alerta em ${Ajustes.alertaFaltasPct}% do limite", icone = Icons.Outlined.EventBusy, cor = br.ufes.appufes.ui.theme.Etiquetas.laranja) {
+            Secao("Frequência", "alerta em ${Ajustes.alertaFaltasPct}% do limite", icone = Icons.Outlined.EventBusy, cor = br.ufes.appufes.ui.theme.Etiquetas.amarelo) {
                 Text(
                     "Limite de faltas: 25% da carga horária (frequência mínima de 75%, Regimento Geral da UFES). " +
                         "A matéria pede atenção quando você usa esta parte do limite:",
@@ -276,7 +277,7 @@ fun TelaAjustes(app: AppUfes) {
                 }
                 Text("O limite de cada matéria pode ser mudado na edição da matéria.", style = MaterialTheme.typography.bodySmall)
             }
-            TituloSecao("Aparência")
+            TituloGrupo("Aparência")
             Secao("Tema e texto", "${Ajustes.tema.rotulo} · ${Ajustes.destaque.rotulo} · texto ${Ajustes.texto.rotulo.lowercase()}", icone = Icons.Outlined.Palette, cor = br.ufes.appufes.ui.theme.Etiquetas.rosa) {
                 Text("Tema", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -307,7 +308,7 @@ fun TelaAjustes(app: AppUfes) {
                 }
                 Text("Aba que abre primeiro", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("materias" to "Matérias", "faltas" to "Faltas", "optativas" to "Matrícula", "curso" to "Curso").forEach { (rota, rotulo) ->
+                    listOf("materias" to "Matérias", "faltas" to "Faltas", "optativas" to "Planejar", "curso" to "Calendários").forEach { (rota, rotulo) ->
                         ChipApp(Ajustes.abaInicial == rota, { Ajustes.mudarAbaInicial(ctx, rota) }, { Text(rotulo) })
                     }
                 }
@@ -324,7 +325,7 @@ fun TelaAjustes(app: AppUfes) {
                 }
                 TextButton(onClick = { Ajustes.mudarTutorial(ctx, false) }) { Text("Ver o tutorial de novo") }
             }
-            Secao("Widget", plural(widgetItens.size, "item", "itens"), icone = Icons.Outlined.Widgets, cor = br.ufes.appufes.ui.theme.Etiquetas.roxo) {
+            Secao("Widget", plural(widgetItens.size, "item", "itens"), icone = Icons.Outlined.Widgets, cor = br.ufes.appufes.ui.theme.Etiquetas.rosa) {
                 Text(
                     "Escolha o que aparece no widget da tela inicial. Vale para todos os widgets já colocados; " +
                         "ao colocar um novo, dá para escolher só para ele. Aumente ou diminua o widget segurando-o na tela inicial.",
@@ -336,8 +337,8 @@ fun TelaAjustes(app: AppUfes) {
                     escopo.launch { WidgetResumo.atualizarTodos(ctx) }
                 }
             }
-            TituloSecao("Integrações")
-            Secao("Google Agenda", calendarios.firstOrNull { it.id == agendaId }?.nome ?: "desligada", icone = Icons.Outlined.CalendarMonth, cor = br.ufes.appufes.ui.theme.Etiquetas.azul) {
+            TituloGrupo("Integrações")
+            Secao("Google Agenda", calendarios.firstOrNull { it.id == agendaId }?.nome ?: "desligada", icone = Icons.Outlined.CalendarMonth, cor = br.ufes.appufes.ui.theme.Etiquetas.roxo) {
                 Text(
                     "Grava numa agenda sua o que você marcar abaixo. Avaliações com data entram como dia inteiro, com aviso 3 dias e 1 dia antes, às 9h. " +
                         "Ligue só em um aparelho. Crie antes uma agenda \"UFES\" no Google Agenda para não misturar.",
@@ -388,7 +389,7 @@ fun TelaAjustes(app: AppUfes) {
                 }
             }
             // Gmail é escopo restrito do Google (limite de 100 pessoas sem verificação): fica escondido até liberar no "Sobre".
-            if (gmailLiberado) Secao("Notas por e-mail (teste)", "lê o e-mail institucional", icone = Icons.Outlined.MarkEmailUnread, cor = br.ufes.appufes.ui.theme.Etiquetas.rosa) { SecaoNotasEmail(app) }
+            if (gmailLiberado) Secao("Notas por e-mail (teste)", "lê o e-mail institucional", icone = Icons.Outlined.MarkEmailUnread, cor = br.ufes.appufes.ui.theme.Etiquetas.roxo) { SecaoNotasEmail(app) }
             Secao("Importação com IA", Ajustes.ia.rotulo, icone = Icons.Outlined.AutoAwesome, cor = br.ufes.appufes.ui.theme.Etiquetas.roxo) {
                 Text(
                     "No menu ⋮ da matéria, \"Importar plano com IA\" copia um prompt com o texto do PDF e abre esta IA. " +
@@ -401,7 +402,9 @@ fun TelaAjustes(app: AppUfes) {
                     }
                 }
             }
-            TituloSecao("Curso")
+            TituloGrupo("Exportar")
+            Secao("Exportar", "boletim em PDF e avaliações em .ics", icone = Icons.Outlined.IosShare, cor = br.ufes.appufes.ui.theme.Etiquetas.laranja) { PainelExportar(banco) }
+            TituloGrupo("Curso")
             Secao("Seu curso", br.ufes.appufes.dominio.CatalogoCurso.atual.rotulo, icone = Icons.Outlined.School, cor = br.ufes.appufes.ui.theme.Etiquetas.azul) { br.ufes.appufes.ui.SecaoSeuCurso() }
             Secao("Obrigatórias e optativas", plural(disciplinas.count { it.optativa }, "optativa"), icone = Icons.Outlined.Category, cor = br.ufes.appufes.ui.theme.Etiquetas.azul) {
                 Text(
@@ -549,9 +552,10 @@ private fun MarcaUfes(marca: Ajustes.Marca, modifier: Modifier = Modifier) {
         Ajustes.Marca.LOGO_BRANCO -> br.ufes.appufes.R.drawable.marca_logo_branco
         Ajustes.Marca.NENHUMA -> return
     }
+    val brasao = marca == Ajustes.Marca.BRASAO || marca == Ajustes.Marca.BRASAO_PB
     val fundo = if (marca == Ajustes.Marca.LOGO_BRANCO) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White
     androidx.compose.foundation.Image(
         androidx.compose.ui.res.painterResource(recurso), "Marca da UFES",
-        modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(fundo).padding(12.dp),
+        modifier.clip(if (brasao) androidx.compose.foundation.shape.CircleShape else androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(fundo).padding(if (brasao) 2.dp else 12.dp),
     )
 }

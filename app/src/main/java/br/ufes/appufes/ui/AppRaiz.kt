@@ -2,20 +2,22 @@ package br.ufes.appufes.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.EventAvailable
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.EditCalendar
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationRailDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -25,20 +27,13 @@ import androidx.navigation.navArgument
 import br.ufes.appufes.AppUfes
 import br.ufes.appufes.data.BancoApp
 import br.ufes.appufes.ui.telas.TelaAjustes
+import br.ufes.appufes.ui.telas.ParteCurso
+import br.ufes.appufes.ui.telas.TelaCurso
 import br.ufes.appufes.ui.telas.TelaDisciplina
 import br.ufes.appufes.ui.telas.TelaFaltas
-import br.ufes.appufes.ui.telas.TelaCurso
 import br.ufes.appufes.ui.telas.TelaMatricula
 import br.ufes.appufes.ui.telas.TelaEditarDisciplina
 import br.ufes.appufes.ui.telas.TelaMaterias
-
-private enum class Destino(val rota: String, val rotulo: String) {
-    MATERIAS("materias", "Matérias"),
-    FALTAS("faltas", "Faltas"),
-    OPTATIVAS("optativas", "Matrícula"), // rota antiga mantida: é a aba inicial salva nos Ajustes
-    CURSO("curso", "Curso"),
-    AJUSTES("ajustes", "Ajustes"),
-}
 
 @Composable
 fun AppRaiz(app: AppUfes, atalho: String? = null, atalhoUsado: () -> Unit = {}) {
@@ -80,77 +75,75 @@ fun AppRaiz(app: AppUfes, atalho: String? = null, atalhoUsado: () -> Unit = {}) 
         }
     }
 
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            Destino.entries.forEach { d ->
-                item(
-                    selected = rotaAtual == d.rota,
-                    onClick = {
-                        nav.navigate(d.rota) {
-                            popUpTo(Destino.MATERIAS.rota) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    icon = {
-                        Icon(
-                            when (d) {
-                                Destino.MATERIAS -> Icons.Outlined.GridView
-                                Destino.FALTAS -> Icons.Outlined.EventAvailable
-                                Destino.OPTATIVAS -> Icons.Outlined.EditCalendar
-                                Destino.CURSO -> Icons.Outlined.School
-                                Destino.AJUSTES -> Icons.Outlined.Tune
-                            },
-                            contentDescription = null,
-                        )
-                    },
-                    label = { Text(d.rotulo) },
-                )
+    // Barra embaixo no celular; no tablet (janela larga e alta), as abas ficam na lateral.
+    val tela = LocalConfiguration.current
+    val lateral = tela.screenWidthDp >= 600 && tela.screenHeightDp >= 480
+    val abaAtual = Destino.entries.firstOrNull { it.rota == rotaAtual }
+    var maisAberto by remember { mutableStateOf(false) }
+    fun irPara(d: Destino) = nav.navigate(d.rota) {
+        popUpTo(Destino.MATERIAS.rota) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+    if (maisAberto) FolhaAbas(abaAtual, { maisAberto = false }) { maisAberto = false; irPara(it) }
+    Surface(Modifier.fillMaxSize()) { Row {
+        if (lateral) TrilhoAbas(abaAtual, ::irPara) { maisAberto = true }
+        Column(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f).consumeWindowInsets(if (lateral) NavigationRailDefaults.windowInsets else NavigationBarDefaults.windowInsets)) {
+                Telas(app, nav)
             }
-        },
-    ) {
-        NavHost(nav, startDestination = Destino.entries.firstOrNull { it.rota == Ajustes.abaInicial }?.rota ?: Destino.MATERIAS.rota) {
-            composable(Destino.MATERIAS.rota) {
-                TelaMaterias(
-                    banco = app.banco,
-                    abrirDisciplina = { id -> nav.navigate("materia/$id") },
-                    novaDisciplina = { semestre -> nav.navigate("disciplina?id=0&semestre=$semestre") },
-                    abrir = { rota -> nav.navigate(rota) },
-                )
-            }
-            composable(Destino.OPTATIVAS.rota) { TelaMatricula(app.banco) }
-            composable(Destino.CURSO.rota) { TelaCurso(app.banco) }
-            composable(Destino.AJUSTES.rota) { TelaAjustes(app) }
-            composable(Destino.FALTAS.rota) { TelaFaltas(app.banco, abrirDisciplina = { id -> nav.navigate("materia/$id") }) }
-            composable("busca") { br.ufes.appufes.ui.telas.TelaBusca(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
-            composable("links") { br.ufes.appufes.ui.telas.TelaLinks { nav.popBackStack() } }
-            composable("estudo") { br.ufes.appufes.ui.telas.TelaEstudo(app.banco) { nav.popBackStack() } }
-            composable("lancar") { br.ufes.appufes.ui.telas.TelaLancarNotas(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
-            composable("anexos") { br.ufes.appufes.ui.telas.TelaAnexos(app.banco) { nav.popBackStack() } }
-            composable("materia/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
-                val id = e.arguments!!.getLong("id")
-                TelaDisciplina(
-                    banco = app.banco,
-                    id = id,
-                    editar = { nav.navigate("disciplina?id=$id&semestre=0") },
-                    voltar = { nav.popBackStack() },
-                )
-            }
-            composable(
-                "disciplina?id={id}&semestre={semestre}",
-                arguments = listOf(
-                    navArgument("id") { type = NavType.LongType; defaultValue = 0L },
-                    navArgument("semestre") { type = NavType.LongType; defaultValue = 0L },
-                ),
-            ) { e ->
-                TelaEditarDisciplina(
-                    banco = app.banco,
-                    id = e.arguments!!.getLong("id"),
-                    semestreId = e.arguments!!.getLong("semestre"),
-                    voltar = { nav.popBackStack() },
-                    aposExcluir = { nav.popBackStack(Destino.MATERIAS.rota, inclusive = false) },
-                )
-            }
+            if (!lateral) BarraAbas(abaAtual, ::irPara) { maisAberto = true }
+        }
+    } }
+}
+
+@Composable
+private fun Telas(app: AppUfes, nav: NavHostController) {
+    NavHost(nav, startDestination = Destino.entries.firstOrNull { it.rota == Ajustes.abaInicial }?.rota ?: Destino.MATERIAS.rota) {
+        composable(Destino.MATERIAS.rota) {
+            TelaMaterias(
+                banco = app.banco,
+                abrirDisciplina = { id -> nav.navigate("materia/$id") },
+                novaDisciplina = { semestre -> nav.navigate("disciplina?id=0&semestre=$semestre") },
+                abrir = { rota -> nav.navigate(rota) },
+            )
+        }
+        composable(Destino.PLANEJAR.rota) { TelaMatricula(app.banco) }
+        composable(Destino.CALENDARIOS.rota) { TelaCurso(app.banco, ParteCurso.CALENDARIOS) }
+        composable(Destino.CARGA.rota) { TelaCurso(app.banco, ParteCurso.CARGA) }
+        composable(Destino.ATIVIDADES.rota) { TelaCurso(app.banco, ParteCurso.ATIVIDADES) }
+        composable(Destino.SIMULAR.rota) { TelaCurso(app.banco, ParteCurso.SIMULAR) }
+        composable(Destino.DESEMPENHO.rota) { TelaCurso(app.banco, ParteCurso.DESEMPENHO) }
+        composable(Destino.AJUSTES.rota) { TelaAjustes(app) }
+        composable(Destino.FALTAS.rota) { TelaFaltas(app.banco, abrirDisciplina = { id -> nav.navigate("materia/$id") }) }
+        composable("busca") { br.ufes.appufes.ui.telas.TelaBusca(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
+        composable(Destino.LINKS.rota) { br.ufes.appufes.ui.telas.TelaLinks { nav.popBackStack() } }
+        composable(Destino.ESTUDO.rota) { br.ufes.appufes.ui.telas.TelaEstudo(app.banco) { nav.popBackStack() } }
+        composable("lancar") { br.ufes.appufes.ui.telas.TelaLancarNotas(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
+        composable(Destino.ANEXOS.rota) { br.ufes.appufes.ui.telas.TelaAnexos(app.banco) { nav.popBackStack() } }
+        composable("materia/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { e ->
+            val id = e.arguments!!.getLong("id")
+            TelaDisciplina(
+                banco = app.banco,
+                id = id,
+                editar = { nav.navigate("disciplina?id=$id&semestre=0") },
+                voltar = { nav.popBackStack() },
+            )
+        }
+        composable(
+            "disciplina?id={id}&semestre={semestre}",
+            arguments = listOf(
+                navArgument("id") { type = NavType.LongType; defaultValue = 0L },
+                navArgument("semestre") { type = NavType.LongType; defaultValue = 0L },
+            ),
+        ) { e ->
+            TelaEditarDisciplina(
+                banco = app.banco,
+                id = e.arguments!!.getLong("id"),
+                semestreId = e.arguments!!.getLong("semestre"),
+                voltar = { nav.popBackStack() },
+                aposExcluir = { nav.popBackStack(Destino.MATERIAS.rota, inclusive = false) },
+            )
         }
     }
 }

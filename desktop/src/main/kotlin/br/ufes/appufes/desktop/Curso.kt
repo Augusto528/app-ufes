@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import br.ufes.appufes.ui.telas.ChipApp
 import androidx.compose.material3.MaterialTheme
@@ -25,32 +26,46 @@ import br.ufes.appufes.dominio.CatalogoCurso
 import br.ufes.appufes.ui.telas.BarraProgresso
 import br.ufes.appufes.ui.telas.CardApp
 import br.ufes.appufes.ui.telas.Etiqueta
-import br.ufes.appufes.ui.telas.TituloTela
+import br.ufes.appufes.ui.telas.BotaoNeutro
+import br.ufes.appufes.ui.telas.CabecalhoTela
+import br.ufes.appufes.ui.telas.DatasUfes
 import br.ufes.appufes.ui.telas.corDaLinha
 import br.ufes.appufes.ui.telas.fundoTela
 import br.ufes.appufes.ui.theme.Etiquetas
 
-/** Aba Curso: matriz com a situação de cada matéria e, numa aba interna, as horas complementares. */
+/** Datas do calendário acadêmico (as mesmas do celular). */
 @Composable
-fun Curso(banco: BancoPc) {
-    var parte by remember { mutableStateOf(0) }
-    Column2(parte, { parte = it }) { when (parte) { 1 -> Horas(banco); 2 -> TelaDesempenho(banco); else -> Matriz(banco) } }
-}
-
-@Composable
-private fun Column2(parte: Int, mudar: (Int) -> Unit, conteudo: @Composable () -> Unit) {
-    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(start = 28.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChipApp(parte == 0, { mudar(0) }, { Text("Matriz") })
-            ChipApp(parte == 1, { mudar(1) }, { Text("Horas complementares") })
-            ChipApp(parte == 2, { mudar(2) }, { Text("Desempenho") })
-        }
-        conteudo()
+fun TelaCalendarios() {
+    var tudo by remember { mutableStateOf(false) }
+    Pagina {
+        item { CabecalhoTela("Calendários", "Calendário acadêmico da UFES") { BotaoNeutro({ tudo = !tudo }) { Text(if (tudo) "Ver menos" else "Ver tudo") } } }
+        item { DatasUfes(tudo) }
     }
 }
 
+/** Meta de CR para os próximos créditos. */
 @Composable
-private fun Matriz(banco: BancoPc) {
+fun TelaSimular(banco: BancoPc) = Pagina {
+    item { CabecalhoTela("Próximo semestre", "Simulação") }
+    item { PainelMetaCr(banco, 0) }
+}
+
+/** Evolução do CR e aproveitamento por tipo de avaliação. */
+@Composable
+fun TelaDesempenho(banco: BancoPc) = Pagina {
+    item { CabecalhoTela("Desempenho", "Seu histórico") }
+    item { PainelDesempenho(banco) }
+}
+
+@Composable
+private fun Pagina(conteudo: LazyListScope.() -> Unit) = LazyColumn(
+    Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).wrapContentWidth().widthIn(max = 1100.dp).fillMaxWidth(),
+    contentPadding = PaddingValues(28.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = conteudo,
+)
+
+/** Carga horária: progresso do curso e a matriz com a situação de cada matéria. */
+@Composable
+fun CargaHoraria(banco: BancoPc) {
     val c = CatalogoCurso.atual
     var optativas by remember { mutableStateOf(false) }
     val lista = c.itens.filter { it.optativa == optativas }.sortedWith(compareBy({ it.periodo ?: 99 }, { it.nome }))
@@ -61,7 +76,7 @@ private fun Matriz(banco: BancoPc) {
         contentPadding = PaddingValues(28.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            TituloTela(c.curso, "${c.campus} · PPC ${c.ppc}")
+            CabecalhoTela("Carga horária", "Integralização do curso")
             CardApp(Modifier.padding(top = 8.dp)) {
                 Text("${p.obrigatoriasFeitas} de ${p.obrigatoriasTotal} obrigatórias · ${p.creditosOptativosFeitos} créditos de optativas",
                     style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
@@ -92,17 +107,5 @@ private fun Matriz(banco: BancoPc) {
                 if (d.siglasLinhas.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { d.siglasLinhas.forEach { Etiqueta(c.linhas[it] ?: it, corDaLinha(it)) } }
             }
         }
-    }
-}
-
-/** Desempenho, meta de CR e exportação (as três seções do fim da aba Curso do celular). */
-@Composable
-private fun TelaDesempenho(banco: BancoPc) {
-    LazyColumn(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).wrapContentWidth().widthIn(max = 1000.dp).fillMaxWidth(),
-        contentPadding = PaddingValues(28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item { TituloTela("Desempenho", "CR por semestre, meta e exportação") }
-        item { PainelDesempenho(banco) }
-        item { PainelMetaCr(banco, 0) }
-        item { PainelExportar(banco) }
     }
 }
