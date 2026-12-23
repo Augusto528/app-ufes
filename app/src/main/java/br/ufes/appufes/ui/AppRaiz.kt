@@ -116,7 +116,13 @@ private fun Telas(app: AppUfes, nav: NavHostController) {
         composable(Destino.SIMULAR.rota) { TelaCurso(app.banco, ParteCurso.SIMULAR) }
         composable(Destino.DESEMPENHO.rota) { TelaCurso(app.banco, ParteCurso.DESEMPENHO) }
         composable(Destino.AJUSTES.rota) { TelaAjustes(app) }
-        composable(Destino.FALTAS.rota) { TelaFaltas(app.banco, abrirDisciplina = { id -> nav.navigate("materia/$id") }) }
+        composable(Destino.FALTAS.rota) {
+            val prefs = app.getSharedPreferences("feriados_auto", android.content.Context.MODE_PRIVATE)
+            TelaFaltas(
+                app.banco.semestres(), app.banco.disciplinas(), app.banco.frequencia(), Ajustes.alertaFaltasPct / 100.0,
+                feriadosJaEntraram = { prefs.getBoolean(it, false) }, guardarFeriados = { prefs.edit().putBoolean(it, true).apply() },
+            ) { id -> nav.navigate("materia/$id") }
+        }
         composable("busca") { br.ufes.appufes.ui.telas.TelaBusca(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
         composable(Destino.LINKS.rota) { br.ufes.appufes.ui.telas.TelaLinks { nav.popBackStack() } }
         composable(Destino.ESTUDO.rota) { br.ufes.appufes.ui.telas.TelaEstudo(app.banco) { nav.popBackStack() } }

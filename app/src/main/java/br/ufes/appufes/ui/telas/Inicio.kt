@@ -35,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -60,6 +62,7 @@ import androidx.compose.ui.window.DialogProperties
 import br.ufes.appufes.data.Aula
 import br.ufes.appufes.data.Avaliacao
 import br.ufes.appufes.data.Disciplina
+import br.ufes.appufes.data.DisciplinaDao
 import br.ufes.appufes.data.SituacaoDisciplina
 import br.ufes.appufes.dominio.CatalogoCurso
 import br.ufes.appufes.dominio.EstadoAula
@@ -70,6 +73,7 @@ import br.ufes.appufes.dominio.ResultadoFrequencia
 import br.ufes.appufes.dominio.ResultadoNotas
 import br.ufes.appufes.dominio.SituacaoFrequencia
 import br.ufes.appufes.ui.theme.Etiquetas
+import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
@@ -81,6 +85,13 @@ import java.time.temporal.ChronoUnit
 /** Cor de cada matéria do semestre: a mesma na grade, nas faltas e nos cards. */
 fun coresDasMaterias(ids: Collection<Long>): Map<Long, Color> =
     ids.sorted().withIndex().associate { (i, id) -> id to Etiquetas.materias[i % Etiquetas.materias.size] }
+
+/** A cor de uma matéria quando só ela está aberta: consulta as outras do semestre para bater com a grade. */
+@Composable
+fun corDaMateria(d: Disciplina?, dao: DisciplinaDao): Color {
+    val irmas by remember(d?.semestreId) { d?.let { dao.doSemestre(it.semestreId, false) } ?: flowOf(emptyList()) }.collectAsState(initial = emptyList())
+    return coresDasMaterias(irmas.map { it.id })[d?.id] ?: MaterialTheme.colorScheme.primary
+}
 
 /** Cor do "Precisa de X": fácil (até 5), médio (até 7), difícil (até 8,5), muito difícil (acima). */
 fun corDificuldade(n: BigDecimal): Color = when {
@@ -273,20 +284,13 @@ fun textoPodeFaltar(f: ResultadoFrequencia): Pair<String, Color> = when {
 }
 
 /** Barra do limite na cor da matéria; só o texto do "pode faltar" muda de verde para amarelo e vermelho. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FaltasDaMateria(f: ResultadoFrequencia, cor: Color, dias: Int, titulo: @Composable () -> Unit = {
     Text("Faltas", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val (texto, corTexto) = textoPodeFaltar(f)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
-            titulo()
-            // O peso empurra o texto para a direita também quando ele cai para a linha de baixo.
-            Box(Modifier.weight(1f, fill = true), contentAlignment = Alignment.CenterEnd) {
-                Text(texto, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = corTexto, softWrap = false)
-            }
-        }
+        PontasDaLinha(titulo) { Text(texto, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = corTexto) }
         BarraProgresso(if (f.limite == 0) 0f else (f.faltasRegistradas + f.faltasIncertas).toFloat() / f.limite, cor)
         val dadas = f.horasPresente + f.faltasRegistradas
         Text(
@@ -298,6 +302,27 @@ fun FaltasDaMateria(f: ResultadoFrequencia, cor: Color, dias: Int, titulo: @Comp
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** Um texto em cada ponta; se os dois não couberem na linha, o segundo desce inteiro, alinhado à direita. */
+@Composable
+private fun PontasDaLinha(esquerda: @Composable () -> Unit, direita: @Composable () -> Unit) {
+    Layout({ Box { esquerda() }; Box { direita() } }, Modifier.fillMaxWidth()) { itens, limites ->
+        val solto = limites.copy(minWidth = 0, minHeight = 0)
+        val (a, b) = itens.map { it.measure(solto) }
+        val juntos = a.width + 10.dp.roundToPx() + b.width <= limites.maxWidth
+        val altura = if (juntos) maxOf(a.height, b.height) else a.height + 2.dp.roundToPx() + b.height
+        layout(limites.maxWidth, altura) {
+            a.placeRelative(0, if (juntos) (altura - a.height) / 2 else 0)
+            b.placeRelative(limites.maxWidth - b.width, if (juntos) (altura - b.height) / 2 else altura - b.height)
+        }
+    }
+}
+
+/** Faltas da matéria aberta: o mesmo resumo dos cards, com o limite. */
+@Composable
+fun ResumoFaltas(f: ResultadoFrequencia, cor: Color, dias: Int) = FaltasDaMateria(f, cor, dias) {
+    Text("Limite de ${f.limite} h", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
 }
 
 /** Um aviso do sininho; [quando] pode ter duas linhas curtas. */

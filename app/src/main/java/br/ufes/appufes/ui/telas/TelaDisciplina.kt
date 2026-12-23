@@ -135,6 +135,8 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
     val freq = banco.frequencia()
     val horarios by remember(id) { freq.horarios(id) }.collectAsState(initial = emptyList())
     val aulas by remember(id) { freq.aulas(id) }.collectAsState(initial = emptyList())
+    val feriados by remember(freq) { freq.feriados() }.collectAsState(initial = emptyList())
+    val corMateria = corDaMateria(disciplina, banco.disciplinas())
     val plano by remember(id) { banco.planos().observar(id) }.collectAsState(initial = null)
     var horarioEditando by remember { mutableStateOf<Horario?>(null) }
     var aulaEditando by remember { mutableStateOf<Aula?>(null) }
@@ -326,10 +328,15 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
                 if (aba == 0) item { PainelExtras(banco, d, extras, categorias, avaliacoes) }
 
                 if (aba == 1) item {
+                    Painel {
+                        ResumoFaltas(rFreq, corMateria, diasComFalta(aulas).size)
+                        Text("Só marque quando faltar: aula passada sem marcação conta como presença.", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                if (aba == 1) item { CalendarioFaltas(aulas, mapOf(d.id to d.nome), feriados, agora.toLocalDate(), largo = false) }
+                if (aba == 1) item {
                     val passadas = aulas.filter { LocalDateTime.of(it.data, it.fim) <= agora || it.data == agora.toLocalDate() }
                     Painel {
-                        TextoFaltasRestantes(rFreq)
-                        Text("Só marque quando faltar: aula passada sem marcação conta como presença.", style = MaterialTheme.typography.bodySmall)
                         if (passadas.isEmpty()) Text("Nenhuma aula passada ainda.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         // Só as faltas ficam à vista; as aulas sem falta ficam recolhidas (é lá que se marca uma falta nova).
                         val (faltas, semFalta) = passadas.partition { MotorFrequencia.faltaRegistrada(it.info()) }

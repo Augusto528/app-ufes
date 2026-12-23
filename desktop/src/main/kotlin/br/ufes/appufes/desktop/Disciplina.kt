@@ -24,7 +24,6 @@ import androidx.compose.material3.Card
 import br.ufes.appufes.ui.telas.ChipApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -46,6 +45,11 @@ import br.ufes.appufes.dominio.MotorNotas
 import br.ufes.appufes.dominio.StatusAvaliacao
 import br.ufes.appufes.dominio.TipoAvaliacao
 import kotlinx.coroutines.launch
+import br.ufes.appufes.ui.telas.CalendarioFaltas
+import br.ufes.appufes.ui.telas.ResumoFaltas
+import br.ufes.appufes.ui.telas.corDaMateria
+import br.ufes.appufes.ui.telas.diasComFalta
+import java.time.LocalDate
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
@@ -60,6 +64,8 @@ fun TelaDisciplina(banco: BancoPc, id: Long, editar: () -> Unit, voltar: () -> U
     val categorias by remember(id) { banco.categorias().daDisciplina(id) }.collectAsState(initial = emptyList())
     val extras by remember(id) { banco.categorias().extras(id) }.collectAsState(initial = emptyList())
     val aulas by remember(id) { banco.frequencia().aulas(id) }.collectAsState(initial = emptyList())
+    val feriados by remember(banco) { banco.frequencia().feriados() }.collectAsState(initial = emptyList())
+    val corMateria = corDaMateria(d, banco.disciplinas())
     val escopo = rememberCoroutineScope()
     var editando by remember { mutableStateOf<Avaliacao?>(null) }
     val m = d ?: return
@@ -118,15 +124,14 @@ fun TelaDisciplina(banco: BancoPc, id: Long, editar: () -> Unit, voltar: () -> U
         item { PainelExtras(banco, m, extras, categorias, avaliacoes) }
         item { AnexosDaMateria(banco, id) }
         item {
-            Text("Faltas", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
-            Text("${f.faltasRegistradas} de ${f.limite} horas-aula usadas · restam ${f.faltasRestantes}" +
-                if (f.faltasIncertas > 0) " (${f.faltasIncertas} sem saber se houve chamada)" else "")
-            LinearProgressIndicator(
-                progress = { if (f.limite == 0) 0f else (f.faltasRegistradas + f.faltasIncertas).toFloat() / f.limite },
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-            )
-            Text("Marque as faltas na aba Faltas.", style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 4.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Faltas", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 12.dp))
+                CardApp {
+                    ResumoFaltas(f, corMateria, diasComFalta(aulas).size)
+                    Text("Marque as faltas na aba Faltas.", style = MaterialTheme.typography.bodySmall)
+                }
+                CalendarioFaltas(aulas, mapOf(m.id to m.nome), feriados, LocalDate.now(), largo = true)
+            }
         }
     }
 
