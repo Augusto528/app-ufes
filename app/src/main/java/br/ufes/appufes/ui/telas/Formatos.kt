@@ -26,3 +26,7 @@ fun lerDecimal(texto: String): Result<BigDecimal?> = runCatching {
 fun textoNecessaria(necessaria: BigDecimal, pendentes: List<br.ufes.appufes.dominio.ItemAvaliacao>): String =
     br.ufes.appufes.dominio.MotorNotas.naEscala(necessaria, pendentes).joinToString(" · ") { (n, max) -> "${formatarNota(n)} de ${formatarNota(max)}" }
         .ifEmpty { formatarNota(necessaria) }
+
+/** Nome curto para a grade: "Circuitos Elétricos II" vira "Circ. Elét. II". */
+fun abreviarNome(nome: String) = nome.split(' ').filter { it.length > 2 || it.uppercase() == it }
+    .joinToString(" ") { if (it.length > 6 && it.uppercase() != it) it.take(4) + "." else it }

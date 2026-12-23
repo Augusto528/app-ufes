@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -46,6 +47,13 @@ import java.math.BigDecimal
 /** Fundo de tela com um brilho da cor no topo que some no preto. */
 fun Modifier.fundoTela(cor: Color): Modifier = drawBehind {
     drawRect(Brush.verticalGradient(listOf(cor.copy(alpha = 0.13f), Color.Transparent), startY = 0f, endY = 300.dp.toPx()))
+}
+
+/** Dentro de uma lista com margem lateral de [margem] dp: ocupa a tela de ponta a ponta. */
+fun Modifier.larguraToda(margem: Int): Modifier = layout { m, limites ->
+    val m2 = margem.dp.roundToPx() * 2
+    val p = m.measure(limites.copy(minWidth = limites.maxWidth + m2, maxWidth = limites.maxWidth + m2))
+    layout(limites.maxWidth, p.height) { p.place(-m2 / 2, 0) }
 }
 
 /** Título grande da tela, com subtítulo curto opcional. */

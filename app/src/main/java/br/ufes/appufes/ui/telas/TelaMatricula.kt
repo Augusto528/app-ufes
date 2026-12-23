@@ -384,10 +384,6 @@ private fun CalendarioSemana(aulas: List<Triple<String, Planejador.Bloco, Color>
     }
 }
 
-/** Nome curto para a grade: "Circuitos Elétricos II" vira "Circ. Elét. II". */
-internal fun abreviarNome(nome: String) = nome.split(' ').filter { it.length > 2 || it.uppercase() == it }
-    .joinToString(" ") { if (it.length > 6 && it.uppercase() != it) it.take(4) + "." else it }
-
 /** Obrigatórias da matriz por período, com situação e pré-requisitos (PPC 2022). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -39,6 +39,11 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import br.ufes.appufes.data.SituacaoDisciplina
+import br.ufes.appufes.ui.telas.AvisosVistos
+import br.ufes.appufes.ui.telas.PainelAvisos
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -100,6 +105,12 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
     var tela by remember { mutableStateOf<String?>(null) }
     var editando by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var aviso by remember { mutableStateOf<String?>(null) }
+    var semestreEscolhido by remember(banco) { mutableStateOf<Long?>(null) }
+    var novoSemestre by remember { mutableStateOf(false) }
+    var verAvisos by remember { mutableStateOf(false) }
+    var verResumo by remember { mutableStateOf(false) }
+    var simular by remember { mutableStateOf(false) }
+    val escopo = rememberCoroutineScope()
     var importando by remember { mutableStateOf(false) }
     var drive by remember { mutableStateOf(false) }
     var conectado by remember { mutableStateOf(Google.conectado) }
@@ -120,8 +131,25 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
     if (importando) Importar(window, banco, { importando = false }, { aviso = it }, trocarBanco)
     fun irPara(a: Aba) { aba = a; materiaAberta = null; tela = null; editando = null }
     val inicio = { irPara(Aba.MATERIAS) }
+    fun abrirMateria(id: Long) { irPara(Aba.MATERIAS); materiaAberta = id }
+    fun abrirTela(qual: String) = when (qual) {
+        "estudo" -> irPara(Aba.ESTUDO)
+        "resumo" -> verResumo = true
+        else -> { irPara(Aba.MATERIAS); tela = qual }
+    }
+    val painel = painelPc(banco, semestreEscolhido)
+    val avisos = painel.avisos(::abrirMateria, ::abrirTela)
+    if (verAvisos) PainelAvisos(avisos, painel.agora.toLocalDate(), null, {}, { verAvisos = false })
+    if (simular) SimuladorCr(
+        cursando = painel.ativas.filter { it.situacao == SituacaoDisciplina.CURSANDO && it.creditos > 0 },
+        sugestao = { d -> painel.resultados[d.id]?.let { it.notaFinal ?: it.mediaParcial } },
+        historico = painel.tentativas, crAtual = painel.numeros.cr, fechar = { simular = false },
+    )
+    if (verResumo) painel.semestre?.let { s -> ResumoSemestre(s, painel.semestres, painel.ativas, painel.todas, painel.resultados, painel.frequencias) { verResumo = false } }
+    if (novoSemestre) DialogoTexto("Novo semestre", listOf("Nome (ex.: 2027/1)"), { novoSemestre = false }) { (nome) -> escopo.launch { semestreEscolhido = banco.semestres().criar(nome) } }
     Row(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Lateral(brasao, aba, conectado, situacaoSync, { drive = true }, ::irPara)
+        Lateral(brasao, aba, conectado, situacaoSync, painel, AvisosVistos.novos(avisos).size, { drive = true }, { verAvisos = true },
+            { semestreEscolhido = it }, { novoSemestre = true }, { simular = true }, ::abrirMateria, ::irPara)
         Column(Modifier.fillMaxSize().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.background)) {
             aviso?.let {
                 Row(
@@ -135,9 +163,9 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                     tela == "busca" -> TelaBusca(banco, { materiaAberta = it; tela = null }) { tela = null }
                     editando != null -> editando!!.let { (id, sem) -> TelaEditarDisciplina(banco, id, sem, { editando = null }, { editando = null; materiaAberta = null }) }
                     materiaAberta != null -> TelaDisciplina(banco, materiaAberta!!, { editando = materiaAberta!! to 0L }) { materiaAberta = null }
-                    else -> Materias(banco, { materiaAberta = it }, { id, sem -> editando = id to sem }) { if (it == "estudo") irPara(Aba.ESTUDO) else tela = it }
+                    else -> Materias(banco, painel, { novoSemestre = true }, { materiaAberta = it }, { id, sem -> editando = id to sem }, ::abrirTela)
                 }
-                Aba.FALTAS -> TelaFaltas(banco) { materiaAberta = it; aba = Aba.MATERIAS }
+                Aba.FALTAS -> TelaFaltas(banco, ::abrirMateria)
                 Aba.PLANEJAR -> TelaMatricula(banco)
                 Aba.CALENDARIOS -> TelaCalendarios()
                 Aba.CARGA -> CargaHoraria(banco)
