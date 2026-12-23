@@ -27,12 +27,16 @@ import androidx.navigation.navArgument
 import br.ufes.appufes.AppUfes
 import br.ufes.appufes.data.BancoApp
 import br.ufes.appufes.ui.telas.TelaAjustes
-import br.ufes.appufes.ui.telas.ParteCurso
 import br.ufes.appufes.ui.telas.PedidoPlanejar
+import br.ufes.appufes.ui.telas.AtividadesAndroid
+import br.ufes.appufes.ui.telas.TelaSimular
+import br.ufes.appufes.ui.telas.TelaDesempenho
+import br.ufes.appufes.ui.telas.salvarBoletim
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import br.ufes.appufes.ui.telas.TelaCalendarios
 import br.ufes.appufes.ui.telas.TelaCarga
 import br.ufes.appufes.ui.telas.importadorDeHistorico
-import br.ufes.appufes.ui.telas.TelaCurso
 import br.ufes.appufes.ui.telas.TelaDisciplina
 import br.ufes.appufes.ui.telas.TelaFaltas
 import br.ufes.appufes.ui.telas.TelaMatricula
@@ -122,9 +126,18 @@ private fun Telas(app: AppUfes, nav: NavHostController, irPara: (Destino) -> Uni
                 abrirOptativas = { PedidoPlanejar.optativas = true; irPara(Destino.PLANEJAR) }, abrirAtividades = { irPara(Destino.ATIVIDADES) },
             )
         }
-        composable(Destino.ATIVIDADES.rota) { TelaCurso(app.banco, ParteCurso.ATIVIDADES) }
-        composable(Destino.SIMULAR.rota) { TelaCurso(app.banco, ParteCurso.SIMULAR) }
-        composable(Destino.DESEMPENHO.rota) { TelaCurso(app.banco, ParteCurso.DESEMPENHO) }
+        composable(Destino.ATIVIDADES.rota) { AtividadesAndroid(app.banco) }
+        composable(Destino.SIMULAR.rota) {
+            val prefs = app.getSharedPreferences("metas", android.content.Context.MODE_PRIVATE)
+            TelaSimular(app.banco.disciplinas(), app.banco.historico(), app.banco.extras(), prefs.getString("meta_cr", "").orEmpty()) { prefs.edit().putString("meta_cr", it).apply() }
+        }
+        composable(Destino.DESEMPENHO.rota) {
+            val salvar = salvarBoletim(app.banco)
+            TelaDesempenho(
+                app.banco.semestres(), app.banco.disciplinas(), app.banco.avaliacoes(), app.banco.categorias(),
+                boletim = { Button(salvar) { Text("Boletim (PDF)") } }, simular = { irPara(Destino.SIMULAR) },
+            )
+        }
         composable(Destino.AJUSTES.rota) { TelaAjustes(app) }
         composable(Destino.FALTAS.rota) {
             val prefs = app.getSharedPreferences("feriados_auto", android.content.Context.MODE_PRIVATE)

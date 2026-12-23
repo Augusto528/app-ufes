@@ -159,15 +159,15 @@ fun CardApp(modifier: Modifier = Modifier, conteudo: @Composable () -> Unit) {
 
 /** Card que abre e fecha ao tocar: começa fechado e mostra o título e, na segunda linha, um resumo curto. */
 @Composable
-fun Secao(titulo: String, resumo: String, icone: ImageVector? = null, cor: Color? = null, comecaAberta: Boolean = false, conteudo: @Composable () -> Unit) {
+fun Secao(titulo: String, resumo: String, icone: ImageVector? = null, cor: Color? = null, comecaAberta: Boolean = false, dentro: Boolean = false, conteudo: @Composable () -> Unit) {
     var aberta by rememberSaveable(titulo) { mutableStateOf(comecaAberta) }
-    Secao(titulo, resumo, aberta, { aberta = !aberta }, icone, cor, conteudo)
+    Secao(titulo, resumo, aberta, { aberta = !aberta }, icone, cor, dentro, conteudo)
 }
 
-/** O mesmo card, com quem chama decidindo se está aberto. */
+/** O mesmo card, com quem chama decidindo se está aberto. [dentro]: seção dentro de outra, um tom acima. */
 @Composable
-fun Secao(titulo: String, resumo: String, aberta: Boolean, alternar: () -> Unit, icone: ImageVector? = null, cor: Color? = null, conteudo: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).animateContentSize()) {
+fun Secao(titulo: String, resumo: String, aberta: Boolean, alternar: () -> Unit, icone: ImageVector? = null, cor: Color? = null, dentro: Boolean = false, conteudo: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(if (dentro) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer).animateContentSize()) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = alternar).padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -186,9 +186,9 @@ fun Secao(titulo: String, resumo: String, aberta: Boolean, alternar: () -> Unit,
 
 /** Escolha entre poucas opções numa pílula só. */
 @Composable
-fun Segmentos(opcoes: List<String>, escolhida: Int, modifier: Modifier = Modifier, escolher: (Int) -> Unit) {
+fun Segmentos(opcoes: List<String>, escolhida: Int, modifier: Modifier = Modifier, fundo: Color = MaterialTheme.colorScheme.surfaceContainer, escolher: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
-    Row(modifier.clip(CircleShape).background(c.surfaceContainer).padding(4.dp)) {
+    Row(modifier.clip(CircleShape).background(fundo).padding(4.dp)) {
         opcoes.forEachIndexed { i, t ->
             // Nome maior ganha mais espaço, para nenhum ser cortado em tela estreita.
             Box(
