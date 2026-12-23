@@ -222,25 +222,26 @@ fun Andamento(rotulo: String, valor: String, detalhe: String, feito: Float, curs
         Text(detalhe, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         BarraDupla(feito, cursando)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            listOf(legendaFeito to c.primary, "Cursando" to c.primary.copy(alpha = 0.4f), "Faltam" to c.surfaceContainerHighest).forEach { (t, cor) ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(Modifier.size(10.dp).background(cor, RoundedCornerShape(3.dp)))
-                    Text(t, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
-                }
-            }
+            listOf(legendaFeito to c.primary, "Cursando" to c.primary.copy(alpha = 0.4f), "Faltam" to c.surfaceContainerHighest).forEach { (t, cor) -> ItemLegenda(t, cor) }
         }
     }
 }
 
+/** Quadradinho da cor e o que ela quer dizer. */
+@Composable
+fun ItemLegenda(texto: String, cor: Color) = Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Box(Modifier.size(10.dp).background(cor, RoundedCornerShape(3.dp)))
+    Text(texto, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
 /** Barra com duas partes seguidas: feito e em andamento. */
 @Composable
-fun BarraDupla(feito: Float, andamento: Float) {
-    val c = MaterialTheme.colorScheme
+fun BarraDupla(feito: Float, andamento: Float, cor: Color = MaterialTheme.colorScheme.primary, altura: Int = 9) {
     val a = feito.coerceIn(0f, 1f)
     val b = andamento.coerceIn(0f, 1f - a)
-    Row(Modifier.fillMaxWidth().height(9.dp).clip(CircleShape).background(c.surfaceContainerHighest)) {
-        if (a > 0f) Box(Modifier.weight(a).fillMaxHeight().background(c.primary))
-        if (b > 0f) Box(Modifier.weight(b).fillMaxHeight().background(c.primary.copy(alpha = 0.4f)))
+    Row(Modifier.fillMaxWidth().height(altura.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+        if (a > 0f) Box(Modifier.weight(a).fillMaxHeight().background(cor))
+        if (b > 0f) Box(Modifier.weight(b).fillMaxHeight().background(cor.copy(alpha = 0.4f)))
         if (a + b < 1f) Spacer(Modifier.weight(1f - a - b))
     }
 }

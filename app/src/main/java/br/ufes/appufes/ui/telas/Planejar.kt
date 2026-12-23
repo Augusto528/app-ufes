@@ -50,7 +50,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -63,6 +62,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -78,12 +78,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -139,10 +139,14 @@ interface Guarda {
     fun guardar(chave: String, valor: Int)
 }
 
+/** Outra aba pediu para abrir Planejar já nas optativas. */
+object PedidoPlanejar { var optativas = false }
+
 /** Aba Planejar: horário do próximo semestre pela oferta, simulação até a formatura, obrigatórias e optativas. */
 @Composable
 fun TelaPlanejar(banco: DadosPlanejar) {
     var aba by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { if (PedidoPlanejar.optativas) aba = 3; PedidoPlanejar.optativas = false }
     Column(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).statusBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Segmentos(listOf("Horário", "Formatura", "Obrigatórias", "Optativas"), aba, Modifier.widthIn(max = LARGURA).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp)) { aba = it }
         when (aba) {
@@ -823,36 +827,6 @@ private fun LinhaSemestre(texto: String, etiqueta: @Composable () -> Unit) = Row
     Text(texto, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
     etiqueta()
 }
-
-/** Progresso do curso pela matriz (obrigatórias e optativas). Fica na aba Carga horária. */
-@Composable
-fun CardProgressoCurso(concluidas: Set<String>, cursando: Set<String>) {
-    val p = CatalogoCurso.progresso(concluidas, cursando)
-    var verFaltando by rememberSaveable { mutableStateOf(false) }
-    val fracao = p.creditosObrigatoriosFeitos.toFloat() / p.creditosObrigatoriosTotal.coerceAtLeast(1)
-    CardApp {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(progress = { fracao }, modifier = Modifier.size(76.dp), strokeWidth = 8.dp, trackColor = MaterialTheme.colorScheme.surfaceVariant)
-                Text("${(fracao * 100).toInt()}%", style = MaterialTheme.typography.titleMedium)
-            }
-            Column(Modifier.weight(1f)) {
-                Text("Progresso do curso", style = MaterialTheme.typography.titleMedium)
-                Text("${p.obrigatoriasFeitas} de ${p.obrigatoriasTotal} obrigatórias · ${p.creditosObrigatoriosFeitos}/${p.creditosObrigatoriosTotal} créditos", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Optativas: ${plural(p.creditosOptativosFeitos, "crédito")}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (p.periodosRestantes > 0) Text("Faltam cerca de ${plural(p.periodosRestantes, "período")} depois dos atuais (estimativa pela matriz)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        if (p.faltando.isNotEmpty()) {
-            Text(if (verFaltando) "Ocultar obrigatórias que faltam" else "Ver obrigatórias que faltam (${p.faltando.size})",
-                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { verFaltando = !verFaltando })
-            if (verFaltando) p.faltando.groupBy { it.periodo }.forEach { (per, itens) ->
-                Text((per?.let { "${it}º período" } ?: "Sem período") + ": " + itens.joinToString(", ") { it.nome }, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-}
-
 
 /** Nomes da matriz concluídos (aprovadas, dispensadas ou marcadas "Já cursei") e em curso. */
 fun situacaoNaMatriz(minhas: List<br.ufes.appufes.data.Disciplina>, marcadas: List<String>): Pair<Set<String>, Set<String>> {

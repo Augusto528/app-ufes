@@ -28,6 +28,10 @@ import br.ufes.appufes.AppUfes
 import br.ufes.appufes.data.BancoApp
 import br.ufes.appufes.ui.telas.TelaAjustes
 import br.ufes.appufes.ui.telas.ParteCurso
+import br.ufes.appufes.ui.telas.PedidoPlanejar
+import br.ufes.appufes.ui.telas.TelaCalendarios
+import br.ufes.appufes.ui.telas.TelaCarga
+import br.ufes.appufes.ui.telas.importadorDeHistorico
 import br.ufes.appufes.ui.telas.TelaCurso
 import br.ufes.appufes.ui.telas.TelaDisciplina
 import br.ufes.appufes.ui.telas.TelaFaltas
@@ -90,7 +94,7 @@ fun AppRaiz(app: AppUfes, atalho: String? = null, atalhoUsado: () -> Unit = {}) 
         if (lateral) TrilhoAbas(abaAtual, ::irPara) { maisAberto = true }
         Column(Modifier.weight(1f)) {
             Box(Modifier.weight(1f).consumeWindowInsets(if (lateral) NavigationRailDefaults.windowInsets else NavigationBarDefaults.windowInsets)) {
-                Telas(app, nav)
+                Telas(app, nav, ::irPara)
             }
             if (!lateral) BarraAbas(abaAtual, ::irPara) { maisAberto = true }
         }
@@ -98,7 +102,7 @@ fun AppRaiz(app: AppUfes, atalho: String? = null, atalhoUsado: () -> Unit = {}) 
 }
 
 @Composable
-private fun Telas(app: AppUfes, nav: NavHostController) {
+private fun Telas(app: AppUfes, nav: NavHostController, irPara: (Destino) -> Unit) {
     NavHost(nav, startDestination = Destino.entries.firstOrNull { it.rota == Ajustes.abaInicial }?.rota ?: Destino.MATERIAS.rota) {
         composable(Destino.MATERIAS.rota) {
             TelaMaterias(
@@ -110,8 +114,14 @@ private fun Telas(app: AppUfes, nav: NavHostController) {
             )
         }
         composable(Destino.PLANEJAR.rota) { TelaMatricula(app.banco) }
-        composable(Destino.CALENDARIOS.rota) { TelaCurso(app.banco, ParteCurso.CALENDARIOS) }
-        composable(Destino.CARGA.rota) { TelaCurso(app.banco, ParteCurso.CARGA) }
+        composable(Destino.CALENDARIOS.rota) { TelaCalendarios() }
+        composable(Destino.CARGA.rota) {
+            val importar = importadorDeHistorico(app.banco) { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_LONG).show() }
+            TelaCarga(
+                app.banco.disciplinas(), app.banco.historico(), app.banco.extras(), importar,
+                abrirOptativas = { PedidoPlanejar.optativas = true; irPara(Destino.PLANEJAR) }, abrirAtividades = { irPara(Destino.ATIVIDADES) },
+            )
+        }
         composable(Destino.ATIVIDADES.rota) { TelaCurso(app.banco, ParteCurso.ATIVIDADES) }
         composable(Destino.SIMULAR.rota) { TelaCurso(app.banco, ParteCurso.SIMULAR) }
         composable(Destino.DESEMPENHO.rota) { TelaCurso(app.banco, ParteCurso.DESEMPENHO) }
