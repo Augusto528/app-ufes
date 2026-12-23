@@ -1,33 +1,25 @@
 package br.ufes.appufes.ui.telas
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
-import androidx.compose.ui.text.font.FontWeight
-
-import androidx.compose.material3.Switch
-
-import androidx.compose.foundation.layout.height
-
-import androidx.compose.foundation.layout.Spacer
-
-import androidx.compose.ui.draw.clip
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,11 +30,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import br.ufes.appufes.data.Avaliacao
-import br.ufes.appufes.data.BancoApp
 import br.ufes.appufes.data.Categoria
+import br.ufes.appufes.data.CategoriaDao
 import br.ufes.appufes.data.Disciplina
+import br.ufes.appufes.data.DisciplinaDao
 import br.ufes.appufes.data.PontoExtraSalvo
 import br.ufes.appufes.dominio.CalculoCategoria
 import br.ufes.appufes.dominio.DestinoExtra
@@ -62,7 +57,7 @@ fun corCategoria(categorias: List<Categoria>, id: Long?): androidx.compose.ui.gr
 /** Categorias com peso, forma de cálculo e descarte da menor nota; cada uma mostra as avaliações que tem. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PainelCategorias(banco: BancoApp, d: Disciplina, categorias: List<Categoria>, avaliacoes: List<Avaliacao> = emptyList()) {
+fun PainelCategorias(dao: CategoriaDao, d: Disciplina, categorias: List<Categoria>, avaliacoes: List<Avaliacao> = emptyList()) {
     val escopo = rememberCoroutineScope()
     var editando by remember { mutableStateOf<Categoria?>(null) }
     val total = categorias.fold(java.math.BigDecimal.ZERO) { a, c -> a + c.peso }
@@ -113,8 +108,8 @@ fun PainelCategorias(banco: BancoApp, d: Disciplina, categorias: List<Categoria>
     }
     editando?.let { c ->
         DialogoCategoria(c, fechar = { editando = null }, salvar = { nova ->
-            escopo.launch { if (nova.id == 0L) banco.categorias().inserir(nova) else banco.categorias().atualizar(nova) }; editando = null
-        }, excluir = if (c.id != 0L) ({ escopo.launch { banco.categorias().excluir(c) }; editando = null }) else null)
+            escopo.launch { if (nova.id == 0L) dao.inserir(nova) else dao.atualizar(nova) }; editando = null
+        }, excluir = if (c.id != 0L) ({ escopo.launch { dao.excluir(c) }; editando = null }) else null)
     }
 }
 
@@ -159,7 +154,7 @@ private fun DialogoCategoria(inicial: Categoria, fechar: () -> Unit, salvar: (Ca
 
 /** Pontos extras com destino e os limites da conta. */
 @Composable
-fun PainelExtras(banco: BancoApp, d: Disciplina, extras: List<PontoExtraSalvo>, categorias: List<Categoria>, avaliacoes: List<Avaliacao>) {
+fun PainelExtras(disciplinas: DisciplinaDao, dao: CategoriaDao, d: Disciplina, extras: List<PontoExtraSalvo>, categorias: List<Categoria>, avaliacoes: List<Avaliacao>) {
     val escopo = rememberCoroutineScope()
     var editando by remember { mutableStateOf<PontoExtraSalvo?>(null) }
     fun alvo(p: PontoExtraSalvo) = when (p.destino) {
@@ -171,8 +166,8 @@ fun PainelExtras(banco: BancoApp, d: Disciplina, extras: List<PontoExtraSalvo>, 
     val daMateria = extras.filter { it.destino != DestinoExtra.AVALIACAO }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         CardApp {
-            TituloSecao("Pontos extras da matéria") {
-                TextButton(onClick = { editando = PontoExtraSalvo(disciplinaId = d.id, descricao = "", pontos = java.math.BigDecimal.ONE) }) { Text("Adicionar") }
+            TituloSecao("Pontos extras") {
+                BotaoNeutro(onClick = { editando = PontoExtraSalvo(disciplinaId = d.id, descricao = "", pontos = java.math.BigDecimal.ONE) }) { Text("Adicionar") }
             }
             if (daMateria.isEmpty()) Text("Nenhum ponto extra na média ou nas categorias. Os de cada avaliação ficam no card dela.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             daMateria.forEach { p ->
@@ -193,21 +188,21 @@ fun PainelExtras(banco: BancoApp, d: Disciplina, extras: List<PontoExtraSalvo>, 
             ).forEach { (rotulo, marcado, mudar) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(rotulo, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    Switch(marcado, { escopo.launch { banco.disciplinas().atualizar(mudar(it)) } })
+                    Switch(marcado, { escopo.launch { disciplinas.atualizar(mudar(it)) } })
                 }
             }
         }
     }
     editando?.let { p ->
         DialogoExtra(p, categorias, avaliacoes, fechar = { editando = null }, salvar = { novo ->
-            escopo.launch { if (novo.id == 0L) banco.categorias().inserirExtra(novo) else banco.categorias().atualizarExtra(novo) }; editando = null
-        }, excluir = if (p.id != 0L) ({ escopo.launch { banco.categorias().excluirExtra(p) }; editando = null }) else null)
+            escopo.launch { if (novo.id == 0L) dao.inserirExtra(novo) else dao.atualizarExtra(novo) }; editando = null
+        }, excluir = if (p.id != 0L) ({ escopo.launch { dao.excluirExtra(p) }; editando = null }) else null)
     }
 }
 
 /** Pontos extras de uma avaliação, dentro do card dela, com botão para somar mais. */
 @Composable
-fun ExtrasDaAvaliacao(banco: BancoApp, a: Avaliacao, extras: List<PontoExtraSalvo>, categorias: List<Categoria>, avaliacoes: List<Avaliacao>) {
+fun ExtrasDaAvaliacao(dao: CategoriaDao, a: Avaliacao, extras: List<PontoExtraSalvo>, categorias: List<Categoria>, avaliacoes: List<Avaliacao>) {
     val escopo = rememberCoroutineScope()
     var editando by remember { mutableStateOf<PontoExtraSalvo?>(null) }
     val meus = extras.filter { it.destino == DestinoExtra.AVALIACAO && it.alvoId == a.id }
@@ -217,13 +212,13 @@ fun ExtrasDaAvaliacao(banco: BancoApp, a: Avaliacao, extras: List<PontoExtraSalv
             Etiqueta("+${formatarNota(p.pontos)}", br.ufes.appufes.ui.theme.Etiquetas.verde)
         }
     }
-    TextButton(onClick = {
+    BotaoNeutro(onClick = {
         editando = PontoExtraSalvo(disciplinaId = a.disciplinaId, descricao = "", pontos = java.math.BigDecimal.ONE, destino = DestinoExtra.AVALIACAO, alvoId = a.id)
     }) { Text("+ Ponto extra nesta avaliação") }
     editando?.let { p ->
         DialogoExtra(p, categorias, avaliacoes, fechar = { editando = null }, salvar = { novo ->
-            escopo.launch { if (novo.id == 0L) banco.categorias().inserirExtra(novo) else banco.categorias().atualizarExtra(novo) }; editando = null
-        }, excluir = if (p.id != 0L) ({ escopo.launch { banco.categorias().excluirExtra(p) }; editando = null }) else null)
+            escopo.launch { if (novo.id == 0L) dao.inserirExtra(novo) else dao.atualizarExtra(novo) }; editando = null
+        }, excluir = if (p.id != 0L) ({ escopo.launch { dao.excluirExtra(p) }; editando = null }) else null)
     }
 }
 

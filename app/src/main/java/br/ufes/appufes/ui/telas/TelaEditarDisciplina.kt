@@ -12,23 +12,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,10 +37,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import br.ufes.appufes.data.BancoApp
 import br.ufes.appufes.data.Disciplina
-import br.ufes.appufes.dominio.CatalogoCurso
 import br.ufes.appufes.data.SituacaoDisciplina
+import br.ufes.appufes.dominio.CatalogoCurso
 import br.ufes.appufes.dominio.MetodoMedia
-import androidx.compose.material3.MaterialTheme
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,15 +96,8 @@ fun TelaEditarDisciplina(banco: BancoApp, id: Long, semestreId: Long, voltar: ()
     val valido = nome.isNotBlank() && camposInteiros.all(::inteiroValido) && nota.isSuccess &&
         aprovacaoLida != null && minimaFinalLida != null
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(if (id == 0L) "Nova matéria" else "Editar matéria") },
-                navigationIcon = { IconButton(onClick = voltar) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") } },
-            )
-        },
-    ) { pad ->
-        if (!carregado) return@Scaffold
+    TelaComVoltar(if (id == 0L) "Nova matéria" else "Editar matéria", voltar) { pad ->
+        if (!carregado) return@TelaComVoltar
         Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.TopCenter) {
             Column(
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),

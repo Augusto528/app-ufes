@@ -54,7 +54,7 @@ enum class Destino(val rota: String, val rotulo: String, val icone: ImageVector,
     DESEMPENHO("desempenho", "Desempenho", Icones.Desempenho),
     ANEXOS("anexos", "Anexos", Icones.Anexos),
     ESTUDO("estudo", "Agenda de estudo", Icones.Calendarios, "Agenda"),
-    LINKS("links", "Links da UFES", Icones.Links, "Links"),
+    LINKS("links", "Links da UFES", Icones.Links),
     AJUSTES("ajustes", "Ajustes", Icones.Ajustes);
 
     companion object { val fixos = entries.take(4) }

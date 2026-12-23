@@ -50,6 +50,9 @@ import br.ufes.appufes.ui.telas.TelaCarga
 import br.ufes.appufes.ui.telas.PedidoPlanejar
 import br.ufes.appufes.ui.telas.TelaSimular
 import br.ufes.appufes.ui.telas.TelaDesempenho
+import br.ufes.appufes.ui.telas.DadosMateria
+import br.ufes.appufes.ui.telas.TelaDaMateria
+import br.ufes.appufes.ui.telas.TelaLinks
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -168,7 +171,10 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                     tela == "lancar" -> TelaLancarNotas(banco, { materiaAberta = it; tela = null }) { tela = null }
                     tela == "busca" -> TelaBusca(banco, { materiaAberta = it; tela = null }) { tela = null }
                     editando != null -> editando!!.let { (id, sem) -> TelaEditarDisciplina(banco, id, sem, { editando = null }, { editando = null; materiaAberta = null }) }
-                    materiaAberta != null -> TelaDisciplina(banco, materiaAberta!!, { editando = materiaAberta!! to 0L }) { materiaAberta = null }
+                    materiaAberta != null -> TelaDaMateria(
+                        remember(banco) { DadosMateria(banco.disciplinas(), banco.semestres(), banco.avaliacoes(), banco.categorias(), banco.frequencia(), banco.planos(), banco.extras()) },
+                        materiaAberta!!, 0.8, { editando = materiaAberta!! to 0L }, { materiaAberta = null }, anexos = { AnexosDaMateria(banco, it.id) },
+                    )
                     else -> Materias(banco, painel, { novoSemestre = true }, { materiaAberta = it }, { id, sem -> editando = id to sem }, ::abrirTela)
                 }
                 Aba.FALTAS -> {
@@ -194,7 +200,7 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                 )
                 Aba.ANEXOS -> TelaAnexos(banco, inicio)
                 Aba.ESTUDO -> TelaEstudo(banco, inicio)
-                Aba.LINKS -> Links(inicio)
+                Aba.LINKS -> TelaLinks(inicio)
                 Aba.AJUSTES -> Ajustes(banco, claro, mudarTema, conectado, { drive = true }) { importando = true }
             }
         }
