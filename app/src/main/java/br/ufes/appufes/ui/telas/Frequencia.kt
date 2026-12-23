@@ -58,17 +58,6 @@ fun LinhaFrequencia(r: ResultadoFrequencia) {
     Text("Faltas ${r.faltasRegistradas} h · Presenças ${r.horasPresente} h", color = cor, style = MaterialTheme.typography.bodyMedium)
 }
 
-/** Faltas restantes, com o mesmo critério de cor. */
-@Composable
-fun TextoFaltasRestantes(r: ResultadoFrequencia) {
-    val cor = if (r.situacao == SituacaoFrequencia.OK) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error
-    Text(
-        if (r.situacao == SituacaoFrequencia.REPROVADO) "Limite de faltas excedido (${r.faltasRegistradas} de ${r.limite} h)"
-        else "Pode faltar mais ${r.faltasRestantes} h (${r.podeFaltarEncontros} aula(s)) · limite ${r.limite} h",
-        color = cor, fontWeight = FontWeight.SemiBold,
-    )
-}
-
 fun marcarFalta(a: Aula, faltei: Boolean): Aula =
     if (faltei) a.copy(estado = EstadoAula.REALIZADA, participei = false, chamada = null, faltaManual = true)
     else a.copy(estado = EstadoAula.PREVISTA, participei = null, chamada = null, faltaManual = null)

@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import br.ufes.appufes.data.SituacaoDisciplina
 import br.ufes.appufes.ui.telas.AvisosVistos
 import br.ufes.appufes.ui.telas.PainelAvisos
+import br.ufes.appufes.ui.telas.TelaFaltas
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -165,7 +166,13 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                     materiaAberta != null -> TelaDisciplina(banco, materiaAberta!!, { editando = materiaAberta!! to 0L }) { materiaAberta = null }
                     else -> Materias(banco, painel, { novoSemestre = true }, { materiaAberta = it }, { id, sem -> editando = id to sem }, ::abrirTela)
                 }
-                Aba.FALTAS -> TelaFaltas(banco, ::abrirMateria)
+                Aba.FALTAS -> {
+                    val prefs = java.util.prefs.Preferences.userRoot().node("br/ufes/appufes/feriados_auto")
+                    TelaFaltas(
+                        banco.semestres(), banco.disciplinas(), banco.frequencia(), 0.8,
+                        feriadosJaEntraram = { prefs.getBoolean(it, false) }, guardarFeriados = { prefs.putBoolean(it, true) }, abrirDisciplina = ::abrirMateria,
+                    )
+                }
                 Aba.PLANEJAR -> TelaMatricula(banco)
                 Aba.CALENDARIOS -> TelaCalendarios()
                 Aba.CARGA -> CargaHoraria(banco)
