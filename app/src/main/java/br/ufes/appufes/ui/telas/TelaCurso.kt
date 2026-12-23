@@ -60,7 +60,7 @@ import br.ufes.appufes.ui.theme.Etiquetas
 import kotlinx.coroutines.launch
 
 /** Assuntos do curso, cada um numa aba. */
-enum class ParteCurso { CALENDARIOS, CARGA, ATIVIDADES, SIMULAR, DESEMPENHO }
+enum class ParteCurso { ATIVIDADES, SIMULAR, DESEMPENHO }
 
 @Composable
 fun TelaCurso(banco: BancoApp, parte: ParteCurso) {
@@ -79,18 +79,9 @@ fun TelaCurso(banco: BancoApp, parte: ParteCurso) {
     val itens = plano.mapNotNull { p -> CatalogoCurso.itens.firstOrNull { it.nome == p.nome }?.let { p to it } }
     val conflitos = Planejador.conflitos(plano.associate { it.nome to (Planejador.ler(it.horarios) ?: emptyList()) })
 
-    var verTudo by remember { mutableStateOf(false) }
     Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = 760.dp).fillMaxWidth().statusBarsPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (parte) {
-                ParteCurso.CALENDARIOS -> {
-                    item { CabecalhoTela("Calendários", "Calendário acadêmico da UFES") { BotaoNeutro(onClick = { verTudo = !verTudo }) { Text(if (verTudo) "Ver menos" else "Ver tudo") } } }
-                    item { DatasUfes(verTudo) }
-                }
-                ParteCurso.CARGA -> {
-                    item { CabecalhoTela("Carga horária", "Integralização do curso") }
-                    item { CardProgressoCurso(concluidas, cursando) }
-                }
                 ParteCurso.ATIVIDADES -> {
                     item { CabecalhoTela("Atividades", "Certificados e horas") { Button(onClick = { atividade = AtividadeComplementar(descricao = "", horas = 0) }) { Text("Registrar") } } }
                     item {

@@ -24,7 +24,7 @@ sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("dadosDoApp")).b
 val copiarVisual by tasks.registering(Sync::class) {
     val ui = rootDir.resolve("app/src/main/java/br/ufes/appufes/ui")
     from(ui.resolve("theme")) { include("Paleta.kt"); into("theme") }
-    from(ui.resolve("telas")) { include("Kit.kt", "Etiqueta.kt", "AnelMedia.kt", "Formatos.kt", "Frequencia.kt", "Icones.kt", "Calendario.kt", "Inicio.kt", "TelaFaltas.kt", "Planejar.kt"); into("telas") }
+    from(ui.resolve("telas")) { include("Kit.kt", "Etiqueta.kt", "AnelMedia.kt", "Formatos.kt", "Frequencia.kt", "Icones.kt", "Calendario.kt", "Inicio.kt", "TelaFaltas.kt", "Planejar.kt", "CargaHoraria.kt"); into("telas") }
     into(layout.buildDirectory.dir("visualDoApp/br/ufes/appufes/ui"))
 }
 sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("visualDoApp")).builtBy(copiarVisual)) }

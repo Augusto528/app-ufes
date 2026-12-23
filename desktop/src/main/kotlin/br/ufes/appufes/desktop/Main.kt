@@ -45,6 +45,9 @@ import br.ufes.appufes.data.SituacaoDisciplina
 import br.ufes.appufes.ui.telas.AvisosVistos
 import br.ufes.appufes.ui.telas.PainelAvisos
 import br.ufes.appufes.ui.telas.TelaFaltas
+import br.ufes.appufes.ui.telas.TelaCalendarios
+import br.ufes.appufes.ui.telas.TelaCarga
+import br.ufes.appufes.ui.telas.PedidoPlanejar
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -175,7 +178,10 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                 }
                 Aba.PLANEJAR -> TelaMatricula(banco) { escolherArquivo(window, "Oferta de Disciplinas por Curso (PDF)", ".pdf") }
                 Aba.CALENDARIOS -> TelaCalendarios()
-                Aba.CARGA -> CargaHoraria(banco)
+                Aba.CARGA -> TelaCarga(
+                    banco.disciplinas(), banco.historico(), banco.extras(), importarHistorico = { importando = true },
+                    abrirOptativas = { PedidoPlanejar.optativas = true; irPara(Aba.PLANEJAR) }, abrirAtividades = { irPara(Aba.ATIVIDADES) },
+                )
                 Aba.ATIVIDADES -> Horas(banco)
                 Aba.SIMULAR -> TelaSimular(banco)
                 Aba.DESEMPENHO -> TelaDesempenho(banco)
