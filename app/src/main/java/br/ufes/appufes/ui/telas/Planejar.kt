@@ -466,8 +466,8 @@ private fun TelaObrigatorias(banco: DadosPlanejar) {
     val salva by banco.ofertas().ultima().collectAsState(initial = null)
     val naOferta = remember(salva?.dados) { salva?.oferta?.disciplinas?.map { it.codigo }?.toSet().orEmpty() }
     var filtro by rememberSaveable { mutableStateOf("TODAS") }
-    // Períodos abertos, guardados no aparelho. Com "Pode fazer" e "Faltam" todos começam abertos, para a resposta já aparecer.
-    var abertos by remember { mutableStateOf(banco.guarda.lista("obrig_periodos_abertos")) }
+    // Períodos abertos, guardados no aparelho; antes da primeira escolha, só os que têm matéria em curso. Com "Pode fazer" e "Faltam" todos começam abertos, para a resposta já aparecer.
+    var escolhidos by remember { mutableStateOf(banco.guarda.lista("obrig_periodos_abertos").ifEmpty { null }) }
     var fechadosNoFiltro by remember(filtro) { mutableStateOf(emptySet<String>()) }
     val filtroAbre = filtro == "PODE" || filtro == "FALTAM"
     val obrig = CatalogoCurso.itens.filter { !it.optativa }
@@ -478,6 +478,7 @@ private fun TelaObrigatorias(banco: DadosPlanejar) {
         "FEITAS" -> o.nome in sit.concluidas
         else -> true
     }
+    val abertos = escolhidos ?: obrig.filter { it.nome in sit.cursando && it.nome !in sit.concluidas }.map { it.periodo.toString() }.toSet()
     val feitas = obrig.count { it.nome in sit.concluidas }
     val cursando = obrig.count { it.nome in sit.cursando && it.nome !in sit.concluidas }
     BoxWithConstraints {
@@ -500,7 +501,12 @@ private fun TelaObrigatorias(banco: DadosPlanejar) {
                         aberta = if (filtroAbre) chave !in fechadosNoFiltro else chave in abertos,
                         alternar = {
                             if (filtroAbre) fechadosNoFiltro = if (chave in fechadosNoFiltro) fechadosNoFiltro - chave else fechadosNoFiltro + chave
-                            else { abertos = if (chave in abertos) abertos - chave else abertos + chave; banco.guarda.guardar("obrig_periodos_abertos", abertos) }
+                            else {
+                                // "escolhido" separa "fechou todos" de "ainda não mexeu".
+                                val novos = (if (chave in abertos) abertos - chave else abertos + chave) + "escolhido"
+                                escolhidos = novos
+                                banco.guarda.guardar("obrig_periodos_abertos", novos)
+                            }
                         },
                     ) {
                         lista.chunked(colunas).forEach { linha ->
@@ -793,13 +799,13 @@ private fun TelaFormatura(banco: DadosPlanejar) {
         if (r.semLugar.isNotEmpty()) item {
             CardApp { Text("Não couberam: " + r.semLugar.joinToString(", ") { it.nome }, color = Etiquetas.vermelho, style = MaterialTheme.typography.bodySmall) }
         }
-        r.semestres.forEach { sem ->
+        r.semestres.forEachIndexed { n, sem ->
             item(key = sem.nome) {
                 Secao(sem.nome, listOfNotNull(
                     if (sem.obrigatorias.isNotEmpty()) plural(sem.obrigatorias.size, "matéria") else null,
                     if (sem.horasOptativas > 0) "${sem.horasOptativas} h de optativas" else null,
                     "${sem.horas} h", plural(sem.creditos, "crédito"),
-                ).joinToString(" · ")) {
+                ).joinToString(" · "), comecaAberta = n == 0) {
                     sem.obrigatorias.forEach { m -> LinhaSemestre(m.nome) { m.periodo?.let { Etiqueta("${it}º período", Etiquetas.azul) } } }
                     if (sem.horasOptativas > 0) LinhaSemestre("Optativas (${sem.horasOptativas / PlanoFormatura.HORAS_OPTATIVA_TIPICA} de ${PlanoFormatura.HORAS_OPTATIVA_TIPICA} h)") { Etiqueta("${sem.horasOptativas} h", Etiquetas.roxo) }
                 }
