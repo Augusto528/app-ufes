@@ -48,6 +48,8 @@ import br.ufes.appufes.ui.telas.TelaFaltas
 import br.ufes.appufes.ui.telas.TelaCalendarios
 import br.ufes.appufes.ui.telas.TelaCarga
 import br.ufes.appufes.ui.telas.PedidoPlanejar
+import br.ufes.appufes.ui.telas.TelaSimular
+import br.ufes.appufes.ui.telas.TelaDesempenho
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -183,8 +185,13 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                     abrirOptativas = { PedidoPlanejar.optativas = true; irPara(Aba.PLANEJAR) }, abrirAtividades = { irPara(Aba.ATIVIDADES) },
                 )
                 Aba.ATIVIDADES -> Horas(banco)
-                Aba.SIMULAR -> TelaSimular(banco)
-                Aba.DESEMPENHO -> TelaDesempenho(banco)
+                Aba.SIMULAR -> {
+                    val prefs = java.util.prefs.Preferences.userRoot().node("br/ufes/appufes/metas")
+                    TelaSimular(banco.disciplinas(), banco.historico(), banco.extras(), prefs.get("meta_cr", "")) { prefs.put("meta_cr", it) }
+                }
+                Aba.DESEMPENHO -> TelaDesempenho(
+                    banco.semestres(), banco.disciplinas(), banco.avaliacoes(), banco.categorias(), boletim = { BotaoBoletim(banco) }, simular = { irPara(Aba.SIMULAR) },
+                )
                 Aba.ANEXOS -> TelaAnexos(banco, inicio)
                 Aba.ESTUDO -> TelaEstudo(banco, inicio)
                 Aba.LINKS -> Links(inicio)

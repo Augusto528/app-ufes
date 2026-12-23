@@ -37,6 +37,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
 import br.ufes.appufes.ui.telas.Icones
 
 /** Todas as abas, na ordem da telinha "Mais". As quatro primeiras ficam fixas na barra. */
@@ -96,7 +99,10 @@ private fun BotaoAba(icone: ImageVector, rotulo: String, ativa: Boolean, modifie
         Box(Modifier.size(52.dp, 28.dp).clip(CircleShape).background(if (ativa) destaque.copy(alpha = 0.15f) else androidx.compose.ui.graphics.Color.Transparent), contentAlignment = Alignment.Center) {
             Icon(icone, null, Modifier.size(22.dp), tint = cor)
         }
-        Text(rotulo, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = cor, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        // Tela estreita: letra um pouco menor, para "Desempenho" e "Carga horária" caberem inteiros.
+        val estreita = LocalConfiguration.current.screenWidthDp < 400
+        val estilo = MaterialTheme.typography.labelSmall.let { if (estreita) it.copy(fontSize = 10.sp, letterSpacing = (-0.02).em) else it }
+        Text(rotulo, style = estilo, fontWeight = FontWeight.Bold, color = cor, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
 
