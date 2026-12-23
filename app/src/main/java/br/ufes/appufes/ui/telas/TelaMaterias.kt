@@ -1,29 +1,29 @@
 package br.ufes.appufes.ui.telas
 
+import androidx.compose.foundation.layout.size
+import br.ufes.appufes.ui.Ajustes
+import br.ufes.appufes.data.TrabalhoLembretes
+import br.ufes.appufes.data.DadosEstudo
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.outlined.MenuBook
-
-import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Search
-
-import androidx.compose.ui.graphics.Color
-
-import androidx.compose.ui.graphics.Brush
-
 import androidx.compose.material3.SliderDefaults
-
 import androidx.compose.foundation.layout.heightIn
-
 import androidx.compose.ui.draw.clip
-
 import androidx.compose.foundation.background
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,21 +33,15 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -80,18 +74,12 @@ import br.ufes.appufes.ui.theme.Etiquetas
 import br.ufes.appufes.dominio.CatalogoCurso
 import androidx.compose.material3.CardDefaults
 import br.ufes.appufes.dominio.MotorNotas
-import br.ufes.appufes.dominio.ResultadoFrequencia
-import br.ufes.appufes.dominio.SituacaoFrequencia
 import java.time.LocalDateTime
 import br.ufes.appufes.dominio.ResultadoNotas
-import br.ufes.appufes.dominio.Situacao
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.widthIn
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -101,7 +89,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalLayoutApi::class)
 @Composable
-fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisciplina: (semestreId: Long) -> Unit, abrir: (rota: String) -> Unit = {}) {
+fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisciplina: (semestreId: Long) -> Unit, sincronizado: Boolean = false, abrir: (rota: String) -> Unit = {}) {
     val semestres by banco.semestres().todos().collectAsState(initial = null)
     val todasDisciplinas by banco.disciplinas().observarTodas().collectAsState(initial = emptyList())
     val tentativasCr = todasDisciplinas.filter { it.contaNoCr && (it.notaFinal != null || it.situacao == SituacaoDisciplina.REPROVADO_FALTA) }.map { MotorCR.Tentativa(it.notaFinal ?: BigDecimal.ZERO, it.creditos) }
@@ -130,7 +118,7 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
     val agora = LocalDateTime.now()
     val frequencias = disciplinas.associate { d ->
         val aulas = aulasSemestre.filter { it.disciplinaId == d.id }
-        d.id to if (aulas.isEmpty()) null else MotorFrequencia.calcular(aulas.map { it.info() }, d.cargaHoraria, d.limiteFaltasEfetivo, agora, br.ufes.appufes.ui.Ajustes.alertaFaltasPct / 100.0)
+        d.id to if (aulas.isEmpty()) null else MotorFrequencia.calcular(aulas.map { it.info() }, d.cargaHoraria, d.limiteFaltasEfetivo, agora, Ajustes.alertaFaltasPct / 100.0)
     }
     val categorias by remember(semestre?.id) {
         semestre?.id?.let { banco.categorias().doSemestre(it) } ?: flowOf(emptyList())
@@ -150,17 +138,21 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
     val importarHorario = importadorDeHorario(banco) { aviso = "$it Confira créditos e critérios de cada matéria e cadastre os feriados na aba Faltas."; escolhido.value = null }
     val importarHistorico = importadorDeHistorico(banco) { aviso = it }
 
-    Scaffold(
-        floatingActionButton = {
-            if (semestre != null) {
-                ExtendedFloatingActionButton(
-                    onClick = { novaDisciplina(semestre.id) },
-                    icon = { Icon(Icons.Filled.Add, null) },
-                    text = { Text("Matéria") },
-                )
-            }
-        },
-    ) { pad ->
+    // Avisos do sininho, só do semestre atual.
+    val ctx = LocalContext.current
+    var verAvisos by remember { mutableStateOf(false) }
+    var lembretes by remember { mutableStateOf(TrabalhoLembretes.ativo(ctx)) }
+    var estudo by remember { mutableStateOf<List<Pair<String, Int>>>(emptyList()) }
+    LaunchedEffect(avaliacoes) {
+        val hoje = LocalDate.now()
+        estudo = runCatching { DadosEstudo.plano(ctx, banco, hoje).blocos.filter { it.dia == hoje }.map { it.materia to it.horas } }.getOrDefault(emptyList())
+    }
+    val avisos = if (semestre?.atual != true) emptyList() else buildList {
+        addAll(avisosDeHoje(disciplinas, aulasSemestre, avaliacoes, estudo, agora, abrirDisciplina, abrir))
+        if (semestreTerminando(semestre) && disciplinas.isNotEmpty()) add(Aviso("fim do\nperíodo", "Resumo de ${semestre.nome}", "Médias, faltas e a evolução do CR") { verResumo = true })
+    }
+
+    Scaffold { pad ->
         if (semestre == null) {
             Box(Modifier.fillMaxSize().padding(pad).padding(24.dp), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -177,92 +169,77 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
             }
         } else {
             val ativas = disciplinas.filter { !it.arquivada }
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(300.dp),
-                modifier = Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).padding(pad),
-                contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Cabecalho(
-                        semestre = semestre,
-                        semestres = lista,
-                        quantidade = ativas.size,
-                        escolher = { escolhido.value = it },
-                        novo = { criandoSemestre = true },
-                        renomear = { dialogoSemestre = semestre },
-                        definirAtual = { escopo.launch { banco.semestres().definirAtual(semestre.id) } },
-                        excluir = { excluindo = semestre },
-                        importar = importarHorario,
-                        importarHistorico = importarHistorico,
-                        resumo = { verResumo = true },
-                        arquivadas = arquivadas,
-                        alternarArquivadas = { mostrarArquivadas.value = !arquivadas },
-                        abrir = abrir,
-                    )
-                }
-                if (semestre.atual) item(span = { GridItemSpan(maxLineSpan) }) {
-                    CardHoje(banco, disciplinas, aulasSemestre, avaliacoes, abrirDisciplina, abrir)
-                }
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    val comMedia = ativas.mapNotNull { d -> resultados[d.id]?.mediaParcial?.let { d to it } }
-                    val pesoTotal = comMedia.sumOf { (d, _) -> d.creditos.coerceAtLeast(1) }
-                    val mediaGeral = if (comMedia.isEmpty()) null else
-                        comMedia.sumOf { (d, m) -> m * BigDecimal(d.creditos.coerceAtLeast(1)) }.divide(BigDecimal(pesoTotal), 10, RoundingMode.HALF_UP)
-                    val atencao = ativas.count { d ->
-                        resultados[d.id]?.let { MotorNotas.precisaAtencao(it, d.mediaAprovacao) } == true ||
-                            (frequencias[d.id]?.situacao ?: SituacaoFrequencia.OK) != SituacaoFrequencia.OK
-                    }
-                    // Duas casas sem arredondar, como o histórico da UFES (7,5669 aparece como 7.56).
-                    // PROJEÇÃO: CR oficial + matérias em curso com a média do que já foi corrigido (pendente não conta como zero).
-                    val emCurso = ativas.filter { it.situacao == SituacaoDisciplina.CURSANDO && it.creditos > 0 }
-                        .mapNotNull { d -> resultados[d.id]?.let { it.notaFinal ?: it.mediaParcial }?.let { MotorCR.Tentativa(it, d.creditos) } }
-                    val crProjetado = if (emCurso.isEmpty()) null else MotorCR.calcular(tentativasCr + emCurso)
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (br.ufes.appufes.ui.Ajustes.painelCr) CardCr(cr, crProjetado) { simularCr = true }
-                        if (br.ufes.appufes.ui.Ajustes.painelNumeros) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Resumo(mediaGeral?.let(::formatarNota) ?: "—", "média parcial", Modifier.weight(1f), cor = corFaixa(mediaGeral))
-                            Resumo("${ativas.sumOf { frequencias[it.id]?.faltasRegistradas ?: 0 }} h", "de falta", Modifier.weight(1f))
-                            Resumo("$atencao", if (atencao == 1) "pede atenção" else "pedem atenção", Modifier.weight(1f), cor = if (atencao > 0) Etiquetas.amarelo else Etiquetas.verde)
-                        }
-                    }
-                }
-                if (semestreTerminando(semestre) && ativas.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }) {
-                    CardApp(Modifier.clickable { verResumo = true }) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            IconeRedondo(Icons.Outlined.Insights, Etiquetas.roxo)
-                            Column(Modifier.weight(1f)) {
-                                Text("Resumo de ${semestre.nome}", style = MaterialTheme.typography.titleMedium)
-                                Text("Médias, faltas e a evolução do CR neste fim de período", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val hoje = agora.toLocalDate()
+            val ids = ativas.map { it.id }.toSet()
+            val cores = coresDasMaterias(ids)
+            val numeros = NumerosSemestre.de(ativas, resultados, frequencias, avaliacoes, aulasSemestre, tentativasCr, hoje)
+            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(top = pad.calculateTopPadding(), bottom = pad.calculateBottomPadding())) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(300.dp),
+                    modifier = Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(Modifier.larguraToda(16)) {
+                            Cabecalho(
+                                semestre = semestre,
+                                semestres = lista,
+                                sincronizado = sincronizado,
+                                avisosNovos = AvisosVistos.novos(avisos).size,
+                                arquivadas = arquivadas,
+                                escolher = { escolhido.value = it },
+                                novo = { criandoSemestre = true },
+                                renomear = { dialogoSemestre = semestre },
+                                definirAtual = { escopo.launch { banco.semestres().definirAtual(semestre.id) } },
+                                excluir = { excluindo = semestre },
+                                importar = importarHorario,
+                                importarHistorico = importarHistorico,
+                                resumo = { verResumo = true },
+                                alternarArquivadas = { mostrarArquivadas.value = !arquivadas },
+                                abrirAvisos = { verAvisos = true },
+                                abrir = abrir,
+                            ) {
+                                GradeNumeros(numeros, bloco = false, simular = { simularCr = true }, abrirMateria = abrirDisciplina,
+                                    mostrarCr = Ajustes.painelCr, mostrarNumeros = Ajustes.painelNumeros, mostrarProva = Ajustes.painelProvas)
                             }
                         }
                     }
-                }
-                // Modo "dia de prova": hoje e amanhã.
-                val hojeData = agora.toLocalDate()
-                if (br.ufes.appufes.ui.Ajustes.painelProvas) avaliacoes.filter { a -> a.nota == null && a.data != null && a.data >= hojeData && a.data <= hojeData.plusDays(1) }
-                    .sortedBy { it.data }
-                    .forEach { a ->
-                        val d = disciplinas.firstOrNull { it.id == a.disciplinaId } ?: return@forEach
-                        item(span = { GridItemSpan(maxLineSpan) }, key = "prova-${a.id}") {
-                            CardDiaDeProva(banco, d, a, resultados[d.id], if (a.data == hojeData) "Hoje" else "Amanhã") { abrirDisciplina(d.id) }
-                        }
-                    }
-                if (disciplinas.isEmpty()) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        EstadoVazio(Icons.Outlined.MenuBook, "Nenhuma matéria neste semestre.") {
-                            Button(onClick = { novaDisciplina(semestre.id) }) { Text("Cadastrar matéria") }
+                        Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column {
+                                Text("${saudacao(agora.hour)} · ${semestre.nome}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(if (ativas.size == 1) "Sua 1 matéria" else "Suas ${ativas.size} matérias", style = MaterialTheme.typography.headlineLarge, fontSize = 24.sp)
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                val semFalta = aulasDeHojeSemFalta(aulasSemestre, ids, hoje)
+                                BotaoTopo("Lançar notas", Modifier.weight(1.15f)) { abrir("lancar") }
+                                if (semFalta.isNotEmpty()) BotaoTopo("Faltei hoje", Modifier.weight(1f)) {
+                                    escopo.launch { semFalta.forEach { banco.frequencia().atualizarAula(marcarFalta(it, true)) } }
+                                }
+                                BotaoTopo("Matéria", Modifier.weight(1.05f), principal = true, icone = Icons.Filled.Add) { novaDisciplina(semestre.id) }
+                            }
                         }
                     }
-                }
-                val (optativas, obrigatorias) = disciplinas.partition { it.optativa }
-                val grupos = if (optativas.isEmpty()) listOf(null to disciplinas) else listOf("Obrigatórias" to obrigatorias, "Optativas" to optativas)
-                grupos.forEach { (titulo, lista) ->
-                    if (titulo != null && lista.isNotEmpty()) item(span = { GridItemSpan(maxLineSpan) }, key = "grupo-$titulo") {
-                        TituloSecao(titulo)
+                    if (disciplinas.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            EstadoVazio(Icons.Outlined.MenuBook, "Nenhuma matéria neste semestre.") {
+                                Button(onClick = { novaDisciplina(semestre.id) }) { Text("Cadastrar matéria") }
+                            }
+                        }
                     }
-                    items(lista, key = { it.id }) { d -> CardDisciplina(d, resultados[d.id], frequencias[d.id], avaliacoes.filter { it.disciplinaId == d.id }.map { it.item() }) { abrirDisciplina(d.id) } }
+                    items(disciplinas.sortedBy { it.optativa }, key = { it.id }) { d ->
+                        CardMateria(d, cores[d.id] ?: MaterialTheme.colorScheme.primary, resultados[d.id], frequencias[d.id],
+                            avaliacoes.filter { it.disciplinaId == d.id }, aulasSemestre.filter { it.disciplinaId == d.id }, hoje) { abrirDisciplina(d.id) }
+                    }
+                }
+            }
+            if (verAvisos) PainelAvisos(avisos, hoje, lembretes, { lembretes = it; TrabalhoLembretes.mudar(ctx, it) }, { verAvisos = false }) {
+                // Modo "dia de prova": hoje e amanhã.
+                if (Ajustes.painelProvas) avaliacoes.filter { a -> a.nota == null && a.data != null && a.data >= hoje && a.data <= hoje.plusDays(1) }.sortedBy { it.data }.forEach { a ->
+                    val d = disciplinas.firstOrNull { it.id == a.disciplinaId } ?: return@forEach
+                    CardDiaDeProva(banco, d, a, resultados[d.id], if (a.data == hoje) "Hoje" else "Amanhã") { verAvisos = false; abrirDisciplina(d.id) }
                 }
             }
         }
@@ -321,47 +298,38 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
     }
 }
 
+/** Topo fixo no fundo escuro: conta, sininho, busca, ações e semestre; embaixo, os números. */
 @Composable
 private fun Cabecalho(
-    semestre: Semestre,
-    semestres: List<Semestre>,
-    quantidade: Int,
-    escolher: (Long) -> Unit,
-    novo: () -> Unit,
-    renomear: () -> Unit,
-    definirAtual: () -> Unit,
-    excluir: () -> Unit,
-    importar: () -> Unit,
-    importarHistorico: () -> Unit,
-    resumo: () -> Unit,
-    arquivadas: Boolean,
-    alternarArquivadas: () -> Unit,
-    abrir: (String) -> Unit,
+    semestre: Semestre, semestres: List<Semestre>, sincronizado: Boolean, avisosNovos: Int, arquivadas: Boolean,
+    escolher: (Long) -> Unit, novo: () -> Unit, renomear: () -> Unit, definirAtual: () -> Unit, excluir: () -> Unit, importar: () -> Unit,
+    importarHistorico: () -> Unit, resumo: () -> Unit, alternarArquivadas: () -> Unit, abrirAvisos: () -> Unit, abrir: (String) -> Unit,
+    numeros: @Composable () -> Unit,
 ) {
     var menuSemestres by remember { mutableStateOf(false) }
     var menuAcoes by remember { mutableStateOf(false) }
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box {
-                BotaoNeutro(onClick = { menuSemestres = true }) {
-                    Text(semestre.nome + if (semestre.atual) " (atual)" else "")
-                    Icon(Icons.Filled.ArrowDropDown, null)
-                }
-                DropdownMenu(expanded = menuSemestres, onDismissRequest = { menuSemestres = false }) {
-                    semestres.forEach { s ->
-                        DropdownMenuItem(
-                            text = { Text(s.nome + if (s.atual) " (atual)" else "") },
-                            onClick = { escolher(s.id); menuSemestres = false },
-                        )
+    val c = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().background(c.background).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                Modifier.weight(1f).clickable(onClickLabel = "Conta e sincronização") { abrir("ajustes") },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // Em celular estreito o brasão sai para o nome do curso caber.
+                if (LocalConfiguration.current.screenWidthDp >= 380) MarcaUfes(Ajustes.Marca.BRASAO, Modifier.size(36.dp), 1)
+                Column {
+                    Text(CatalogoCurso.atual.curso.replace("Engenharia", "Eng."), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val cor = if (sincronizado) Etiquetas.verde else c.onSurfaceVariant
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Box(Modifier.size(7.dp).background(cor, CircleShape))
+                        Text(if (sincronizado) "Sincronizado" else "Sem Drive", style = MaterialTheme.typography.labelSmall, color = cor, maxLines = 1)
                     }
-                    HorizontalDivider()
-                    DropdownMenuItem(text = { Text("Novo semestre…") }, onClick = { menuSemestres = false; novo() })
                 }
             }
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = { abrir("busca") }) { Icon(Icons.Outlined.Search, "Buscar") }
+            BotaoSino(avisosNovos, abrirAvisos, c.surfaceContainer)
+            BotaoIcone(Icons.Outlined.Search, "Buscar") { abrir("busca") }
             Box {
-                IconButton(onClick = { menuAcoes = true }) { Icon(Icons.Filled.MoreVert, "Ações do semestre") }
+                BotaoIcone(Icons.Filled.MoreVert, "Ações do semestre") { menuAcoes = true }
                 DropdownMenu(expanded = menuAcoes, onDismissRequest = { menuAcoes = false }) {
                     if (!semestre.atual) {
                         DropdownMenuItem(text = { Text("Definir como atual") }, onClick = { menuAcoes = false; definirAtual() })
@@ -377,86 +345,27 @@ private fun Cabecalho(
                     DropdownMenuItem(text = { Text("Excluir semestre") }, onClick = { menuAcoes = false; excluir() })
                 }
             }
-        }
-        Spacer(Modifier.padding(4.dp))
-        TituloTela(if (quantidade == 1) "Sua 1 matéria" else "Suas $quantidade matérias", "Semestre ${semestre.nome}")
-    }
-}
-
-@Composable
-private fun Resumo(valor: String, rotulo: String, modifier: Modifier = Modifier, cor: Color = MaterialTheme.colorScheme.onSurface) {
-    Column(modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).padding(14.dp)) {
-        Text(valor, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold, color = cor, maxLines = 1)
-        Text(rotulo, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-    }
-}
-
-/** CR em destaque; a projeção fica menor e apagada, com a diferença. Toque abre o simulador. */
-@Composable
-private fun CardCr(cr: BigDecimal?, projecao: BigDecimal?, abrir: () -> Unit) {
-    val base = MaterialTheme.colorScheme.primary
-    Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.linearGradient(listOf(base.copy(alpha = 0.34f), MaterialTheme.colorScheme.surfaceContainer)))
-            .clickable(onClick = abrir).padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text("CR acumulado", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(crTexto(cr), style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSurface)
-            if (projecao != null) {
-                val dif = cr?.let { projecao.setScale(2, RoundingMode.DOWN) - it.setScale(2, RoundingMode.DOWN) }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("projeção ${crTexto(projecao)}", style = MaterialTheme.typography.bodySmall, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
-                    dif?.takeIf { it.signum() != 0 }?.let { d ->
-                        Etiqueta((if (d.signum() > 0) "↑ +" else "↓ ") + d.toPlainString().replace('.', ','), if (d.signum() > 0) Etiquetas.verde else Etiquetas.vermelho)
-                    }
+            Box {
+                Row(
+                    Modifier.clip(MaterialTheme.shapes.small).background(c.surfaceContainer).clickable(onClickLabel = "Trocar de semestre") { menuSemestres = true }.padding(start = 12.dp, end = 8.dp, top = 9.dp, bottom = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(semestre.nome, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Icon(Icons.Filled.ExpandMore, null, Modifier.size(18.dp))
                 }
-                Text("com as notas parciais", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                DropdownMenu(expanded = menuSemestres, onDismissRequest = { menuSemestres = false }) {
+                    semestres.forEach { s ->
+                        DropdownMenuItem(
+                            text = { Text(s.nome + if (s.atual) " (atual)" else "") },
+                            onClick = { escolher(s.id); menuSemestres = false },
+                        )
+                    }
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text("Novo semestre…") }, onClick = { menuSemestres = false; novo() })
+                }
             }
         }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            IconeRedondo(Icons.Outlined.Insights, base, 44)
-            Text("E se…", style = MaterialTheme.typography.labelMedium, color = base)
-        }
-    }
-}
-
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CardDisciplina(d: Disciplina, r: ResultadoNotas?, f: ResultadoFrequencia?, avs: List<br.ufes.appufes.dominio.ItemAvaliacao>, abrir: () -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = abrir)) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            AnelMedia(r?.mediaParcial, d.mediaAprovacao)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(d.nome, style = MaterialTheme.typography.titleMedium, maxLines = 2)
-                Text(
-                    listOfNotNull(d.codigo.ifBlank { null }, plural(d.creditos, "crédito"), "${d.cargaHoraria} h").joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                val (texto, cor) = when {
-                    d.arquivada -> "Arquivada" to Etiquetas.azul
-                    d.situacao != SituacaoDisciplina.CURSANDO -> d.situacao.rotulo to (if (d.situacao == SituacaoDisciplina.APROVADO) Etiquetas.verde else Etiquetas.vermelho)
-                    r == null || r.mediaParcial == null -> "Sem notas" to Etiquetas.azul
-                    r.notaNecessariaNaFinal != null -> "Precisa de ${formatarNota(r.notaNecessariaNaFinal!!)} na final" to Etiquetas.vermelho
-                    r.necessariaNasRestantes != null ->
-                        if (r.necessariaNasRestantes!! > BigDecimal.TEN) "Não passa direto" to Etiquetas.vermelho
-                        else "Precisa de ${textoNecessaria(r.necessariaNasRestantes!!, avs)}" to corDificuldade(r.necessariaNasRestantes!!)
-                    else -> r.situacao.rotulo to Etiquetas.verde
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Etiqueta(texto, cor)
-                    if (d.optativa) {
-                        val linhas = CatalogoCurso.buscar(d.codigo, d.nome)?.siglasLinhas.orEmpty()
-                        if (linhas.isEmpty()) Etiqueta("Optativa", Etiquetas.roxo)
-                        linhas.forEach { Etiqueta(CatalogoCurso.LINHAS[it] ?: it, corDaLinha(it)) }
-                    }
-                }
-                if (f != null) LinhaFrequencia(f)
-            }
-        }
+        numeros()
     }
 }
 
@@ -550,7 +459,7 @@ private fun SimuladorCr(
 private fun CardDiaDeProva(banco: BancoApp, d: Disciplina, a: br.ufes.appufes.data.Avaliacao, r: ResultadoNotas?, quando: String, abrir: () -> Unit) {
     val plano by remember(d.id) { banco.planos().observar(d.id) }.collectAsState(initial = null)
     Card(
-        Modifier.fillMaxWidth().clickable(onClick = abrir),
+        Modifier.fillMaxWidth().clickable(onClick = abrir), shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -574,10 +483,3 @@ private fun CardDiaDeProva(banco: BancoApp, d: Disciplina, a: br.ufes.appufes.da
     }
 }
 
-/** Cor do "Precisa de X": fácil (até 5), médio (até 7), difícil (até 8,5), muito difícil (acima). */
-fun corDificuldade(n: BigDecimal): Color = when {
-    n <= BigDecimal(5) -> Etiquetas.verde
-    n <= BigDecimal(7) -> Etiquetas.azul
-    n <= BigDecimal("8.5") -> Etiquetas.amarelo
-    else -> Etiquetas.laranja
-}

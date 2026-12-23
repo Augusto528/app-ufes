@@ -316,7 +316,7 @@ fun TelaAjustes(app: AppUfes) {
                 listOf(
                     Triple("Card do CR", Ajustes.painelCr) { v: Boolean -> Ajustes.mudarPainel(ctx, cr = v) },
                     Triple("Média, faltas e atenção", Ajustes.painelNumeros) { v: Boolean -> Ajustes.mudarPainel(ctx, numeros = v) },
-                    Triple("Aviso de prova hoje e amanhã", Ajustes.painelProvas) { v: Boolean -> Ajustes.mudarPainel(ctx, provas = v) },
+                    Triple("Próxima avaliação e dia de prova", Ajustes.painelProvas) { v: Boolean -> Ajustes.mudarPainel(ctx, provas = v) },
                 ).forEach { (rotulo, ligado, mudar) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(rotulo, Modifier.weight(1f))
@@ -543,7 +543,7 @@ private fun DialogoVersoes(app: AppUfes, fechar: () -> Unit) {
 
 /** Marca escolhida em "Tema e texto", sobre fundo próprio (branco, ou preto para a versão branca) para ler em qualquer tema. */
 @Composable
-private fun MarcaUfes(marca: Ajustes.Marca, modifier: Modifier = Modifier) {
+internal fun MarcaUfes(marca: Ajustes.Marca, modifier: Modifier = Modifier, margemBrasao: Int = 2) {
     val recurso = when (marca) {
         Ajustes.Marca.BRASAO -> br.ufes.appufes.R.drawable.marca_brasao_colorido
         Ajustes.Marca.BRASAO_PB -> br.ufes.appufes.R.drawable.marca_brasao_pb
@@ -556,6 +556,6 @@ private fun MarcaUfes(marca: Ajustes.Marca, modifier: Modifier = Modifier) {
     val fundo = if (marca == Ajustes.Marca.LOGO_BRANCO) androidx.compose.ui.graphics.Color.Black else androidx.compose.ui.graphics.Color.White
     androidx.compose.foundation.Image(
         androidx.compose.ui.res.painterResource(recurso), "Marca da UFES",
-        modifier.clip(if (brasao) androidx.compose.foundation.shape.CircleShape else androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(fundo).padding(if (brasao) 2.dp else 12.dp),
+        modifier.clip(if (brasao) androidx.compose.foundation.shape.CircleShape else androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).background(fundo).padding(if (brasao) margemBrasao.dp else 12.dp),
     )
 }

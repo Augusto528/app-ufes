@@ -105,6 +105,7 @@ private fun Telas(app: AppUfes, nav: NavHostController) {
                 banco = app.banco,
                 abrirDisciplina = { id -> nav.navigate("materia/$id") },
                 novaDisciplina = { semestre -> nav.navigate("disciplina?id=0&semestre=$semestre") },
+                sincronizado = app.sincronizador.ativo,
                 abrir = { rota -> nav.navigate(rota) },
             )
         }
