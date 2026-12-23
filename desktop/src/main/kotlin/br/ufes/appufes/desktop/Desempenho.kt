@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import br.ufes.appufes.ui.telas.BotaoNeutro
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -147,8 +147,8 @@ fun PainelExportar(banco: BancoPc) {
     CardApp {
         Text("Exportar", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { salvar("boletim-${LocalDate.now()}.pdf", "boletim") { BoletimPc.gravar(banco, it) } }) { Text("Boletim (PDF)") }
-            OutlinedButton(onClick = {
+            BotaoNeutro(onClick = { salvar("boletim-${LocalDate.now()}.pdf", "boletim") { BoletimPc.gravar(banco, it) } }) { Text("Boletim (PDF)") }
+            BotaoNeutro(onClick = {
                 salvar("avaliacoes.ics", "calendário") { f ->
                     val nomes = banco.disciplinas().todas().associate { it.id to it.nome }
                     val provas = banco.avaliacoes().todas().first().filter { it.data != null && it.disciplinaId in nomes }

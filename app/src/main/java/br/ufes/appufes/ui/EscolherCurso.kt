@@ -22,7 +22,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import br.ufes.appufes.ui.telas.BotaoNeutro
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -167,7 +167,7 @@ fun EscolherCurso(cancelar: (() -> Unit)?, pronto: () -> Unit) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { runCatching { uri.openUri(Feedback.pedirCurso(ctx)) } }) { Text("Meu curso não está aqui") }
                         if (cursos == null) {
-                            OutlinedButton(onClick = { Cursos.marcarPadrao(ctx); pronto() }, modifier = Modifier.fillMaxWidth()) {
+                            BotaoNeutro(onClick = { Cursos.marcarPadrao(ctx); pronto() }, modifier = Modifier.fillMaxWidth()) {
                                 Text("Seguir com Engenharia Elétrica (vem no app)")
                             }
                         }
@@ -201,7 +201,7 @@ fun SecaoSeuCurso() {
             )
         }
     }, modifier = Modifier.fillMaxWidth()) { Text("Buscar correções do curso") }
-    OutlinedButton(onClick = { trocar = true }, modifier = Modifier.fillMaxWidth()) { Text("Trocar de curso ou ano de entrada") }
+    BotaoNeutro(onClick = { trocar = true }, modifier = Modifier.fillMaxWidth()) { Text("Trocar de curso ou ano de entrada") }
     AlgoErrado("Dados gerais do curso (horas, PPC, ênfases)")
     aviso?.let { Text(it) }
     if (trocar) EscolherCurso(cancelar = { trocar = false }) { trocar = false; ctx.achaActivity()?.recreate() }

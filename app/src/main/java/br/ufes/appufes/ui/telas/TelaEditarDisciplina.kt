@@ -24,7 +24,6 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -233,11 +232,11 @@ fun TelaEditarDisciplina(banco: BancoApp, id: Long, semestreId: Long, voltar: ()
 
                 original?.let { d ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedButton(
+                        BotaoNeutro(
                             modifier = Modifier.weight(1f),
                             onClick = { escopo.launch { dao.definirArquivada(d.id, !d.arquivada); voltar() } },
                         ) { Text(if (d.arquivada) "Desarquivar" else "Arquivar") }
-                        OutlinedButton(modifier = Modifier.weight(1f), onClick = { confirmarExclusao = true }) { Text("Excluir") }
+                        BotaoNeutro(modifier = Modifier.weight(1f), onClick = { confirmarExclusao = true }) { Text("Excluir") }
                     }
                 }
             }

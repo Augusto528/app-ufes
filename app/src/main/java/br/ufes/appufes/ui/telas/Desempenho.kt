@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -173,8 +172,8 @@ fun PainelExportar(banco: BancoApp) {
     Painel {
         Text("Exportar", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { pdf.launch("boletim-${LocalDate.now()}.pdf") }) { Text("Boletim (PDF)") }
-            OutlinedButton(onClick = { ics.launch("avaliacoes.ics") }) { Text("Avaliações (.ics)") }
+            BotaoNeutro(onClick = { pdf.launch("boletim-${LocalDate.now()}.pdf") }) { Text("Boletim (PDF)") }
+            BotaoNeutro(onClick = { ics.launch("avaliacoes.ics") }) { Text("Avaliações (.ics)") }
         }
         Text("O .ics leva as avaliações com data e abre em qualquer agenda.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

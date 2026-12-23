@@ -55,7 +55,7 @@ import java.time.DayOfWeek
 @Composable
 fun TelaMatricula(banco: BancoApp) {
     var aba by rememberSaveable { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize().fundoTela(Etiquetas.roxo).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).statusBarsPadding()) {
         PrimaryTabRow(aba, containerColor = Color.Transparent) {
             listOf("Horário", "Formatura", "Obrigatórias", "Optativas").forEachIndexed { i, t -> Tab(aba == i, { aba = i }, text = { Text(t, maxLines = 1) }) }
         }
@@ -106,7 +106,7 @@ private fun corStatus(s: Matricula.Status) = when (s) {
     Matricula.Status.FEITA, Matricula.Status.SEM_REGRAS -> Color.Gray
 }
 
-private val CORES_GRADE = listOf(Etiquetas.verde, Etiquetas.azul, Etiquetas.roxo, Etiquetas.laranja, Etiquetas.rosa, Etiquetas.amarelo)
+private val CORES_GRADE get() = Etiquetas.materias
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -418,7 +418,7 @@ private fun TelaObrigatorias(banco: BancoApp) {
         item { TituloTela("Obrigatórias", "${obrig.count { it.nome in sit.concluidas }} de ${obrig.size} cursadas · PPC ${CatalogoCurso.atual.ppc}") }
         item {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("TODAS" to "Todas", "PODE" to "Pode fazer", "FALTAM" to "Faltam", "FEITAS" to "Já cursei").forEach { (k, r) -> FilterChip(filtro == k, { filtro = k }, { Text(r) }) }
+                listOf("TODAS" to "Todas", "PODE" to "Pode fazer", "FALTAM" to "Faltam", "FEITAS" to "Já cursei").forEach { (k, r) -> ChipApp(filtro == k, { filtro = k }, { Text(r) }) }
             }
         }
         visiveis.groupBy { it.periodo }.toSortedMap(compareBy { it ?: 99 }).forEach { (per, lista) ->

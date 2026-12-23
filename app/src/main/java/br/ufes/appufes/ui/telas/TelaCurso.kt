@@ -71,7 +71,6 @@ import br.ufes.appufes.dominio.AtividadesComplementares
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import br.ufes.appufes.dominio.CatalogoCurso
 import java.time.LocalDate
 import br.ufes.appufes.dominio.CatalogoCurso.Acesso
@@ -99,7 +98,7 @@ fun TelaCurso(banco: BancoApp) {
     val conflitos = Planejador.conflitos(plano.associate { it.nome to (Planejador.ler(it.horarios) ?: emptyList()) })
 
     var verTudo by remember { mutableStateOf(false) }
-    Box(Modifier.fillMaxSize().fundoTela(Etiquetas.azul), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.widthIn(max = 760.dp).fillMaxWidth().statusBarsPadding(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { TituloTela("Curso", CatalogoCurso.atual.rotulo) }
             item { CardProgressoCurso(concluidas, cursando) }
@@ -252,7 +251,7 @@ fun TelaCurso(banco: BancoApp) {
                     var abrirTipos by remember { mutableStateOf(false) }
                     val tipoAtual = AtividadesComplementares.tipo(categoria)
                     Box {
-                        OutlinedButton(onClick = { abrirTipos = true }, modifier = Modifier.fillMaxWidth()) {
+                        BotaoNeutro(onClick = { abrirTipos = true }, modifier = Modifier.fillMaxWidth()) {
                             Text(tipoAtual?.let { "${it.eixo.rotulo} · ${it.nome}" } ?: "Escolher o tipo (tabela do PPC)", maxLines = 2)
                         }
                         DropdownMenu(abrirTipos, { abrirTipos = false }) {

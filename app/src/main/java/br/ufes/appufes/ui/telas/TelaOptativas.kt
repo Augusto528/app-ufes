@@ -57,7 +57,6 @@ import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -131,7 +130,7 @@ fun TelaOptativas(banco: BancoApp, embutida: Boolean = false) {
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(300.dp),
-        modifier = if (embutida) Modifier.fillMaxSize() else Modifier.fillMaxSize().fundoTela(Etiquetas.roxo).statusBarsPadding(),
+        modifier = if (embutida) Modifier.fillMaxSize() else Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).statusBarsPadding(),
         contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -156,11 +155,11 @@ fun TelaOptativas(banco: BancoApp, embutida: Boolean = false) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("TODAS" to "Todas", "PODE" to "Pode fazer", "PROXIMO" to "Próximo período", "TRAVADO" to "Travadas", "CURSANDO" to "Cursando", "FEITAS" to "Já cursei")
-                        .forEach { (k, r) -> FilterChip(selected = filtro == k, onClick = { filtro = k }, label = { Text(r) }) }
+                        .forEach { (k, r) -> ChipApp(selected = filtro == k, onClick = { filtro = k }, label = { Text(r) }) }
                 }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     CatalogoCurso.LINHAS.forEach { (sigla, nome) ->
-                        FilterChip(selected = linha == sigla, onClick = { linha = if (linha == sigla) null else sigla }, label = { Text(nome) },
+                        ChipApp(selected = linha == sigla, onClick = { linha = if (linha == sigla) null else sigla }, label = { Text(nome) },
                             leadingIcon = { Text("●", color = corDaLinha(sigla)) })
                     }
                 }

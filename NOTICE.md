@@ -18,6 +18,13 @@ Quem distribuir este programa ou uma versão modificada dele deve:
 3. **Usar outro nome e ícone** (7e): a licença não dá direito de usar o nome
    "App UFES" nem o ícone deste app em versões modificadas ou republicadas.
 
+## Fontes
+
+O app usa as fontes [Manrope](https://github.com/googlefonts/manrope) e
+[Inter](https://github.com/rsms/inter), distribuídas sob a SIL Open Font License
+1.1 (textos em `licencas/`). Os arquivos de `app/src/main/res/font` são recortes
+delas, só com os pesos e as letras que o app usa.
+
 ## Não é um app oficial da UFES
 
 Este app é um projeto pessoal de um estudante. Não é feito, mantido nem

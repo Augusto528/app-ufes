@@ -95,7 +95,7 @@ fun TelaFaltas(banco: BancoPc, abrirDisciplina: (Long) -> Unit) {
         prefs.putBoolean(s.nome, true)
     }
 
-    Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.tertiary), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 760.dp).fillMaxWidth(),
             contentPadding = PaddingValues(16.dp),
@@ -229,8 +229,7 @@ private fun CardFaltas(nome: String, r: br.ufes.appufes.dominio.ResultadoFrequen
 private fun GradeSemana(horarios: List<br.ufes.appufes.data.Horario>, nomes: Map<Long, String>, abrir: (Long) -> Unit) {
     val dias = horarios.map { it.diaSemana }.distinct().sorted()
     val faixas = horarios.map { it.inicio to it.fim }.distinct().sortedBy { it.first }
-    val cores = listOf(br.ufes.appufes.ui.theme.Etiquetas.verde, br.ufes.appufes.ui.theme.Etiquetas.azul, br.ufes.appufes.ui.theme.Etiquetas.roxo,
-        br.ufes.appufes.ui.theme.Etiquetas.laranja, br.ufes.appufes.ui.theme.Etiquetas.rosa, br.ufes.appufes.ui.theme.Etiquetas.amarelo)
+    val cores = br.ufes.appufes.ui.theme.Etiquetas.materias
     val corDe = nomes.keys.sorted().withIndex().associate { (i, id) -> id to cores[i % cores.size] }
     val hojeDia = LocalDate.now().dayOfWeek
     CardApp {
@@ -269,14 +268,3 @@ private fun GradeSemana(horarios: List<br.ufes.appufes.data.Horario>, nomes: Map
 /** Nome curto para a grade: "Circuitos Elétricos II" vira "Circ. Elét. II". */
 private fun abreviar(nome: String) = nome.split(' ').filter { it.length > 2 || it.uppercase() == it }
     .joinToString(" ") { if (it.length > 6 && it.uppercase() != it) it.take(4) + "." else it }
-
-/** Card que abre e fecha (a Secao do celular, sem o estado salvo entre telas). */
-@Composable
-fun Secao(titulo: String, resumo: String, conteudo: @Composable () -> Unit) {
-    var aberta by remember { mutableStateOf(false) }
-    CardApp(Modifier.clickable { aberta = !aberta }) {
-        Text(titulo, style = MaterialTheme.typography.titleMedium)
-        if (resumo.isNotBlank()) Text(resumo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (aberta) Column(Modifier.clickable(enabled = false) {}, verticalArrangement = Arrangement.spacedBy(8.dp)) { conteudo() }
-    }
-}

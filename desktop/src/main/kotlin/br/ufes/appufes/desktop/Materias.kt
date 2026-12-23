@@ -34,7 +34,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import br.ufes.appufes.ui.telas.BotaoNeutro
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -129,7 +129,7 @@ fun Materias(banco: BancoPc, abrirDisciplina: (Long) -> Unit, editar: (id: Long,
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (sem != null) Box {
-                        OutlinedButton({ menu = true }) { Text(sem.nome + if (sem.atual) " (atual)" else ""); Icon(Icons.Filled.ArrowDropDown, null) }
+                        BotaoNeutro({ menu = true }) { Text(sem.nome + if (sem.atual) " (atual)" else ""); Icon(Icons.Filled.ArrowDropDown, null) }
                         DropdownMenu(menu, { menu = false }) {
                             semestres.forEach { s -> DropdownMenuItem({ Text(s.nome + if (s.atual) " (atual)" else "") }, { escolhido = s.id; menu = false }) }
                             HorizontalDivider()

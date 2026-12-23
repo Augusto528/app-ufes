@@ -66,7 +66,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -90,7 +89,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
-import androidx.compose.material3.FilterChip
 import br.ufes.appufes.ui.Ajustes
 import br.ufes.appufes.ui.ConfigWidget
 import br.ufes.appufes.ui.EscolhaItensWidget
@@ -209,7 +207,7 @@ fun TelaAjustes(app: AppUfes) {
                 Button(onClick = { exportar.launch("ufes-backup-${LocalDate.now()}.db") }, modifier = Modifier.fillMaxWidth()) {
                     Text("Salvar backup")
                 }
-                OutlinedButton(onClick = { importar.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
+                BotaoNeutro(onClick = { importar.launch(arrayOf("*/*")) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Restaurar backup")
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -273,7 +271,7 @@ fun TelaAjustes(app: AppUfes) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(60, 70, 80, 90).forEach { pct ->
-                        FilterChip(selected = Ajustes.alertaFaltasPct == pct, onClick = { Ajustes.mudarAlertaFaltas(ctx, pct) }, label = { Text("$pct%") })
+                        ChipApp(selected = Ajustes.alertaFaltasPct == pct, onClick = { Ajustes.mudarAlertaFaltas(ctx, pct) }, label = { Text("$pct%") })
                     }
                 }
                 Text("O limite de cada matéria pode ser mudado na edição da matéria.", style = MaterialTheme.typography.bodySmall)
@@ -282,7 +280,7 @@ fun TelaAjustes(app: AppUfes) {
             Secao("Tema e texto", "${Ajustes.tema.rotulo} · ${Ajustes.destaque.rotulo} · texto ${Ajustes.texto.rotulo.lowercase()}", icone = Icons.Outlined.Palette, cor = br.ufes.appufes.ui.theme.Etiquetas.rosa) {
                 Text("Tema", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Ajustes.Tema.entries.forEach { t -> FilterChip(Ajustes.tema == t, { Ajustes.mudarTema(ctx, t) }, { Text(t.rotulo) }) }
+                    Ajustes.Tema.entries.forEach { t -> ChipApp(Ajustes.tema == t, { Ajustes.mudarTema(ctx, t) }, { Text(t.rotulo) }) }
                 }
                 Text("Cor de destaque", style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -299,18 +297,18 @@ fun TelaAjustes(app: AppUfes) {
                 Text("Marca da UFES", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Ajustes.Marca.entries.forEach { m ->
-                        FilterChip(Ajustes.marca == m, { Ajustes.mudarMarca(ctx, m) }, { Text(m.rotulo) })
+                        ChipApp(Ajustes.marca == m, { Ajustes.mudarMarca(ctx, m) }, { Text(m.rotulo) })
                     }
                 }
                 Text("O manual da UFES recomenda as assinaturas \"Logo\"; o brasão é oficial, mas o manual sugere evitá-lo.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Tamanho do texto", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Ajustes.Texto.entries.forEach { t -> FilterChip(Ajustes.texto == t, { Ajustes.mudarTexto(ctx, t) }, { Text(t.rotulo) }) }
+                    Ajustes.Texto.entries.forEach { t -> ChipApp(Ajustes.texto == t, { Ajustes.mudarTexto(ctx, t) }, { Text(t.rotulo) }) }
                 }
                 Text("Aba que abre primeiro", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf("materias" to "Matérias", "faltas" to "Faltas", "optativas" to "Matrícula", "curso" to "Curso").forEach { (rota, rotulo) ->
-                        FilterChip(Ajustes.abaInicial == rota, { Ajustes.mudarAbaInicial(ctx, rota) }, { Text(rotulo) })
+                        ChipApp(Ajustes.abaInicial == rota, { Ajustes.mudarAbaInicial(ctx, rota) }, { Text(rotulo) })
                     }
                 }
                 Text("No painel de Matérias", style = MaterialTheme.typography.labelLarge)
@@ -399,7 +397,7 @@ fun TelaAjustes(app: AppUfes) {
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Ajustes.Ia.entries.forEach { ia ->
-                        FilterChip(selected = Ajustes.ia == ia, onClick = { Ajustes.mudarIa(ctx, ia) }, label = { Text(ia.rotulo) })
+                        ChipApp(selected = Ajustes.ia == ia, onClick = { Ajustes.mudarIa(ctx, ia) }, label = { Text(ia.rotulo) })
                     }
                 }
             }

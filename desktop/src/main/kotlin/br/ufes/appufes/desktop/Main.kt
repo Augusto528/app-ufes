@@ -82,7 +82,7 @@ import java.io.File
 import java.math.BigDecimal
 import java.math.RoundingMode
 
-private val VERDE = Color(0xFF2FD46B)
+private val VERDE = Color(0xFF1ED760)
 private val prefs = java.util.prefs.Preferences.userRoot().node("br/ufes/appufes")
 
 /** Ícone verde: o desenho do Material é preto e some na barra de tarefas escura. */

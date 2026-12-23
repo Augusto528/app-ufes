@@ -29,6 +29,13 @@ val copiarVisual by tasks.registering(Sync::class) {
 }
 sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("visualDoApp")).builtBy(copiarVisual)) }
 
+// Fontes (Manrope e Inter): as mesmas do celular.
+val copiarFontes by tasks.registering(Sync::class) {
+    from(rootDir.resolve("app/src/main/res/font")) { into("font") }
+    into(layout.buildDirectory.dir("fontesDoApp"))
+}
+sourceSets.main { resources.srcDir(files(layout.buildDirectory.dir("fontesDoApp")).builtBy(copiarFontes)) }
+
 // Cliente OAuth "App para computador" (login Google para o Drive): vem de variáveis de ambiente, fora do código.
 val configGoogle by tasks.registering {
     val saida = layout.buildDirectory.dir("google")
