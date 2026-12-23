@@ -81,9 +81,9 @@ fun TelaAnexos(banco: BancoApp, voltar: () -> Unit) {
         ) {
             item {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(filtro == -1L, { filtro = -1L }, { Text("Todos") })
-                    FilterChip(filtro == 0L, { filtro = 0L }, { Text("Gerais") })
-                    chips.forEach { d -> FilterChip(filtro == d.id, { filtro = d.id }, { Text(abreviarNome(d.nome)) }) }
+                    ChipApp(filtro == -1L, { filtro = -1L }, { Text("Todos") })
+                    ChipApp(filtro == 0L, { filtro = 0L }, { Text("Gerais") })
+                    chips.forEach { d -> ChipApp(filtro == d.id, { filtro = d.id }, { Text(abreviarNome(d.nome)) }) }
                 }
             }
             if (visiveis.isEmpty()) item {
@@ -257,17 +257,17 @@ fun EditorAnexo(banco: BancoApp, inicial: Anotacao, arquivosIniciais: List<Arqui
                 OutlinedTextField(texto, { texto = it }, Modifier.fillMaxWidth(), minLines = 2, maxLines = 8, label = { Text("Anotação") })
                 Text("Matéria", style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(materiaId == null, { materiaId = null; dataAula = null; tocouAula = true }, { Text("Geral") })
-                    materias.forEach { d -> FilterChip(materiaId == d.id, { materiaId = d.id; if (inicial.id != 0L) tocouAula = false }, { Text(abreviarNome(d.nome)) }) }
+                    ChipApp(materiaId == null, { materiaId = null; dataAula = null; tocouAula = true }, { Text("Geral") })
+                    materias.forEach { d -> ChipApp(materiaId == d.id, { materiaId = d.id; if (inicial.id != 0L) tocouAula = false }, { Text(abreviarNome(d.nome)) }) }
                 }
                 if (materiaId != null) {
                     Text("Aula", style = MaterialTheme.typography.labelLarge)
                     val opcoes = AulaDoAnexo.opcoes(hoje, datas, dataAula)
                     if (opcoes.isEmpty()) Text("Sem aulas registradas nesta matéria.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        FilterChip(dataAula == null, { dataAula = null; tocouAula = true }, { Text("Nenhuma") })
+                        ChipApp(dataAula == null, { dataAula = null; tocouAula = true }, { Text("Nenhuma") })
                         opcoes.forEach { d ->
-                            FilterChip(dataAula == d, { dataAula = d; tocouAula = true }, { Text(if (d == hoje) "Hoje" else d.format(DIA_AULA)) })
+                            ChipApp(dataAula == d, { dataAula = d; tocouAula = true }, { Text(if (d == hoje) "Hoje" else d.format(DIA_AULA)) })
                         }
                     }
                 }

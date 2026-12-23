@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
+import br.ufes.appufes.ui.telas.ChipApp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,9 +41,9 @@ fun Curso(banco: BancoPc) {
 private fun Column2(parte: Int, mudar: (Int) -> Unit, conteudo: @Composable () -> Unit) {
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(start = 28.dp, top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(parte == 0, { mudar(0) }, { Text("Matriz") })
-            FilterChip(parte == 1, { mudar(1) }, { Text("Horas complementares") })
-            FilterChip(parte == 2, { mudar(2) }, { Text("Desempenho") })
+            ChipApp(parte == 0, { mudar(0) }, { Text("Matriz") })
+            ChipApp(parte == 1, { mudar(1) }, { Text("Horas complementares") })
+            ChipApp(parte == 2, { mudar(2) }, { Text("Desempenho") })
         }
         conteudo()
     }
@@ -68,8 +68,8 @@ private fun Matriz(banco: BancoPc) {
                 BarraProgresso(if (p.obrigatoriasTotal == 0) 0f else p.obrigatoriasFeitas.toFloat() / p.obrigatoriasTotal, MaterialTheme.colorScheme.primary)
             }
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!optativas, { optativas = false }, { Text("Obrigatórias") })
-                FilterChip(optativas, { optativas = true }, { Text("Optativas") })
+                ChipApp(!optativas, { optativas = false }, { Text("Obrigatórias") })
+                ChipApp(optativas, { optativas = true }, { Text("Optativas") })
             }
         }
         items(lista, key = { it.nome }) { d ->

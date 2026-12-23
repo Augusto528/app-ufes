@@ -23,7 +23,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
+import br.ufes.appufes.ui.telas.ChipApp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.ufes.appufes.data.Disciplina
 import br.ufes.appufes.data.SituacaoDisciplina
+import br.ufes.appufes.ui.theme.Etiquetas
 import br.ufes.appufes.dominio.CatalogoCurso
 import br.ufes.appufes.dominio.Matricula
 import br.ufes.appufes.dominio.Planejador
@@ -63,8 +64,8 @@ fun situacaoAtual(banco: BancoPc): Situacao {
     )
 }
 
-private val CORES = listOf(Color(0xFF2FD46B), Color(0xFF4FC3F7), Color(0xFFFFB74D), Color(0xFFBA68C8), Color(0xFFFF8A80), Color(0xFF81C784), Color(0xFFFFD54F), Color(0xFF7986CB))
-private val VERMELHO = Color(0xFFFF6B6B)
+private val CORES get() = Etiquetas.materias
+private val VERMELHO get() = Etiquetas.vermelho
 private val DIAS = mapOf(DayOfWeek.MONDAY to "Seg", DayOfWeek.TUESDAY to "Ter", DayOfWeek.WEDNESDAY to "Qua", DayOfWeek.THURSDAY to "Qui",
     DayOfWeek.FRIDAY to "Sex", DayOfWeek.SATURDAY to "Sáb", DayOfWeek.SUNDAY to "Dom")
 
@@ -109,7 +110,7 @@ fun TelaMatricula(banco: BancoPc) {
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Matricula.Status.entries.forEach { st ->
                     val n = itens.count { it.status == st }
-                    if (n > 0) FilterChip(status == st, { status = st }, { Text("${st.rotulo} ($n)") })
+                    if (n > 0) ChipApp(status == st, { status = st }, { Text("${st.rotulo} ($n)") })
                 }
             }
         }
@@ -125,7 +126,7 @@ fun TelaMatricula(banco: BancoPc) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         i.disciplina.turmas.forEach { t ->
                             val sel = escolhas[i.disciplina.codigo] == t.turma
-                            FilterChip(sel, { escolher(i.disciplina.codigo, if (sel) null else t.turma) }, {
+                            ChipApp(sel, { escolher(i.disciplina.codigo, if (sel) null else t.turma) }, {
                                 Text("Turma ${t.turma}: ${t.blocos.joinToString(", ", transform = ::textoBloco)} · ${t.disponiveis} vagas" +
                                     t.docente.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty())
                             })

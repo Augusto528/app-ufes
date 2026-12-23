@@ -21,7 +21,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
+import br.ufes.appufes.ui.telas.ChipApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -163,7 +163,7 @@ private fun DialogoAvaliacao(a: Avaliacao, fechar: () -> Unit, excluir: (() -> U
                 OutlinedTextField(nome, { nome = it }, label = { Text("Nome") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(TipoAvaliacao.PROVA, TipoAvaliacao.TRABALHO, TipoAvaliacao.LISTA, TipoAvaliacao.OUTRA).forEach { t ->
-                        FilterChip(tipo == t, { tipo = t }, { Text(t.rotulo) })
+                        ChipApp(tipo == t, { tipo = t }, { Text(t.rotulo) })
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

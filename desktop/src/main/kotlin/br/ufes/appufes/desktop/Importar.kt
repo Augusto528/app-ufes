@@ -8,7 +8,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import br.ufes.appufes.ui.telas.BotaoNeutro
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -86,8 +86,8 @@ fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String)
             title = { Text("Importar") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton({
-                        val f = escolherArquivo(janela, "Backup do celular (Ajustes › Backup › Salvar)", "") ?: return@OutlinedButton
+                    BotaoNeutro({
+                        val f = escolherArquivo(janela, "Backup do celular (Ajustes › Backup › Salvar)", "") ?: return@BotaoNeutro
                         rodar {
                             runCatching { Dados.importar(banco, f) }.fold(
                                 { trocarBanco(it); "Dados do celular importados." },
@@ -95,8 +95,8 @@ fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String)
                             )
                         }
                     }) { Text("Backup do celular (substitui os dados do PC)") }
-                    OutlinedButton({
-                        val f = escolherArquivo(janela, "Histórico Acadêmico (PDF do portal)", ".pdf") ?: return@OutlinedButton
+                    BotaoNeutro({
+                        val f = escolherArquivo(janela, "Histórico Acadêmico (PDF do portal)", ".pdf") ?: return@BotaoNeutro
                         lendo = true
                         escopo.launch {
                             runCatching { withContext(Dispatchers.IO) { Pdf.historico(f).let { it to PlanoHistorico.planejar(banco.semestres(), banco.disciplinas(), it) } } }
@@ -104,8 +104,8 @@ fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String)
                             lendo = false
                         }
                     }) { Text("Histórico acadêmico (PDF)") }
-                    OutlinedButton({
-                        val f = escolherArquivo(janela, "Oferta de Disciplinas por Curso (PDF)", ".pdf") ?: return@OutlinedButton
+                    BotaoNeutro({
+                        val f = escolherArquivo(janela, "Oferta de Disciplinas por Curso (PDF)", ".pdf") ?: return@BotaoNeutro
                         rodar {
                             val o = withContext(Dispatchers.IO) { Pdf.oferta(f) }
                             Oferta.salvar(banco.ofertas(), o, banco.ofertas().ultima().first())

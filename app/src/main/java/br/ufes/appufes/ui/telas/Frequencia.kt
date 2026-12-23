@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -87,7 +86,7 @@ fun LinhaPresenca(aula: Aula, titulo: String?, salvar: (Aula) -> Unit, abrir: ((
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        FilterChip(selected = faltei, onClick = { salvar(marcarFalta(aula, !faltei)) }, label = { Text("Faltei") })
+        ChipApp(selected = faltei, onClick = { salvar(marcarFalta(aula, !faltei)) }, label = { Text("Faltei") })
     }
 }
 

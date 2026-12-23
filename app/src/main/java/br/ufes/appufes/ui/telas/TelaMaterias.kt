@@ -52,7 +52,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -175,7 +174,7 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    OutlinedButton(onClick = { criandoSemestre = true }) { Text("Criar semestre à mão") }
+                    BotaoNeutro(onClick = { criandoSemestre = true }) { Text("Criar semestre à mão") }
                     TextButton(onClick = importarHistorico) { Text("Importar histórico escolar (PDF)") }
                 }
             }
@@ -347,7 +346,7 @@ private fun Cabecalho(
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box {
-                OutlinedButton(onClick = { menuSemestres = true }) {
+                BotaoNeutro(onClick = { menuSemestres = true }) {
                     Text(semestre.nome + if (semestre.atual) " (atual)" else "")
                     Icon(Icons.Filled.ArrowDropDown, null)
                 }

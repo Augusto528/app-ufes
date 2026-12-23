@@ -6,7 +6,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import br.ufes.appufes.ui.telas.BotaoNeutro
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,7 +47,7 @@ fun DialogoDrive(conectado: Boolean, situacao: String?, mudarConexao: (Boolean) 
                 situacao?.let { Text("Última: $it", style = MaterialTheme.typography.bodySmall) }
                 if (ocupado) CircularProgressIndicator()
                 erro?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                if (conectado) OutlinedButton(enabled = !ocupado, onClick = { rodar { sincronizar() } }) { Text("Sincronizar agora") }
+                if (conectado) BotaoNeutro(enabled = !ocupado, onClick = { rodar { sincronizar() } }) { Text("Sincronizar agora") }
             }
         },
         confirmButton = {

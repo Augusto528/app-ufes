@@ -96,7 +96,7 @@ fun TelaFaltas(banco: BancoApp, abrirDisciplina: (Long) -> Unit) {
         prefs.edit().putBoolean(s.nome, true).apply()
     }
 
-    Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.tertiary), contentAlignment = Alignment.TopCenter) {
+    Box(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 760.dp).fillMaxWidth().statusBarsPadding(),
             contentPadding = PaddingValues(16.dp),
@@ -230,8 +230,7 @@ private fun CardFaltas(nome: String, r: br.ufes.appufes.dominio.ResultadoFrequen
 private fun GradeSemana(horarios: List<br.ufes.appufes.data.Horario>, nomes: Map<Long, String>, abrir: (Long) -> Unit) {
     val dias = horarios.map { it.diaSemana }.distinct().sorted()
     val faixas = horarios.map { it.inicio to it.fim }.distinct().sortedBy { it.first }
-    val cores = listOf(br.ufes.appufes.ui.theme.Etiquetas.verde, br.ufes.appufes.ui.theme.Etiquetas.azul, br.ufes.appufes.ui.theme.Etiquetas.roxo,
-        br.ufes.appufes.ui.theme.Etiquetas.laranja, br.ufes.appufes.ui.theme.Etiquetas.rosa, br.ufes.appufes.ui.theme.Etiquetas.amarelo)
+    val cores = br.ufes.appufes.ui.theme.Etiquetas.materias
     val corDe = nomes.keys.sorted().withIndex().associate { (i, id) -> id to cores[i % cores.size] }
     val hojeDia = LocalDate.now().dayOfWeek
     CardApp {

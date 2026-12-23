@@ -25,7 +25,7 @@ object Ajustes {
 
     enum class Tema(val rotulo: String) { ESCURO("Escuro"), CLARO("Claro"), SISTEMA("Igual ao sistema") }
     enum class Destaque(val rotulo: String, val cor: Long) {
-        VERDE("Verde", 0xFF2FD46B), AZUL("Azul", 0xFF4FC3F7), ROXO("Roxo", 0xFFB388FF), LARANJA("Laranja", 0xFFFF8A50), ROSA("Rosa", 0xFFFF5C93),
+        VERDE("Verde", 0xFF1ED760), AZUL("Azul", 0xFF2AD4FF), ROXO("Roxo", 0xFFA497FF), LARANJA("Laranja", 0xFFFF9F1C), ROSA("Rosa", 0xFFFF6FB1),
     }
     /** Marca da UFES mostrada nos Ajustes: o brasão e as assinaturas que o Manual de Identidade Visual da UFES recomenda. */
     enum class Marca(val rotulo: String) {

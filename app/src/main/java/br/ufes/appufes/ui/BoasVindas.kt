@@ -19,7 +19,7 @@ import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import br.ufes.appufes.ui.telas.BotaoNeutro
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -105,7 +105,7 @@ private fun ComoComecar(app: AppUfes, tutorial: () -> Unit, fim: () -> Unit) {
 
 @Composable
 private fun Opcao(icone: ImageVector, titulo: String, texto: String, acao: () -> Unit) {
-    OutlinedButton(onClick = acao, modifier = Modifier.fillMaxWidth()) {
+    BotaoNeutro(onClick = acao, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             IconeRedondo(icone, MaterialTheme.colorScheme.primary, 36)
             Text(titulo, style = MaterialTheme.typography.titleSmall)

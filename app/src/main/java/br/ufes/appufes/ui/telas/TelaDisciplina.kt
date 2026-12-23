@@ -720,27 +720,6 @@ fun CampoDecimal(rotulo: String, valor: String, mudar: (String) -> Unit, erro: B
 @Composable
 fun Painel(conteudo: @Composable () -> Unit) = CardApp { conteudo() }
 
-/** Bloco recolhível: começa fechado e mostra o título e, na segunda linha, um resumo curto. */
-@Composable
-fun Secao(titulo: String, resumo: String, icone: androidx.compose.ui.graphics.vector.ImageVector? = null, cor: androidx.compose.ui.graphics.Color? = null, conteudo: @Composable () -> Unit) {
-    var aberta by rememberSaveable(titulo) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).animateContentSize()) {
-        Row(
-            Modifier.fillMaxWidth().clickable { aberta = !aberta }.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            icone?.let { IconeRedondo(it, cor ?: MaterialTheme.colorScheme.primary) }
-            Column(Modifier.weight(1f)) {
-                Text(titulo, style = MaterialTheme.typography.titleMedium)
-                if (resumo.isNotBlank()) Text(resumo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-            }
-            Icon(if (aberta) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, if (aberta) "Recolher" else "Abrir")
-        }
-        if (aberta) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { conteudo() }
-    }
-}
-
 fun resumoAula(a: Aula): String = when (a.estado) {
     EstadoAula.PREVISTA -> if (MotorFrequencia.faltaRegistrada(a.info())) "Falta" else "Presente"
     EstadoAula.NAO_ACONTECEU -> "Não houve aula"
