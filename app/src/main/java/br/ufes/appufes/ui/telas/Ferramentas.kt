@@ -2,22 +2,45 @@ package br.ufes.appufes.ui.telas
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.TaskAlt
 import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -36,16 +59,9 @@ import br.ufes.appufes.dominio.Busca
 import br.ufes.appufes.dominio.CalendarioUfes
 import br.ufes.appufes.dominio.StatusAvaliacao
 import br.ufes.appufes.ui.theme.Etiquetas
-import kotlinx.coroutines.launch
+import java.math.BigDecimal
 import java.time.LocalDate
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TelaComVoltar(titulo: String, voltar: () -> Unit, conteudo: @Composable (PaddingValues) -> Unit) {
-    Scaffold(
-        topBar = { TopAppBar(title = { Text(titulo) }, navigationIcon = { IconButton(voltar) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar") } }) },
-    ) { conteudo(it) }
-}
+import kotlinx.coroutines.launch
 
 @Composable
 private fun LinhaResultado(icone: ImageVector, cor: Color, titulo: String, detalhe: String, abrir: (() -> Unit)?) {
@@ -78,7 +94,7 @@ fun TelaBusca(banco: BancoApp, abrirDisciplina: (Long) -> Unit, voltar: () -> Un
     val q = consulta
 
     TelaComVoltar("Buscar", voltar) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 900.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 1040.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 OutlinedTextField(q, { consulta = it }, Modifier.fillMaxWidth().focusRequester(foco), singleLine = true,
                     leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Matéria, avaliação, anotação, evento…") })
@@ -132,7 +148,7 @@ fun TelaEstudo(banco: BancoApp, voltar: () -> Unit) {
     val hoje = LocalDate.now()
 
     TelaComVoltar("Agenda de estudo", voltar) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 900.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 1040.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 CardApp {
                     Text("Monta blocos de estudo nos dias antes de cada avaliação com data (até 14 dias à frente). " +
@@ -140,8 +156,9 @@ fun TelaEstudo(banco: BancoApp, voltar: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Até $horas h por dia", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                        TextButton(enabled = horas > 1, onClick = { horas--; DadosEstudo.mudarHorasPorDia(ctx, horas) }) { Text("−") }
-                        TextButton(enabled = horas < 8, onClick = { horas++; DadosEstudo.mudarHorasPorDia(ctx, horas) }) { Text("+") }
+                        BotaoIcone(Icons.Outlined.Remove, "Menos horas por dia", 40, MaterialTheme.colorScheme.surfaceContainerHigh) { if (horas > 1) { horas--; DadosEstudo.mudarHorasPorDia(ctx, horas) } }
+                        Spacer(Modifier.width(8.dp))
+                        BotaoIcone(Icons.Outlined.Add, "Mais horas por dia", 40, MaterialTheme.colorScheme.surfaceContainerHigh) { if (horas < 8) { horas++; DadosEstudo.mudarHorasPorDia(ctx, horas) } }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -199,7 +216,7 @@ fun TelaLancarNotas(banco: BancoApp, abrirDisciplina: (Long) -> Unit, voltar: ()
         .sortedWith(compareBy<Avaliacao>({ it.data == null }, { it.data }))
 
     TelaComVoltar("Lançar notas", voltar) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 900.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 1040.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (pendentes.isEmpty()) item { CardApp { EstadoVazio(Icons.Outlined.TaskAlt, "Nenhuma avaliação passada sem nota.") } }
             else item { TituloSecao("Já aconteceram") }
             items(pendentes, key = { it.id }) { a -> LinhaNota(a, doSemestre[a.disciplinaId]?.nome.orEmpty(), abrirDisciplina) { n -> escopo.launch { banco.avaliacoes().atualizar(comNota(a, n)) } } }
@@ -229,24 +246,6 @@ private fun LinhaNota(a: Avaliacao, materia: String, abrirDisciplina: (Long) -> 
             OutlinedTextField(texto, { texto = it }, Modifier.width(84.dp), singleLine = true, placeholder = { Text("nota") },
                 isError = texto.isNotBlank() && !valido, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             FilledTonalButton(enabled = valido, onClick = { salvar(valor!!); texto = "" }) { Text("OK") }
-        }
-    }
-}
-
-/** Links da UFES que o aluno usa sempre; abrem no navegador. */
-@Composable
-fun TelaLinks(voltar: () -> Unit) {
-    val abrir = androidx.compose.ui.platform.LocalUriHandler.current
-    TelaComVoltar("Links da UFES", voltar) { pad ->
-        LazyColumn(Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 900.dp).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(br.ufes.appufes.dominio.LinksUfes.todos, key = { it.url }) { l ->
-                Card(Modifier.fillMaxWidth().clickable { runCatching { abrir.openUri(l.url) } }) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(l.nome, style = MaterialTheme.typography.titleMedium)
-                        Text(l.descricao, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
         }
     }
 }

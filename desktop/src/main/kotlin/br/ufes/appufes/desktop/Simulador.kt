@@ -94,4 +94,5 @@ fun SimuladorCr(
     )
 }
 
-
+/** "7,5" ou "7.5" → 7.5; vazio → null. */
+private fun lerNota(t: String): BigDecimal? = t.trim().replace(',', '.').takeIf { it.isNotEmpty() }?.toBigDecimalOrNull()

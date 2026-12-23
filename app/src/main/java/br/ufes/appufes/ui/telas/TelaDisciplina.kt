@@ -1,143 +1,148 @@
 package br.ufes.appufes.ui.telas
 
-import br.ufes.appufes.ui.theme.Etiquetas
-
-import androidx.compose.material.icons.outlined.Rule
-
-import androidx.compose.material.icons.outlined.Assignment
-
-import androidx.compose.foundation.layout.width
-
-import androidx.compose.foundation.layout.height
-
-import androidx.compose.ui.graphics.Brush
-
-import androidx.compose.ui.draw.clip
-
-import androidx.compose.foundation.background
-
 import androidx.compose.animation.animateContentSize
-
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
-import androidx.compose.material.icons.automirrored.outlined.Notes
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Rule
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import br.ufes.appufes.data.Contato
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.material3.Checkbox
-import androidx.compose.ui.platform.LocalContext
-import android.net.Uri
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.ui.graphics.Color
-import br.ufes.appufes.data.Avaliacao
-import br.ufes.appufes.data.PlanoEnsino
 import br.ufes.appufes.data.Aula
+import br.ufes.appufes.data.Avaliacao
+import br.ufes.appufes.data.AvaliacaoDao
+import br.ufes.appufes.data.Categoria
+import br.ufes.appufes.data.CategoriaDao
+import br.ufes.appufes.data.Contato
+import br.ufes.appufes.data.Disciplina
+import br.ufes.appufes.data.DisciplinaDao
+import br.ufes.appufes.data.ExtrasDao
+import br.ufes.appufes.data.FrequenciaDao
 import br.ufes.appufes.data.Horario
+import br.ufes.appufes.data.PlanoEnsino
+import br.ufes.appufes.data.PlanoEnsinoDao
+import br.ufes.appufes.data.SemestreDao
 import br.ufes.appufes.data.TipoAula
+import br.ufes.appufes.data.configNotas
 import br.ufes.appufes.dominio.EstadoAula
 import br.ufes.appufes.dominio.MotorFrequencia
-import java.time.DayOfWeek
-import java.time.LocalDateTime
-import java.time.LocalTime
-import br.ufes.appufes.data.BancoApp
-import br.ufes.appufes.data.Categoria
-import br.ufes.appufes.data.configNotas
 import br.ufes.appufes.dominio.MotorNotas
 import br.ufes.appufes.dominio.ResultadoNotas
 import br.ufes.appufes.dominio.StatusAvaliacao
 import br.ufes.appufes.dominio.TipoAvaliacao
-import kotlinx.coroutines.launch
+import br.ufes.appufes.ui.theme.Etiquetas
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.net.URLEncoder
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.launch
 
-private val FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+/** O que a tela da matéria lê e grava; cada aparelho passa o seu banco. */
+class DadosMateria(
+    val disciplinas: DisciplinaDao, val semestres: SemestreDao, val avaliacoes: AvaliacaoDao, val categorias: CategoriaDao,
+    val frequencia: FrequenciaDao, val planos: PlanoEnsinoDao, val extras: ExtrasDao,
+)
 
+/**
+ * Tela da matéria, igual no celular e no PC. [alerta] é a parte do limite de faltas que já pede atenção.
+ * Dependem do aparelho: [anexos] (os arquivos), [menu] (as opções do ⋮; vazio esconde o botão) e [dataMudou] (refazer agenda e widget).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> Unit) {
-    val disciplina by remember(id) { banco.disciplinas().observar(id) }.collectAsState(initial = null)
-    val avaliacoes by remember(id) { banco.avaliacoes().daDisciplina(id) }.collectAsState(initial = emptyList())
-    val categorias by remember(id) { banco.categorias().daDisciplina(id) }.collectAsState(initial = emptyList())
-    val extras by remember(id) { banco.categorias().extras(id) }.collectAsState(initial = emptyList())
+fun TelaDaMateria(
+    banco: DadosMateria, id: Long, alerta: Double, editar: () -> Unit, voltar: () -> Unit, anexos: @Composable (Disciplina) -> Unit,
+    menu: @Composable (Disciplina) -> List<Pair<String, () -> Unit>> = { emptyList() }, dataMudou: suspend () -> Unit = {},
+) {
+    val disciplina by remember(id) { banco.disciplinas.observar(id) }.collectAsState(initial = null)
+    val avaliacoes by remember(id) { banco.avaliacoes.daDisciplina(id) }.collectAsState(initial = emptyList())
+    val categorias by remember(id) { banco.categorias.daDisciplina(id) }.collectAsState(initial = emptyList())
+    val extras by remember(id) { banco.categorias.extras(id) }.collectAsState(initial = emptyList())
     val escopo = rememberCoroutineScope()
-    val ctx = LocalContext.current
     var editando by remember { mutableStateOf<Avaliacao?>(null) }
     var simular by remember { mutableStateOf(false) }
     val simulacoes = remember { mutableStateMapOf<Long, BigDecimal>() }
-    val freq = banco.frequencia()
+    val freq = banco.frequencia
     val horarios by remember(id) { freq.horarios(id) }.collectAsState(initial = emptyList())
     val aulas by remember(id) { freq.aulas(id) }.collectAsState(initial = emptyList())
     val feriados by remember(freq) { freq.feriados() }.collectAsState(initial = emptyList())
-    val corMateria = corDaMateria(disciplina, banco.disciplinas())
-    val plano by remember(id) { banco.planos().observar(id) }.collectAsState(initial = null)
+    val corMateria = corDaMateria(disciplina, banco.disciplinas)
+    val plano by remember(id) { banco.planos.observar(id) }.collectAsState(initial = null)
     var horarioEditando by remember { mutableStateOf<Horario?>(null) }
     var aulaEditando by remember { mutableStateOf<Aula?>(null) }
     var verTodasAulas by remember { mutableStateOf(false) }
@@ -145,43 +150,27 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
     var verMais by rememberSaveable { mutableStateOf(false) }
 
     val d = disciplina
-    val acoesPlano = d?.let { importadorDePlano(banco, it) }
-    var menu by remember { mutableStateOf(false) }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(d?.nome ?: "") },
-                navigationIcon = { IconButton(onClick = voltar) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Voltar") } },
-                actions = {
-                    IconButton(onClick = editar) { Icon(Icons.Outlined.Edit, "Editar matéria") }
-                    if (acoesPlano != null) Box {
-                        IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Mais opções") }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("Importar plano de ensino (PDF)") }, onClick = { menu = false; acoesPlano.lerPdf() })
-                            DropdownMenuItem(text = { Text("Importar plano com IA (ChatGPT)") }, onClick = { menu = false; acoesPlano.comIa() })
-                        }
-                    }
-                },
-            )
+    val opcoes = d?.let { menu(it) }.orEmpty()
+    var menuAberto by remember { mutableStateOf(false) }
+    TelaComVoltar(
+        d?.nome.orEmpty(), voltar,
+        acoes = {
+            BotaoIcone(Icons.Outlined.Edit, "Editar matéria", 40, clique = editar)
+            if (opcoes.isNotEmpty()) Box {
+                BotaoIcone(Icons.Filled.MoreVert, "Mais opções", 40) { menuAberto = true }
+                DropdownMenu(expanded = menuAberto, onDismissRequest = { menuAberto = false }) {
+                    opcoes.forEach { (texto, fazer) -> DropdownMenuItem(text = { Text(texto) }, onClick = { menuAberto = false; fazer() }) }
+                }
+            }
         },
-        floatingActionButtonPosition = FabPosition.Center,
-        floatingActionButton = {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                if (aba == 0) ExtendedFloatingActionButton(
-                    onClick = { verMais = true },
-                    icon = { Icon(Icons.Outlined.Calculate, null) },
-                    text = { Text("Mais") },
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                ) else Spacer(Modifier.width(1.dp))
-                ExtendedFloatingActionButton(
-                    onClick = { editando = Avaliacao(disciplinaId = id, nome = "") },
-                    icon = { Icon(Icons.Filled.Add, null) },
-                    text = { Text("Avaliação") },
-                )
+        flutuante = {
+            Row(Modifier.widthIn(max = 1040.dp).fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                if (aba == 0) BotaoFlutuante(Icons.Outlined.Calculate, "Mais", principal = false) { verMais = true } else Spacer(Modifier.width(1.dp))
+                BotaoFlutuante(Icons.Filled.Add, "Avaliação") { editando = Avaliacao(disciplinaId = id, nome = "") }
             }
         },
     ) { pad ->
-        if (d == null) return@Scaffold
+        if (d == null) return@TelaComVoltar
         val config = configNotas(d, categorias, extras)
         val real = MotorNotas.calcular(avaliacoes.map { it.item() }, d.regra, config = config)
         val pendentes = avaliacoes.filter { it.tipo != TipoAvaliacao.PROVA_FINAL && !it.item().corrigida }
@@ -271,22 +260,28 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
                         plano?.pontosExtras?.ifBlank { null }?.let { Text("Pontos extras: $it", style = MaterialTheme.typography.bodySmall) }
                     }
                 }
-                PainelCategorias(banco, d, categorias, avaliacoes)
+                PainelCategorias(banco.categorias, d, categorias, avaliacoes)
             }
         }
-        Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.TopCenter) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.TopCenter) {
+            val largo = maxWidth >= 700.dp
             LazyColumn(
-                Modifier.widthIn(max = 720.dp).fillMaxWidth().animateContentSize(),
+                Modifier.widthIn(max = 1040.dp).fillMaxWidth().animateContentSize(),
                 contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 val agora = LocalDateTime.now()
-                val rFreq = MotorFrequencia.calcular(aulas.map { it.info() }, d.cargaHoraria, d.limiteFaltasEfetivo, agora, br.ufes.appufes.ui.Ajustes.alertaFaltasPct / 100.0)
+                val rFreq = MotorFrequencia.calcular(aulas.map { it.info() }, d.cargaHoraria, d.limiteFaltasEfetivo, agora, alerta)
 
                 // O essencial, sempre à vista.
                 item {
                     val corCab = corFaixa(real.notaFinal ?: real.mediaParcial)
-                    Box(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(Brush.linearGradient(listOf(corCab.copy(alpha = 0.30f), MaterialTheme.colorScheme.surfaceContainer)))) {
+                    val fundo = MaterialTheme.colorScheme.surfaceContainer
+                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).drawBehind {
+                        drawRect(Brush.linearGradient(listOf(corCab.copy(alpha = 0.30f).compositeOver(fundo), fundo)))
+                        val centro = Offset(size.width - 30.dp.toPx(), 10.dp.toPx())
+                        drawCircle(Brush.radialGradient(listOf(corMateria.copy(alpha = 0.22f), Color.Transparent), centro, 170.dp.toPx()), 170.dp.toPx(), centro)
+                    }) {
                         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             AnelMedia(real.mediaParcial, d.mediaAprovacao, 84)
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -302,38 +297,41 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
                                     style = MaterialTheme.typography.titleLarge,
                                     color = (real.notaNecessariaNaFinal ?: real.necessariaNasRestantes)?.let { if (it > BigDecimal.TEN) Etiquetas.vermelho else corDificuldade(it) } ?: MaterialTheme.colorScheme.onSurface,
                                 )
-                                LinhaFrequencia(rFreq)
+                                if (aulas.isNotEmpty()) {
+                                    val (texto, cor) = textoPodeFaltar(rFreq)
+                                    Text(texto, style = MaterialTheme.typography.bodyMedium, color = cor)
+                                    Text(textoFaltas(rFreq, diasComFalta(aulas).size), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                } else Text("Sem aulas no horário ainda", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
                 }
                 item {
-                    PrimaryTabRow(selectedTabIndex = aba, containerColor = Color.Transparent) {
-                        listOf("Notas", "Presença", "Outros").forEachIndexed { i, t ->
-                            Tab(selected = aba == i, onClick = { aba = i }, text = { Text(t) })
-                        }
-                    }
+                    Segmentos(listOf("Notas", "Presença", "Outros"), aba, Modifier.fillMaxWidth()) { aba = it }
                 }
 
                 // Cada avaliação no seu card, com os pontos extras dela.
                 if (aba == 0) items(avaliacoes, key = { it.id }) { a ->
-                    Painel {
+                    CardApp(Modifier.clip(MaterialTheme.shapes.large).drawWithContent { drawContent(); drawRect(corMateria, size = Size(4.dp.toPx(), size.height)) }) {
                         LinhaAvaliacao(a, categorias.firstOrNull { it.id == a.categoriaId }?.nome, corCategoria(categorias, a.categoriaId)) { editando = a }
-                        ExtrasDaAvaliacao(banco, a, extras, categorias, avaliacoes)
+                        ExtrasDaAvaliacao(banco.categorias, a, extras, categorias, avaliacoes)
                     }
                 }
                 if (aba == 0 && avaliacoes.isEmpty()) item {
                     CardApp { EstadoVazio(Icons.Outlined.Assignment, "Sem avaliações. Importe o plano de ensino no menu ⋮ ou toque em \"Avaliação\".") }
                 }
-                if (aba == 0) item { PainelExtras(banco, d, extras, categorias, avaliacoes) }
+                if (aba == 0) item { PainelExtras(banco.disciplinas, banco.categorias, d, extras, categorias, avaliacoes) }
 
                 if (aba == 1) item {
-                    Painel {
-                        ResumoFaltas(rFreq, corMateria, diasComFalta(aulas).size)
+                    CardApp {
+                        val (texto, cor) = textoPodeFaltar(rFreq)
+                        Text(texto.replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = cor)
+                        BarraProgresso(if (rFreq.limite == 0) 0f else (rFreq.faltasRegistradas + rFreq.faltasIncertas).toFloat() / rFreq.limite, corMateria)
+                        Text(textoFaltas(rFreq, diasComFalta(aulas).size, rFreq.limite), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("Só marque quando faltar: aula passada sem marcação conta como presença.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (aba == 1) item { CalendarioFaltas(aulas, mapOf(d.id to d.nome), feriados, agora.toLocalDate(), largo = false) }
+                if (aba == 1) item { CalendarioFaltas(aulas, mapOf(d.id to d.nome), feriados, agora.toLocalDate(), largo) }
                 if (aba == 1) item {
                     val passadas = aulas.filter { LocalDateTime.of(it.data, it.fim) <= agora || it.data == agora.toLocalDate() }
                     Painel {
@@ -366,10 +364,10 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
                                 modifier = Modifier.fillMaxWidth().clickable { horarioEditando = h }.padding(vertical = 8.dp),
                             )
                         }
-                        Row {
-                            TextButton(onClick = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            BotaoNeutro(onClick = {
                                 escopo.launch {
-                                    val s = banco.semestres().porId(d.semestreId)
+                                    val s = banco.semestres.porId(d.semestreId)
                                     // Sem datas no semestre, usa o período oficial (antes caía em "hoje" e as aulas passadas sumiam).
                                     val oficial = br.ufes.appufes.dominio.CalendarioUfes.periodo(s?.nome)
                                     val ini = s?.inicio ?: oficial?.first ?: LocalDate.now()
@@ -379,7 +377,7 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
                                     )
                                 }
                             }) { Text("Adicionar horário") }
-                            TextButton(onClick = {
+                            BotaoNeutro(onClick = {
                                 val agoraHora = LocalTime.now().withSecond(0).withNano(0)
                                 aulaEditando = Aula(
                                     disciplinaId = id, data = LocalDate.now(), inicio = agoraHora, fim = agoraHora.plusHours(2),
@@ -389,14 +387,14 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
                         }
                         val info = listOfNotNull(
                             d.codigo.ifBlank { null }, "${d.creditos} créditos", "${d.cargaHoraria} h",
-                            if (d.optativa) "optativa" else "obrigatória", d.professor.ifBlank { null },
+                            if (d.optativa) "optativa" else "obrigatória", d.professor.ifBlank { null }, d.sala.ifBlank { null },
                         ).joinToString(" · ")
                         Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                plano?.let { p -> if (aba == 2) item { InfoPlano(p) { novo -> escopo.launch { banco.planos().salvar(novo) } } } }
-                if (aba == 2) item { Contatos(banco, id, d.professor) }
-                if (aba == 2) item { AnexosDaMateria(banco, id) }
+                plano?.let { p -> if (aba == 2) item { InfoPlano(p) { novo -> escopo.launch { banco.planos.salvar(novo) } } } }
+                if (aba == 2) item { Contatos(banco.extras, id, d.professor) }
+                if (aba == 2) item { anexos(d) }
             }
         }
     }
@@ -425,17 +423,13 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
             fechar = { editando = null },
             salvar = { nova ->
                 escopo.launch {
-                    if (nova.id == 0L) banco.avaliacoes().inserir(nova) else banco.avaliacoes().atualizar(nova)
+                    if (nova.id == 0L) banco.avaliacoes.inserir(nova) else banco.avaliacoes.atualizar(nova)
                     // A data vale para o app todo: as telas leem do banco; agenda e widget são refeitos já, sem esperar sair do app.
-                    if (nova.data != a.data) withContext(Dispatchers.IO) {
-                        br.ufes.appufes.data.Agenda.marcarMudanca(ctx)
-                        runCatching { br.ufes.appufes.data.Agenda.atualizarSePreciso(ctx, banco) }
-                        runCatching { br.ufes.appufes.ui.WidgetResumo.atualizarTodos(ctx) }
-                    }
+                    if (nova.data != a.data) dataMudou()
                 }
                 editando = null
             },
-            excluir = if (a.id != 0L) ({ escopo.launch { banco.categorias().apagarExtrasDaAvaliacao(a.id); banco.avaliacoes().excluir(a) }; simulacoes.remove(a.id); editando = null }) else null,
+            excluir = if (a.id != 0L) ({ escopo.launch { banco.categorias.apagarExtrasDaAvaliacao(a.id); banco.avaliacoes.excluir(a) }; simulacoes.remove(a.id); editando = null }) else null,
         )
     }
 }
@@ -466,30 +460,26 @@ internal fun tituloParaBusca(ref: String): String {
     return partes.take(2).joinToString(" ").take(150)
 }
 
-private fun abrirLink(ctx: android.content.Context, url: String) {
-    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url))) }
-}
-
 /** Contatos da matéria: e-mail do professor, atendimento, monitor e grupo da turma. */
 @Composable
-private fun Contatos(banco: BancoApp, disciplinaId: Long, professor: String) {
-    val ctx = LocalContext.current
+private fun Contatos(dao: ExtrasDao, disciplinaId: Long, professor: String) {
+    val abrir = LocalUriHandler.current
     val escopo = rememberCoroutineScope()
-    val c by remember(disciplinaId) { banco.extras().contato(disciplinaId) }.collectAsState(initial = null)
+    val c by remember(disciplinaId) { dao.contato(disciplinaId) }.collectAsState(initial = null)
     var editando by remember { mutableStateOf(false) }
     val atual = c ?: Contato(disciplinaId)
     Painel {
         Text("Contatos", style = MaterialTheme.typography.titleSmall)
         if (professor.isNotBlank()) Text("Professor(a): $professor")
-        if (atual.emailProfessor.isNotBlank()) TextButton(onClick = { abrirLink(ctx, "mailto:" + atual.emailProfessor.trim()) }, contentPadding = PaddingValues(0.dp)) { Text(atual.emailProfessor) }
+        if (atual.emailProfessor.isNotBlank()) TextButton(onClick = { runCatching { abrir.openUri("mailto:" + atual.emailProfessor.trim()) } }, contentPadding = PaddingValues(0.dp)) { Text(atual.emailProfessor) }
         if (atual.atendimento.isNotBlank()) Text("Atendimento: ${atual.atendimento}")
         if (atual.monitor.isNotBlank()) Text("Monitor(a): ${atual.monitor}")
         if (atual.grupo.isNotBlank()) {
             val link = atual.grupo.trim()
-            if (link.startsWith("http")) TextButton(onClick = { abrirLink(ctx, link) }, contentPadding = PaddingValues(0.dp)) { Text("Grupo da turma") }
+            if (link.startsWith("http")) TextButton(onClick = { runCatching { abrir.openUri(link) } }, contentPadding = PaddingValues(0.dp)) { Text("Grupo da turma") }
             else Text("Grupo: $link")
         }
-        TextButton(onClick = { editando = true }) { Text(if (c == null) "Adicionar contatos" else "Editar contatos") }
+        BotaoNeutro(onClick = { editando = true }) { Text(if (c == null) "Adicionar contatos" else "Editar contatos") }
     }
     if (editando) {
         var email by remember { mutableStateOf(atual.emailProfessor) }
@@ -510,7 +500,7 @@ private fun Contatos(banco: BancoApp, disciplinaId: Long, professor: String) {
             confirmButton = {
                 TextButton(onClick = {
                     editando = false
-                    escopo.launch { banco.extras().salvarContato(Contato(disciplinaId, email.trim(), atendimento.trim(), monitor.trim(), grupo.trim())) }
+                    escopo.launch { dao.salvarContato(Contato(disciplinaId, email.trim(), atendimento.trim(), monitor.trim(), grupo.trim())) }
                 }) { Text("Salvar") }
             },
             dismissButton = { TextButton(onClick = { editando = false }) { Text("Cancelar") } },
@@ -541,17 +531,17 @@ private fun InfoPlano(p: PlanoEnsino, salvar: (PlanoEnsino) -> Unit) {
             }
         }
         if (p.bibliografia.isNotBlank()) {
-            TextButton(onClick = { verBiblio = !verBiblio }) { Text(if (verBiblio) "Ocultar bibliografia" else "Bibliografia") }
+            BotaoNeutro(onClick = { verBiblio = !verBiblio }) { Text(if (verBiblio) "Ocultar bibliografia" else "Bibliografia") }
             if (verBiblio) {
-                val ctx = LocalContext.current
+                val abrir = LocalUriHandler.current
+                val copia = LocalClipboardManager.current
                 p.bibliografia.lines().filter { it.isNotBlank() }.forEach { ref ->
                     Text(ref, style = MaterialTheme.typography.bodySmall)
                     Row {
-                        TextButton(onClick = { abrirLink(ctx, "https://www.google.com/search?tbm=bks&q=" + Uri.encode(tituloParaBusca(ref))) }) { Text("Google Livros") }
+                        TextButton(onClick = { runCatching { abrir.openUri("https://www.google.com/search?tbm=bks&q=" + URLEncoder.encode(tituloParaBusca(ref), "UTF-8")) } }) { Text("Google Livros") }
                         TextButton(onClick = {
-                            (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
-                                .setPrimaryClip(android.content.ClipData.newPlainText("livro", tituloParaBusca(ref)))
-                            abrirLink(ctx, "https://biblioteca.ufes.br/")
+                            copia.setText(AnnotatedString(tituloParaBusca(ref)))
+                            runCatching { abrir.openUri("https://biblioteca.ufes.br/") }
                         }) { Text("Biblioteca UFES") }
                     }
                 }
@@ -576,7 +566,7 @@ private fun LinhaAvaliacao(a: Avaliacao, categoria: String?, corCat: androidx.co
                 else if (a.tipo != TipoAvaliacao.PROVA_FINAL && a.tipo != TipoAvaliacao.SUBSTITUTIVA) Etiqueta("peso ${formatarNota(a.peso)}", apagado)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Event, null, Modifier.size(16.dp), tint = apagado)
+                Icon(Icones.Calendarios, null, Modifier.size(16.dp), tint = apagado)
                 Text("  " + (a.data?.let { textoDataAvaliacao(it) } ?: "Sem data (toque para definir)"), style = MaterialTheme.typography.bodyMedium,
                     color = if (a.data == null) apagado else MaterialTheme.colorScheme.onSurface)
             }
@@ -617,7 +607,8 @@ internal fun textoDataAvaliacao(d: java.time.LocalDate, hoje: java.time.LocalDat
         dias > 1 -> "em $dias dias"
         else -> "há ${-dias} dias"
     }
-    return "${d.format(java.time.format.DateTimeFormatter.ofPattern("EEE, dd/MM/yyyy", PT_BR))} · $quando"
+    // O ano só aparece quando não é o de agora.
+    return "${d.format(DateTimeFormatter.ofPattern(if (d.year == hoje.year) "EEE, dd/MM" else "EEE, dd/MM/yyyy", PT_BR))} · $quando"
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -6,12 +6,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Close
@@ -19,8 +30,21 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,15 +60,14 @@ import br.ufes.appufes.dominio.EstadoAula
 import br.ufes.appufes.dominio.TemasDasAulas
 import br.ufes.appufes.ui.Anexos
 import br.ufes.appufes.ui.theme.Etiquetas
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 private val DIA_AULA: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE dd/MM", PT_BR)
 
 /** Todos os anexos (gerais e de cada matéria), com filtro por matéria. Cada anexo pode apontar para uma aula. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaAnexos(banco: BancoApp, voltar: () -> Unit) {
     val anexos by banco.extras().todasAnotacoes().collectAsState(initial = emptyList())
@@ -60,22 +83,13 @@ fun TelaAnexos(banco: BancoApp, voltar: () -> Unit) {
     val visiveis = anexos.filter { a ->
         when (filtro) { -1L -> true; 0L -> a.disciplinaId == null; else -> a.disciplinaId == filtro }
     }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Anexos") },
-                navigationIcon = { IconButton(voltar) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar") } },
-            )
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { editando = Anotacao(disciplinaId = filtro?.takeIf { it > 0 }, texto = "") },
-                icon = { Icon(Icons.Outlined.Add, null) }, text = { Text("Anexo") },
-            )
-        },
-    ) { pad ->
+    TelaComVoltar("Anexos", voltar, flutuante = {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
+            BotaoFlutuante(Icons.Outlined.Add, "Anexo") { editando = Anotacao(disciplinaId = filtro?.takeIf { it > 0 }, texto = "") }
+        }
+    }) { pad ->
         LazyColumn(
-            Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 900.dp).fillMaxWidth(),
+            Modifier.fillMaxSize().padding(pad).wrapContentWidth().widthIn(max = 1040.dp).fillMaxWidth(),
             contentPadding = PaddingValues(16.dp, 0.dp, 16.dp, 96.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -121,16 +135,20 @@ fun AnexosDaMateria(banco: BancoApp, disciplinaId: Long) {
     var abertos by rememberSaveable(disciplinaId) { mutableStateOf(setOf(atual)) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        TituloSecao(if (temas.isEmpty()) "Anexos e anotações" else "Aulas e conteúdos") {
-            TextButton(onClick = { novoNoDia(null) }) { Icon(Icons.Outlined.Add, null); Text(" Novo") }
+        CardApp {
+            TituloSecao("Anexos") { BotaoNeutro({ novoNoDia(null) }) { Text("+ Novo") } }
+            Text(
+                when {
+                    temas.isNotEmpty() -> "Tema de cada aula estimado pelas horas de cada tópico do plano de ensino."
+                    topicos.isEmpty() -> (if (lista.isEmpty()) "Guarde a foto do quadro e suas anotações de cada aula. " else "") + "Com o plano de ensino importado, os anexos ficam separados pelo tema de cada aula."
+                    else -> "Guarde a foto do quadro e suas anotações de cada aula."
+                },
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (temas.isEmpty()) {
-            if (lista.isEmpty()) CardApp { EstadoVazio(Icons.Outlined.AttachFile, "Nada ainda. Guarde a foto do quadro e suas anotações de cada aula.") }
-            if (topicos.isEmpty()) Text("Importe o plano de ensino (menu ⋮) para ver o conteúdo de cada aula e anexar por tema.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             lista.sortedByDescending { it.dataAula ?: it.criadaEm }.forEach { a -> CardAnexo(a, arquivos.filter { it.anotacaoId == a.id }, null) { editando = a } }
         } else {
-            Text("Tema de cada aula estimado pelas horas de cada tópico do plano de ensino.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             topicos.forEachIndexed { i, (nome, horas) ->
                 val dias = diasDoTopico[i]
                 val anexosDoTema = lista.filter { it.dataAula in dias }

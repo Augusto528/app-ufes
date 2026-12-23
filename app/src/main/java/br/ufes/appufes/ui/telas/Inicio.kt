@@ -73,12 +73,12 @@ import br.ufes.appufes.dominio.ResultadoFrequencia
 import br.ufes.appufes.dominio.ResultadoNotas
 import br.ufes.appufes.dominio.SituacaoFrequencia
 import br.ufes.appufes.ui.theme.Etiquetas
-import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.flow.flowOf
 
 // Tela inicial compartilhada entre o celular e o PC: números do semestre, cards das matérias e o painel do sininho.
 
@@ -292,16 +292,19 @@ fun FaltasDaMateria(f: ResultadoFrequencia, cor: Color, dias: Int, titulo: @Comp
         val (texto, corTexto) = textoPodeFaltar(f)
         PontasDaLinha(titulo) { Text(texto, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = corTexto) }
         BarraProgresso(if (f.limite == 0) 0f else (f.faltasRegistradas + f.faltasIncertas).toFloat() / f.limite, cor)
-        val dadas = f.horasPresente + f.faltasRegistradas
-        Text(
-            listOfNotNull(
-                if (dias == 0) "nenhuma falta" else "${plural(dias, "dia")} de falta (${f.faltasRegistradas} h)",
-                if (f.faltasIncertas > 0) "${f.faltasIncertas} h incertas" else null,
-                if (dadas > 0) "presença " + BigDecimal(f.horasPresente * 100).divide(BigDecimal(dadas), 1, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString().replace('.', ',') + "%" else null,
-            ).joinToString(" · "),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Text(textoFaltas(f, dias), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+/** "2 dias de falta (4 h) · presença 88,9%", com o limite no meio quando pedido. */
+fun textoFaltas(f: ResultadoFrequencia, dias: Int, limite: Int? = null): String {
+    val dadas = f.horasPresente + f.faltasRegistradas
+    return listOfNotNull(
+        if (dias == 0) "nenhuma falta" else "${plural(dias, "dia")} de falta (${f.faltasRegistradas} h)",
+        if (f.faltasIncertas > 0) "${f.faltasIncertas} h incertas" else null,
+        limite?.let { "limite $it h" },
+        if (dadas > 0) "presença " + BigDecimal(f.horasPresente * 100).divide(BigDecimal(dadas), 1, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString().replace('.', ',') + "%" else null,
+    ).joinToString(" · ")
 }
 
 /** Um texto em cada ponta; se os dois não couberem na linha, o segundo desce inteiro, alinhado à direita. */
@@ -317,12 +320,6 @@ private fun PontasDaLinha(esquerda: @Composable () -> Unit, direita: @Composable
             b.placeRelative(limites.maxWidth - b.width, if (juntos) (altura - b.height) / 2 else altura - b.height)
         }
     }
-}
-
-/** Faltas da matéria aberta: o mesmo resumo dos cards, com o limite. */
-@Composable
-fun ResumoFaltas(f: ResultadoFrequencia, cor: Color, dias: Int) = FaltasDaMateria(f, cor, dias) {
-    Text("Limite de ${f.limite} h", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
 }
 
 /** Um aviso do sininho; [quando] pode ter duas linhas curtas. */

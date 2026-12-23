@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -27,8 +26,6 @@ import br.ufes.appufes.data.Horario
 import br.ufes.appufes.data.TipoAula
 import br.ufes.appufes.dominio.EstadoAula
 import br.ufes.appufes.dominio.MotorFrequencia
-import br.ufes.appufes.dominio.ResultadoFrequencia
-import br.ufes.appufes.dominio.SituacaoFrequencia
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -45,18 +42,6 @@ fun nomeDia(d: DayOfWeek) = d.getDisplayName(TextStyle.FULL, PT_BR).replaceFirst
 fun hora(t: LocalTime): String = t.format(HORA)
 fun lerHora(t: String): LocalTime? = runCatching { LocalTime.parse(t.trim().padStart(5, '0'), HORA) }.getOrNull()
 fun lerData(t: String): LocalDate? = br.ufes.appufes.dominio.Datas.ler(t)
-
-/** Barra de faltas usadas e o que ainda pode faltar, como no card de cada matéria. */
-/** Frequência em uma linha: horas de falta e de presença. */
-@Composable
-fun LinhaFrequencia(r: ResultadoFrequencia) {
-    val cor = when (r.situacao) {
-        SituacaoFrequencia.OK -> MaterialTheme.colorScheme.onSurfaceVariant
-        SituacaoFrequencia.ATENCAO -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.error
-    }
-    Text("Faltas ${r.faltasRegistradas} h · Presenças ${r.horasPresente} h", color = cor, style = MaterialTheme.typography.bodyMedium)
-}
 
 fun marcarFalta(a: Aula, faltei: Boolean): Aula =
     if (faltei) a.copy(estado = EstadoAula.REALIZADA, participei = false, chamada = null, faltaManual = true)
