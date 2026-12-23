@@ -17,7 +17,7 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.LightMode
-import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
@@ -30,25 +30,31 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import br.ufes.appufes.ui.telas.CardApp
 import br.ufes.appufes.ui.telas.IconeRedondo
+import br.ufes.appufes.ui.telas.Secao
+import br.ufes.appufes.ui.telas.TituloGrupo
 import br.ufes.appufes.ui.telas.TituloTela
 import br.ufes.appufes.ui.telas.fundoTela
 import br.ufes.appufes.ui.theme.Etiquetas
 
-/** Ajustes do PC: tema, Drive, importação e links; o que no celular fica na tela Ajustes. */
+/** Ajustes do PC: tema, Drive, importação e exportação; o que no celular fica na tela Ajustes. */
 @Composable
-fun Ajustes(claro: Boolean, mudarTema: (Boolean) -> Unit, conectado: Boolean, drive: () -> Unit, importar: () -> Unit, links: () -> Unit) {
+fun Ajustes(banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, conectado: Boolean, drive: () -> Unit, importar: () -> Unit) {
     Column(
         Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).verticalScroll(rememberScrollState()).wrapContentWidth().widthIn(max = 800.dp).fillMaxWidth().padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         TituloTela("Ajustes", "UFES ${System.getProperty("jpackage.app-version") ?: "dev"}-D")
-        Linha(if (claro) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, Etiquetas.amarelo, "Tema ${if (claro) "claro" else "escuro"}", "Alterna entre claro e escuro", { mudarTema(!claro) }) {
+        TituloGrupo("Sincronização e backup")
+        Linha(if (conectado) Icons.Outlined.CloudDone else Icons.Outlined.CloudOff, Etiquetas.verde, "Google Drive", if (conectado) "Sincronizando com o celular" else "Entre para sincronizar com o celular", drive)
+        Linha(Icons.Outlined.FileOpen, Etiquetas.verde, "Importar", "Backup do celular, histórico escolar ou oferta (PDF)", importar)
+        TituloGrupo("Aparência")
+        Linha(if (claro) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, Etiquetas.rosa, "Tema ${if (claro) "claro" else "escuro"}", "Alterna entre claro e escuro", { mudarTema(!claro) }) {
             Switch(!claro, { mudarTema(!it) })
         }
-        Linha(if (conectado) Icons.Outlined.CloudDone else Icons.Outlined.CloudOff, Etiquetas.azul, "Google Drive", if (conectado) "Sincronizando com o celular" else "Entre para sincronizar com o celular", drive)
-        Linha(Icons.Outlined.FileOpen, Etiquetas.verde, "Importar", "Backup do celular, histórico escolar ou oferta (PDF)", importar)
-        Linha(Icons.Outlined.Link, Etiquetas.roxo, "Links da UFES", "Portal, SIE, biblioteca e outros", links)
-        Linha(Icons.Outlined.School, Etiquetas.laranja, "Sobre", "Dados ficam só neste computador, em %APPDATA%\\UFES. Fechar a janela deixa o app na bandeja.", {})
+        TituloGrupo("Exportar")
+        Secao("Exportar", "boletim em PDF e avaliações em .ics", Icons.Outlined.IosShare, Etiquetas.laranja) { PainelExportar(banco) }
+        TituloGrupo("Curso")
+        Linha(Icons.Outlined.School, Etiquetas.azul, "Sobre", "Dados ficam só neste computador, em %APPDATA%\\UFES. Fechar a janela deixa o app na bandeja.", {})
     }
 }
 

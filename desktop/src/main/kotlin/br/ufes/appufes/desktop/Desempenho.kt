@@ -144,8 +144,7 @@ fun PainelExportar(banco: BancoPc) {
         val nome = d.file ?: return@launch
         aviso = if (runCatching { withContext(Dispatchers.IO) { gravar(File(d.directory, nome)) } }.isSuccess) "$o salvo" else "Não deu para salvar o $o"
     }
-    CardApp {
-        Text("Exportar", style = MaterialTheme.typography.titleMedium)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BotaoNeutro(onClick = { salvar("boletim-${LocalDate.now()}.pdf", "boletim") { BoletimPc.gravar(banco, it) } }) { Text("Boletim (PDF)") }
             BotaoNeutro(onClick = {

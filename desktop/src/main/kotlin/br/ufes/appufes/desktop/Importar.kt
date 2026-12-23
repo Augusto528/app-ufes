@@ -109,7 +109,7 @@ fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String)
                         rodar {
                             val o = withContext(Dispatchers.IO) { Pdf.oferta(f) }
                             Oferta.salvar(banco.ofertas(), o, banco.ofertas().ultima().first())
-                            "Oferta ${o.semestre ?: ""} importada: veja em Matrícula."
+                            "Oferta ${o.semestre ?: ""} importada: veja em Planejar."
                         }
                     }) { Text("Oferta do colegiado (PDF)") }
                 }

@@ -221,7 +221,7 @@ fun TelaOptativas(banco: BancoApp, embutida: Boolean = false) {
     }
 }
 
-/** Progresso do curso pela matriz (obrigatórias e optativas). Fica no topo da aba Curso. */
+/** Progresso do curso pela matriz (obrigatórias e optativas). Fica na aba Carga horária. */
 @Composable
 fun CardProgressoCurso(concluidas: Set<String>, cursando: Set<String>) {
     val p = CatalogoCurso.progresso(concluidas, cursando)

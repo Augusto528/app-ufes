@@ -96,7 +96,7 @@ fun TelaMatricula(banco: BancoPc) {
 
     LazyColumn(Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).wrapContentWidth().widthIn(max = 1100.dp).fillMaxWidth(), contentPadding = PaddingValues(28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            TituloTela("Matrícula", "Monte o horário do próximo semestre")
+            TituloTela("Horário ideal", "Monte o horário do próximo semestre")
             if (oferta == null) {
                 Text("Importe o PDF \"Oferta de Disciplinas por Curso\" do Portal do Aluno (Importar › Oferta) para montar o horário do próximo semestre.", modifier = Modifier.padding(top = 12.dp))
                 return@item

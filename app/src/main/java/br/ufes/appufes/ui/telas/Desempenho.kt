@@ -169,14 +169,11 @@ fun PainelExportar(banco: BancoApp) {
             }.isSuccess, "calendário")
         }
     }
-    Painel {
-        Text("Exportar", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BotaoNeutro(onClick = { pdf.launch("boletim-${LocalDate.now()}.pdf") }) { Text("Boletim (PDF)") }
-            BotaoNeutro(onClick = { ics.launch("avaliacoes.ics") }) { Text("Avaliações (.ics)") }
-        }
-        Text("O .ics leva as avaliações com data e abre em qualquer agenda.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BotaoNeutro(onClick = { pdf.launch("boletim-${LocalDate.now()}.pdf") }) { Text("Boletim (PDF)") }
+        BotaoNeutro(onClick = { ics.launch("avaliacoes.ics") }) { Text("Avaliações (.ics)") }
     }
+    Text("O .ics leva as avaliações com data e abre em qualquer agenda.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** Boletim A4: por semestre, nota final real; matéria em curso mostra a média parcial marcada como parcial. */

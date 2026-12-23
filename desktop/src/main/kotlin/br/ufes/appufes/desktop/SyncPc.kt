@@ -29,6 +29,9 @@ object SyncPc {
 
     val ultimaVez: String? get() = prefs.get("ultima", null)
 
+    /** E-mail da conta do Drive, perguntado uma vez por conexão (como no celular). */
+    val conta: String? get() = prefs.get("conta", null)
+
     /** Resumo (SHA-256) do conteúdo de todas as tabelas, sem depender da ordem das linhas (como Backup.assinatura no celular). */
     suspend fun assinatura(banco: BancoPc): String = banco.useReaderConnection { c ->
         val tabelas = c.usePrepared("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('android_metadata','room_master_table') ORDER BY name") { st ->
@@ -82,6 +85,7 @@ object SyncPc {
     suspend fun sincronizar(banco: BancoPc, api: DriveApi = DriveApi(Google.tokenAcesso())): Pair<BancoPc, String> = trava.withLock {
         withContext(Dispatchers.IO) {
             conferirMudanca(banco)
+            if (conta == null) api.conta()?.let { prefs.put("conta", it) }
             val remoto = api.buscarTodos(ARQUIVO).firstOrNull()
             val base = prefs.get("base_id", null)
             val sig = assinatura(banco)
@@ -122,5 +126,5 @@ object SyncPc {
     }
 
     /** Ao desconectar: a próxima conexão trata a cópia do Drive como desconhecida (vale a mais recente). */
-    fun esquecer() { listOf("base_id", "assinatura", "ultima").forEach(prefs::remove) }
+    fun esquecer() { listOf("base_id", "assinatura", "ultima", "conta").forEach(prefs::remove) }
 }

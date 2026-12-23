@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 
-/** Aba Matrícula: montar o horário do próximo semestre pela oferta, obrigatórias por período e optativas. */
+/** Aba Planejar: montar o horário do próximo semestre pela oferta, obrigatórias por período e optativas. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaMatricula(banco: BancoApp) {
@@ -527,7 +527,7 @@ private fun TelaFormatura(banco: BancoApp) {
                     NumeroGrande("${(PlanoFormatura.HORAS_OPTATIVAS - r.horasOptativasFeitas).coerceAtLeast(0)} h", "optativas", modifier = Modifier.weight(1f))
                 }
                 val faltaCompl = (PlanoFormatura.HORAS_COMPLEMENTARES - complementares).coerceAtLeast(0)
-                Text(if (faltaCompl == 0) "Horas complementares completas ($complementares h)." else "Faltam $faltaCompl h de atividades complementares (aba Curso).",
+                Text(if (faltaCompl == 0) "Horas complementares completas ($complementares h)." else "Faltam $faltaCompl h de atividades complementares (aba Atividades).",
                     style = MaterialTheme.typography.bodySmall, color = if (faltaCompl == 0) Etiquetas.verde else Etiquetas.amarelo)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Até $maxHoras h por semestre", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

@@ -4,9 +4,6 @@ import androidx.compose.material.icons.outlined.MenuBook
 
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.AttachFile
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Link
 
 import androidx.compose.ui.graphics.Color
 
@@ -363,9 +360,6 @@ private fun Cabecalho(
             }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = { abrir("busca") }) { Icon(Icons.Outlined.Search, "Buscar") }
-            IconButton(onClick = { abrir("anexos") }) { Icon(Icons.Outlined.AttachFile, "Anexos") }
-            IconButton(onClick = { abrir("estudo") }) { Icon(Icons.Outlined.School, "Agenda de estudo") }
-            IconButton(onClick = { abrir("links") }) { Icon(Icons.Outlined.Link, "Links da UFES") }
             Box {
                 IconButton(onClick = { menuAcoes = true }) { Icon(Icons.Filled.MoreVert, "Ações do semestre") }
                 DropdownMenu(expanded = menuAcoes, onDismissRequest = { menuAcoes = false }) {
