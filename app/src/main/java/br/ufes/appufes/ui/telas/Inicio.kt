@@ -362,8 +362,8 @@ object AvisosVistos {
 
 /** Botão redondo só com ícone, do topo da tela inicial. */
 @Composable
-fun BotaoIcone(icone: ImageVector, descricao: String, tamanho: Int = 38, clique: () -> Unit) {
-    Box(Modifier.size(tamanho.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = clique), contentAlignment = Alignment.Center) {
+fun BotaoIcone(icone: ImageVector, descricao: String, tamanho: Int = 38, fundo: Color = MaterialTheme.colorScheme.surfaceContainer, clique: () -> Unit) {
+    Box(Modifier.size(tamanho.dp).clip(CircleShape).background(fundo).clickable(onClick = clique), contentAlignment = Alignment.Center) {
         Icon(icone, descricao, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

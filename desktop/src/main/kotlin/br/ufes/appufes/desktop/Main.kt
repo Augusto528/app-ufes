@@ -173,7 +173,7 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                         feriadosJaEntraram = { prefs.getBoolean(it, false) }, guardarFeriados = { prefs.putBoolean(it, true) }, abrirDisciplina = ::abrirMateria,
                     )
                 }
-                Aba.PLANEJAR -> TelaMatricula(banco)
+                Aba.PLANEJAR -> TelaMatricula(banco) { escolherArquivo(window, "Oferta de Disciplinas por Curso (PDF)", ".pdf") }
                 Aba.CALENDARIOS -> TelaCalendarios()
                 Aba.CARGA -> CargaHoraria(banco)
                 Aba.ATIVIDADES -> Horas(banco)

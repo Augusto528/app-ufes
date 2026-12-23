@@ -1,5 +1,10 @@
 package br.ufes.appufes.ui.telas
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -156,9 +161,15 @@ fun CardApp(modifier: Modifier = Modifier, conteudo: @Composable () -> Unit) {
 @Composable
 fun Secao(titulo: String, resumo: String, icone: ImageVector? = null, cor: Color? = null, comecaAberta: Boolean = false, conteudo: @Composable () -> Unit) {
     var aberta by rememberSaveable(titulo) { mutableStateOf(comecaAberta) }
+    Secao(titulo, resumo, aberta, { aberta = !aberta }, icone, cor, conteudo)
+}
+
+/** O mesmo card, com quem chama decidindo se está aberto. */
+@Composable
+fun Secao(titulo: String, resumo: String, aberta: Boolean, alternar: () -> Unit, icone: ImageVector? = null, cor: Color? = null, conteudo: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainer).animateContentSize()) {
         Row(
-            Modifier.fillMaxWidth().clickable { aberta = !aberta }.padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clickable(onClick = alternar).padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -170,6 +181,67 @@ fun Secao(titulo: String, resumo: String, icone: ImageVector? = null, cor: Color
             Icon(if (aberta) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, if (aberta) "Recolher" else "Abrir")
         }
         if (aberta) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { conteudo() }
+    }
+}
+
+/** Escolha entre poucas opções numa pílula só. */
+@Composable
+fun Segmentos(opcoes: List<String>, escolhida: Int, modifier: Modifier = Modifier, escolher: (Int) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(modifier.clip(CircleShape).background(c.surfaceContainer).padding(4.dp)) {
+        opcoes.forEachIndexed { i, t ->
+            // Nome maior ganha mais espaço, para nenhum ser cortado em tela estreita.
+            Box(
+                Modifier.weight(t.length + 3f).clip(CircleShape).background(if (i == escolhida) c.surfaceContainerHighest else Color.Transparent)
+                    .selectable(i == escolhida, role = Role.Tab) { escolher(i) }.padding(vertical = 9.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(t, style = MaterialTheme.typography.labelLarge, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (i == escolhida) c.onSurface else c.onSurfaceVariant, maxLines = 1, softWrap = false) }
+        }
+    }
+}
+
+/** Card de destaque: brilho da cor do app no canto. */
+@Composable
+fun CardBrilho(conteudo: @Composable () -> Unit) {
+    val cor = MaterialTheme.colorScheme.primary
+    CardApp(Modifier.clip(MaterialTheme.shapes.large).drawWithContent {
+        drawContent()
+        val centro = Offset(size.width - 30.dp.toPx(), 10.dp.toPx())
+        val raio = 170.dp.toPx()
+        drawCircle(Brush.radialGradient(0f to cor.copy(alpha = 0.18f), 0.5f to cor.copy(alpha = 0.13f), 1f to Color.Transparent, center = centro, radius = raio), raio, centro)
+    }, conteudo)
+}
+
+/** Número grande com a barra do que já foi e, mais clara, do que está em andamento. */
+@Composable
+fun Andamento(rotulo: String, valor: String, detalhe: String, feito: Float, cursando: Float, legendaFeito: String) {
+    val c = MaterialTheme.colorScheme
+    CardBrilho {
+        Text(rotulo, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+        Text(valor, style = MaterialTheme.typography.headlineLarge, fontSize = 44.sp, lineHeight = 48.sp, color = c.primary)
+        Text(detalhe, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        BarraDupla(feito, cursando)
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            listOf(legendaFeito to c.primary, "Cursando" to c.primary.copy(alpha = 0.4f), "Faltam" to c.surfaceContainerHighest).forEach { (t, cor) ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(10.dp).background(cor, RoundedCornerShape(3.dp)))
+                    Text(t, style = MaterialTheme.typography.labelMedium, color = c.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+/** Barra com duas partes seguidas: feito e em andamento. */
+@Composable
+fun BarraDupla(feito: Float, andamento: Float) {
+    val c = MaterialTheme.colorScheme
+    val a = feito.coerceIn(0f, 1f)
+    val b = andamento.coerceIn(0f, 1f - a)
+    Row(Modifier.fillMaxWidth().height(9.dp).clip(CircleShape).background(c.surfaceContainerHighest)) {
+        if (a > 0f) Box(Modifier.weight(a).fillMaxHeight().background(c.primary))
+        if (b > 0f) Box(Modifier.weight(b).fillMaxHeight().background(c.primary.copy(alpha = 0.4f)))
+        if (a + b < 1f) Spacer(Modifier.weight(1f - a - b))
     }
 }
 

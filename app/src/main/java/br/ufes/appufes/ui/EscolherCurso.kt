@@ -79,7 +79,7 @@ fun AlgoErrado(item: String, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
     TextButton(onClick = { runCatching { uri.openUri(Feedback.correcao(ctx, item)) } }, modifier = modifier) {
-        Text("Algo errado aqui?", style = MaterialTheme.typography.labelMedium)
+        Text("Algo errado aqui?", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

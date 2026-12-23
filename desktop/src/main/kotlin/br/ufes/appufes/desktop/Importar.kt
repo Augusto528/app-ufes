@@ -31,7 +31,7 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 
-private fun escolherArquivo(janela: Frame, titulo: String, extensao: String): File? {
+internal fun escolherArquivo(janela: Frame, titulo: String, extensao: String): File? {
     val d = FileDialog(janela, titulo, FileDialog.LOAD).apply { setFilenameFilter { _, nome -> nome.endsWith(extensao, true) }; isVisible = true }
     return d.file?.let { File(d.directory, it) }
 }
