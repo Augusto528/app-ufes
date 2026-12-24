@@ -1,24 +1,40 @@
 package br.ufes.appufes.desktop
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.immediateTransaction
+import androidx.room.migration.AutoMigrationSpec
 import androidx.room.useWriterConnection
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import br.ufes.appufes.data.*
 import kotlinx.coroutines.Dispatchers
 import java.io.File
 
 /**
  * Mesmo esquema do BancoApp do celular (mesmas entidades e versão): o Room confere a identidade ao abrir,
- * então um backup do celular abre aqui sem conversão. Mudou o BancoApp: mudar aqui também.
+ * então um backup do celular abre aqui sem conversão. Cópias de versões antigas do app são convertidas ao abrir,
+ * com as mesmas migrações do celular. Mudou o BancoApp (entidades, versão ou migrações): mudar aqui também.
  */
 @Database(
     entities = [Semestre::class, Disciplina::class, Avaliacao::class, Horario::class, Aula::class, Feriado::class, Concluida::class, PlanoEnsino::class, PlanoMatricula::class, AtividadeComplementar::class, Anotacao::class, Contato::class, Categoria::class, PontoExtraSalvo::class, OfertaSalva::class, ArquivoAnexo::class],
     version = 10,
-    exportSchema = false,
+    exportSchema = true, // as migrações automáticas leem os esquemas do celular (copiarEsquemas em build.gradle.kts)
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
+        AutoMigration(from = 9, to = 10, spec = Migracao9para10::class),
+    ],
 )
 @TypeConverters(Conversores::class)
 abstract class BancoPc : RoomDatabase() {
@@ -35,6 +51,14 @@ abstract class BancoPc : RoomDatabase() {
     /** Grava o histórico lido do PDF numa transação só (no celular: ImportadorHistorico.aplicar). */
     suspend fun aplicarHistorico(m: List<PlanoHistorico.Mudanca>): Int =
         useWriterConnection { it.immediateTransaction { PlanoHistorico.aplicar(semestres(), disciplinas(), m) } }
+}
+
+/** 9→10, igual à do celular: o arquivo único antigo de cada anotação vira um [ArquivoAnexo]. */
+class Migracao9para10 : AutoMigrationSpec {
+    override fun onPostMigrate(connection: SQLiteConnection) {
+        connection.execSQL("INSERT INTO anexo_arquivo(anotacaoId, arquivo, nome) SELECT id, arquivo, '' FROM anotacao WHERE arquivo != ''")
+        connection.execSQL("UPDATE anotacao SET arquivo = ''")
+    }
 }
 
 object Dados {
