@@ -137,11 +137,12 @@ class WidgetsPcTest {
                 widget.addMouseListener(object : java.awt.event.MouseAdapter() { override fun mousePressed(e: java.awt.event.MouseEvent) { cliques++ } })
                 widget.setLocation(0, 300) // na beirada, fora da janela do terminal do CI
             }
-            Thread.sleep(300)
+            Thread.sleep(700)
             java.awt.Robot().apply {
-                mouseMove(20, 400); delay(200)
-                mousePress(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); mouseRelease(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); delay(300)
+                mouseMove(20, 400); delay(600)
+                mousePress(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); delay(60); mouseRelease(java.awt.event.InputEvent.BUTTON1_DOWN_MASK)
             }
+            for (i in 1..50) if (cliques == 0) Thread.sleep(100) // o Windows entrega o clique quando pode
             atras("clique")
             assertEquals("o clique tem de chegar ao widget", 1, cliques)
             SwingUtilities.invokeAndWait { widget.setLocation(120, 110) }
