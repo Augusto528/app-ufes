@@ -122,12 +122,14 @@ class WidgetsPcTest {
         }
         val h = JanelaWindows.endereco(widget)
         val o = JanelaWindows.endereco(outra)
-        fun atras() = assertTrue("widget ${ordem(h)}, outra ${ordem(o)}", ordem(h) > ordem(o))
-        atras()
+        fun atras(quando: String) = assertTrue("$quando: widget ${ordem(h)}, outra ${ordem(o)}", ordem(h) > ordem(o))
+        atras("ao abrir")
         SwingUtilities.invokeAndWait { widget.toFront(); widget.setLocation(120, 110) }
+        Thread.sleep(300)
+        atras("toFront")
         User32.INSTANCE.SetWindowPos(h, WinDef.HWND(com.sun.jna.Pointer.NULL), 0, 0, 0, 0, WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE)
         Thread.sleep(300)
-        atras()
+        atras("SetWindowPos")
         assertEquals("mover continua funcionando", Point(120, 110), widget.location)
         assertTrue(JanelaWindows.existe(h))
         SwingUtilities.invokeAndWait { widget.dispose(); outra.dispose() }

@@ -29,6 +29,9 @@ val copiarVisual by tasks.registering(Sync::class) {
 }
 sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("visualDoApp")).builtBy(copiarVisual)) }
 
+// Mostra o motivo no log do CI quando um teste falha.
+tasks.withType<Test>().configureEach { testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+
 // Fontes (Manrope e Inter): as mesmas do celular.
 val copiarFontes by tasks.registering(Sync::class) {
     from(rootDir.resolve("app/src/main/res/font")) { into("font") }
