@@ -102,6 +102,7 @@ fun main() = application {
         TemaPc(claro) {
             Surface(Modifier.fillMaxSize()) {
                 App(brasao, banco, claro, { claro = it; prefs.putBoolean("tema_claro", it) }) { banco = it }
+                Atualizacao.Dialogo(::sair)
             }
         }
     }
