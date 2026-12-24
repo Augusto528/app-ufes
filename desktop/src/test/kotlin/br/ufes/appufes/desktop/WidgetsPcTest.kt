@@ -148,7 +148,6 @@ class WidgetsPcTest {
                 withTimeoutOrNull(30_000) { while (abertas().size < 3 || abertas().any { it.x < -10_000 }) delay(200) }
                 delay(1_500)
                 janelas = abertas().map { it.bounds }
-                foto() // RASCUNHO
                 ligados.lista.clear()
                 delay(300)
                 exitApplication()
@@ -159,13 +158,5 @@ class WidgetsPcTest {
         assertEquals(setOf(330, 350), janelas.map { it.width }.toSet())
         assertFalse("$janelas", janelas[0].intersects(janelas[1]) || janelas[1].intersects(janelas[2]) || janelas[0].intersects(janelas[2]))
         banco.close(); p.removeNode()
-    }
-    private fun foto() { // RASCUNHO
-        val t = java.awt.Toolkit.getDefaultToolkit().screenSize
-        val i = java.awt.Robot().createScreenCapture(Rectangle(t))
-        val o = java.io.ByteArrayOutputStream(); javax.imageio.ImageIO.write(i, "png", o)
-        val b = java.util.Base64.getEncoder().encodeToString(o.toByteArray())
-        println("FOTO ${t.width}x${t.height}"); b.chunked(4000).forEach { println("FOTO:$it") }
-        java.io.File(System.getProperty("java.io.tmpdir"), "area.png").writeBytes(o.toByteArray())
     }
 }

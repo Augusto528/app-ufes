@@ -43,7 +43,7 @@ fun TelaWidgets(banco: BancoPc, ligados: WidgetsLigados, acoes: AcoesWidget, vol
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
                     "Marque os que ficam na área de trabalho, atrás das janelas. Lá, arraste pelo título e mude o tamanho pelo canto de baixo à direita. " +
-                        "Passe o mouse em cima para ver os botões: − e + (tamanho), ↗ (abrir o app), ⚙ (esta tela) e ✕ (tirar).",
+                        "Passe o mouse em cima para ver os botões de tamanho, abrir o app, escolher widgets e tirar.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (JanelaWindows.podeIniciarJunto) CardApp(Modifier.clickable { junto = !junto; JanelaWindows.iniciaJunto = junto }) {

@@ -2,7 +2,8 @@ package br.ufes.appufes.desktop
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -17,7 +18,13 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowOutward
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -30,11 +37,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.ComposeWindow
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.awt.awtEventOrNull
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
@@ -42,10 +53,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import br.ufes.appufes.dominio.Widgets
 import br.ufes.appufes.ui.telas.DadosWidgets
@@ -203,6 +212,11 @@ private fun JanelaWidget(w: WidgetPc, ligados: WidgetsLigados, dados: Widgets.Da
                 window.setSize(ceil(w.largura * novo).toInt(), (window.height * novo / zoom).roundToInt()) // a altura certa vem ao redesenhar
                 zoom = novo
             }
+            /** Ao crescer pelo botão, não deixa a ponta (onde ficam os botões) sair do monitor. */
+            fun caber() {
+                val m = window.graphicsConfiguration.bounds
+                window.setLocation(window.x.coerceIn(m.x, maxOf(m.x, m.x + m.width - window.width)), window.y.coerceIn(m.y, maxOf(m.y, m.y + m.height - window.height)))
+            }
             val passagem = remember { MutableInteractionSource() }
             val mouse by passagem.collectIsHoveredAsState()
             val densidade = LocalDensity.current
@@ -224,45 +238,57 @@ private fun JanelaWidget(w: WidgetPc, ligados: WidgetsLigados, dados: Widgets.Da
                         ) {
                             ConteudoWidget(
                                 w, dados, agora, acoes, mostrarLado = !mouse,
-                                cabecalho = Modifier.pointerInput(Unit) {
-                                    var mouse0 = Point(); var janela0 = Point()
-                                    detectDragGestures(
-                                        onDragStart = { mouse0 = MouseInfo.getPointerInfo().location; janela0 = window.location }, onDragEnd = ::guardar, onDragCancel = ::guardar,
-                                    ) { _, _ -> MouseInfo.getPointerInfo().location.let { window.setLocation(janela0.x + it.x - mouse0.x, janela0.y + it.y - mouse0.y) } }
-                                },
+                                cabecalho = Modifier.arrastar({ window.location }, { janela0, dx, dy -> window.setLocation(janela0.x + dx, janela0.y + dy) }, ::guardar),
                             )
                         }
                         if (mouse) {
                             Row(Modifier.align(Alignment.TopEnd).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Controle("−", "Diminuir") { mudarZoom(zoom * 0.9f); guardar() }
-                                Controle("+", "Aumentar") { mudarZoom(zoom * 1.1f); guardar() }
-                                Controle("↗", "Abrir o app") { acoes.abrir(w.destino) }
-                                Controle("⚙", "Escolher widgets") { acoes.abrir(PedidoPc(Aba.AJUSTES, tela = TELA_WIDGETS)) }
-                                Controle("✕", "Tirar da área de trabalho") { ligados.tirar(w) }
+                                Controle(Icons.Outlined.Remove, "Diminuir") { mudarZoom(zoom * 0.9f); caber(); guardar() }
+                                Controle(Icons.Outlined.Add, "Aumentar") { mudarZoom(zoom * 1.1f); caber(); guardar() }
+                                Controle(Icons.Outlined.ArrowOutward, "Abrir o app") { acoes.abrir(w.destino) }
+                                Controle(Icons.Outlined.Settings, "Escolher widgets") { acoes.abrir(PedidoPc(Aba.AJUSTES, tela = TELA_WIDGETS)) }
+                                Controle(Icons.Outlined.Close, "Tirar da área de trabalho") { ligados.tirar(w) }
                             }
-                            Box(
-                                Modifier.align(Alignment.BottomEnd).padding(2.dp).size(22.dp).pointerHoverIcon(PointerIcon(Cursor(Cursor.SE_RESIZE_CURSOR)))
-                                    .semantics { contentDescription = "Arraste para mudar o tamanho" }
-                                    .drawBehind {
-                                        fun risco(a: Float, b: Float) = drawLine(Color(Widgets.APAGADO), Offset((5 + a).dp.toPx(), 16.dp.toPx()), Offset(16.dp.toPx(), (5 + b).dp.toPx()), 1.6.dp.toPx(), StrokeCap.Round)
-                                        risco(3f, 3f); risco(7f, 7f)
-                                    }
-                                    .pointerInput(Unit) {
-                                        var mouse0 = Point(); var largura0 = 1f; var zoom0 = 1f
-                                        detectDragGestures(
-                                            onDragStart = { mouse0 = MouseInfo.getPointerInfo().location; largura0 = window.width.toFloat(); zoom0 = zoom }, onDragEnd = ::guardar, onDragCancel = ::guardar,
-                                        ) { _, _ -> MouseInfo.getPointerInfo().location.let { mudarZoom(zoom0 * (largura0 + (it.x - mouse0.x) + (it.y - mouse0.y) * 0.6f) / largura0) } }
-                                    },
-                            )
                         }
                     }
+                    // Sempre aqui, mesmo invisível: se sumisse quando o mouse sai do widget, o arraste pararia no meio.
+                    // E fora do tamanho do widget: mudar a densidade também pararia.
+                    Box(
+                        Modifier.align(Alignment.BottomEnd).padding(2.dp).size(22.dp).pointerHoverIcon(PointerIcon(Cursor(Cursor.SE_RESIZE_CURSOR)))
+                            .semantics { contentDescription = "Arraste para mudar o tamanho" }.alpha(if (mouse) 1f else 0f)
+                            .drawBehind {
+                                fun risco(a: Float) = drawLine(Color(Widgets.APAGADO), Offset((5 + a).dp.toPx(), 16.dp.toPx()), Offset(16.dp.toPx(), (5 + a).dp.toPx()), 1.6.dp.toPx(), StrokeCap.Round)
+                                risco(1f); risco(6f)
+                            }
+                            .arrastar({ window.width to zoom }, { (largura0, zoom0), dx, dy -> mudarZoom(zoom0 * (largura0 + dx + dy * 0.6f) / largura0) }, ::guardar),
+                    )
                 }
             }
         }
     }
 }
 
+private fun PointerEvent.naTela(): Point = awtEventOrNull?.locationOnScreen ?: MouseInfo.getPointerInfo().location
+
+/** Arrastar medindo o mouse na tela, porque a própria janela muda de lugar ou de tamanho embaixo dele. */
+private fun <T> Modifier.arrastar(inicio: () -> T, mover: (T, Int, Int) -> Unit, fim: () -> Unit) = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown()
+        val mouse0 = currentEvent.naTela()
+        val de = inicio()
+        var moveu = false
+        try {
+            do {
+                val evento = awaitPointerEvent()
+                val mouse = evento.naTela()
+                if (mouse != mouse0) moveu = true
+                if (moveu) mover(de, mouse.x - mouse0.x, mouse.y - mouse0.y)
+            } while (evento.changes.any { it.pressed })
+        } finally { if (moveu) fim() }
+    }
+}
+
 @Composable
-private fun Controle(texto: String, descricao: String, clique: () -> Unit) = Box(
+private fun Controle(icone: ImageVector, descricao: String, clique: () -> Unit) = Box(
     Modifier.size(26.dp).clip(CircleShape).background(Color(0xFF33333D)).clickable(onClick = clique).semantics { contentDescription = descricao }, contentAlignment = Alignment.Center,
-) { Text(texto, color = Color(Widgets.TEXTO), fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+) { Icon(icone, null, Modifier.size(15.dp), tint = Color(Widgets.TEXTO)) }
