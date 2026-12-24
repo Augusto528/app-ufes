@@ -9,9 +9,11 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.application
 import br.ufes.appufes.dominio.Widgets
+import com.sun.jna.Native
 import com.sun.jna.platform.win32.User32
 import com.sun.jna.platform.win32.WinDef
 import com.sun.jna.platform.win32.WinUser
+import com.sun.jna.win32.StdCallLibrary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -109,6 +111,20 @@ class WidgetsPcTest {
         return i
     }
 
+    private interface Tela : StdCallLibrary { fun WindowFromPoint(p: WinDef.POINT.ByValue): WinDef.HWND? }
+
+    /** Um ponto em que só a área de trabalho aparece, sem nenhuma janela por cima. */
+    private fun pontoLivre(): Point? {
+        val u = Native.load("user32", Tela::class.java)
+        val t = java.awt.Toolkit.getDefaultToolkit().screenSize
+        val pontos = (20 until t.width - 20 step 40).flatMap { x -> (20 until t.height - 80 step 40).map { y -> Point(x, y) } }
+        return pontos.firstOrNull { p ->
+            val nome = CharArray(64)
+            User32.INSTANCE.GetClassName(User32.INSTANCE.GetAncestor(u.WindowFromPoint(WinDef.POINT.ByValue(p.x, p.y)), WinUser.GA_ROOT), nome, nome.size)
+            Native.toString(nome) in setOf("Progman", "WorkerW")
+        }
+    }
+
     @Test fun janelaPresaFicaAtrasDasOutrasMesmoQuandoTentamTrazerParaFrente() {
         noWindows()
         fun janela(x: Int, cor: Color, preparar: JFrame.() -> Unit = {}) = JFrame().apply { isUndecorated = true; contentPane.background = cor; setBounds(x, 100, 300, 200); preparar(); isVisible = true }
@@ -131,15 +147,17 @@ class WidgetsPcTest {
         Thread.sleep(300)
         atras("SetWindowPos")
         // Um clique de verdade. Só no CI: no computador de alguém, clicaria no que estivesse na frente.
-        if (System.getenv("CI") != null) {
+        // O terminal do CI abre cada vez num lugar: o widget vai para um pedaço livre da área de trabalho.
+        val livre = if (System.getenv("CI") != null) pontoLivre() else null
+        if (livre != null) {
             var cliques = 0
             SwingUtilities.invokeAndWait {
                 widget.addMouseListener(object : java.awt.event.MouseAdapter() { override fun mousePressed(e: java.awt.event.MouseEvent) { cliques++ } })
-                widget.setLocation(0, 300) // na beirada, fora da janela do terminal do CI
+                widget.setLocation(livre.x - 10, livre.y - 10)
             }
             Thread.sleep(700)
             java.awt.Robot().apply {
-                mouseMove(20, 400); delay(600)
+                mouseMove(livre.x, livre.y); delay(600)
                 mousePress(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); delay(60); mouseRelease(java.awt.event.InputEvent.BUTTON1_DOWN_MASK)
             }
             for (i in 1..50) if (cliques == 0) Thread.sleep(100) // o Windows entrega o clique quando pode
