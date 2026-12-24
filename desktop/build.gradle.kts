@@ -20,6 +20,15 @@ val copiarDados by tasks.registering(Sync::class) {
 }
 sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("dadosDoApp")).builtBy(copiarDados)) }
 
+// Esquemas de cada versão do banco do celular, com o nome do banco do PC: o Room gera deles as conversões de cópias antigas.
+val esquemasDoBanco = layout.buildDirectory.dir("esquemas")
+val copiarEsquemas by tasks.registering(Sync::class) {
+    from(rootDir.resolve("app/schemas/br.ufes.appufes.data.BancoApp")) { into("br.ufes.appufes.desktop.BancoPc") }
+    into(esquemasDoBanco)
+}
+ksp { arg("room.schemaLocation", esquemasDoBanco.get().asFile.path) }
+tasks.matching { it.name == "kspKotlin" }.configureEach { inputs.files(copiarEsquemas).withPropertyName("esquemasDoBanco") }
+
 // Visual compartilhado com o celular (Compose puro): paleta/tipografia/formas e os componentes básicos. Mesmo arquivo, mesma cara.
 val copiarVisual by tasks.registering(Sync::class) {
     val ui = rootDir.resolve("app/src/main/java/br/ufes/appufes/ui")
