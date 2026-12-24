@@ -46,12 +46,9 @@ import br.ufes.appufes.ui.telas.TelaMaterias
 @Composable
 fun AppRaiz(app: AppUfes, atalho: String? = null, atalhoUsado: () -> Unit = {}) {
     val nav = rememberNavController()
-    // Atalhos do widget: "faltas" abre a aba Faltas; "lancar" abre Lançar notas.
+    // Toque num widget: abre a tela dele.
     androidx.compose.runtime.LaunchedEffect(atalho) {
-        when (atalho) {
-            "faltas" -> nav.navigate(Destino.FALTAS.rota) { launchSingleTop = true }
-            "lancar" -> nav.navigate("lancar") { launchSingleTop = true }
-        }
+        atalho?.let(::destinoDoAtalho)?.let { nav.navigate(it) { launchSingleTop = true } }
         if (atalho != null) atalhoUsado()
     }
     val entrada by nav.currentBackStackEntryAsState()

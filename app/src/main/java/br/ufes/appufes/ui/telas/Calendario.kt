@@ -99,15 +99,6 @@ private fun corEvento(t: CalendarioUfes.Tipo): Color = when (t) {
     CalendarioUfes.Tipo.SEMESTRE -> Etiquetas.verde
 }
 
-/** Pista de cada evento, para dois que se cruzam nunca ficarem um sobre o outro. */
-private fun pistas(eventos: List<CalendarioUfes.Evento>): List<Pair<CalendarioUfes.Evento, Int>> {
-    val fimDaPista = mutableListOf<LocalDate>()
-    return eventos.sortedWith(compareBy<CalendarioUfes.Evento> { it.inicio }.thenByDescending { it.fim }).map { e ->
-        val livre = fimDaPista.indexOfFirst { it < e.inicio }
-        if (livre >= 0) { fimDaPista[livre] = e.fim; e to livre } else { fimDaPista += e.fim; e to fimDaPista.lastIndex }
-    }
-}
-
 /** Mês em que um evento de vários dias é um risco contínuo na cor dele; no PC o risco leva o nome. */
 @Composable
 private fun MesUfes(hoje: LocalDate, largo: Boolean) {
@@ -115,7 +106,7 @@ private fun MesUfes(hoje: LocalDate, largo: Boolean) {
     var mes by remember { mutableStateOf(YearMonth.from(hoje)) }
     var escolhido by remember { mutableStateOf<LocalDate?>(hoje) }
     fun ir(m: YearMonth) { mes = m; escolhido = hoje.takeIf { YearMonth.from(it) == m } }
-    val doMes = remember(mes) { pistas(CalendarioUfes.eventos.filter { it.inicio <= mes.atEndOfMonth() && it.fim >= mes.atDay(1) }) }
+    val doMes = remember(mes) { CalendarioUfes.pistas(CalendarioUfes.eventos.filter { it.inicio <= mes.atEndOfMonth() && it.fim >= mes.atDay(1) }) }
     val alturaRisco = if (largo) 20.dp else 5.dp
     val passo = alturaRisco + if (largo) 4.dp else 5.dp
     val topo = if (largo) 32.dp else 30.dp

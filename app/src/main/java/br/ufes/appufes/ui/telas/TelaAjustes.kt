@@ -327,8 +327,9 @@ fun TelaAjustes(app: AppUfes) {
             }
             Secao("Widget", plural(widgetItens.size, "item", "itens"), icone = Icons.Outlined.Widgets, cor = br.ufes.appufes.ui.theme.Etiquetas.rosa) {
                 Text(
-                    "Escolha o que aparece no widget da tela inicial. Vale para todos os widgets já colocados; " +
-                        "ao colocar um novo, dá para escolher só para ele. Aumente ou diminua o widget segurando-o na tela inicial.",
+                    "Escolha o que aparece no widget Resumo da tela inicial. Vale para todos os widgets já colocados; " +
+                        "ao colocar um novo, dá para escolher só para ele. Aumente ou diminua o widget segurando-o na tela inicial. " +
+                        "Há outros dez, como Aulas de hoje, Faltas e os calendários: segure um espaço vazio da tela inicial e toque em Widgets.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 EscolhaItensWidget(widgetItens) {

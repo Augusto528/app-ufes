@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wg_linha" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="4dp" android:paddingBottom="4dp">
+    <LinearLayout android:id="@+id/wg_cal" android:layout_width="44dp" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center" android:background="@drawable/wg_cal"
+        android:paddingTop="3dp" android:paddingBottom="3dp" android:layout_marginEnd="10dp">
+        <TextView android:id="@+id/wg_c1" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="15sp" android:textStyle="bold" android:textColor="#FFF3F3F6" />
+        <TextView android:id="@+id/wg_c2" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="10sp" android:textStyle="bold" android:textColor="#FF9898A6" />
+    </LinearLayout>
+    <TextView android:id="@+id/wg_cor" android:layout_width="4dp" android:layout_height="34dp"
+        android:layout_marginEnd="10dp" android:background="#FF1ED760" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/wg_l1" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="14sp" android:textStyle="bold" android:textColor="#FFF3F3F6" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/wg_l2" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="12sp" android:textColor="#FF9898A6" android:singleLine="true" android:ellipsize="end" />
+    </LinearLayout>
+    <TextView android:id="@+id/wg_dir" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="8dp" android:background="@drawable/wg_chip" android:paddingStart="8dp" android:paddingEnd="8dp"
+        android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="11sp" android:textStyle="bold" android:textColor="#FFF3F3F6" />
+</LinearLayout>

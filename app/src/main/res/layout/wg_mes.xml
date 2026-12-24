@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Calendário de faltas e calendário do mês da UFES: o mês é uma imagem; os botões e a parte de baixo são de verdade. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/wg_fundo"
+    android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/wg_ico" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="15sp" android:layout_marginEnd="7dp" android:textColor="#FF2AD4FF" />
+        <TextView android:id="@+id/wg_titulo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:textSize="15sp" android:textStyle="bold" android:textColor="#FFF3F3F6" android:singleLine="true" android:ellipsize="end" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp" android:layout_marginBottom="8dp">
+        <TextView android:id="@+id/wg_mes" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:textSize="16sp" android:textStyle="bold" android:textColor="#FFF3F3F6" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/wg_antes" style="@style/WidgetBotao" android:layout_width="36dp" android:text="‹" android:contentDescription="@string/wg_mes_antes" />
+        <TextView android:id="@+id/wg_agora" style="@style/WidgetBotao" android:layout_width="wrap_content" android:layout_marginStart="6dp" android:text="@string/wg_mes_hoje" android:contentDescription="@string/wg_mes_voltar" />
+        <TextView android:id="@+id/wg_depois" style="@style/WidgetBotao" android:layout_width="36dp" android:layout_marginStart="6dp" android:text="›" android:contentDescription="@string/wg_mes_depois" />
+    </LinearLayout>
+    <ImageView android:id="@+id/wg_img" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:scaleType="fitCenter" android:importantForAccessibility="yes" />
+    <LinearLayout android:id="@+id/wg_legenda" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:minHeight="34dp" android:layout_marginTop="8dp">
+        <ImageView android:layout_width="12dp" android:layout_height="12dp" android:src="@drawable/wg_dia_falta" android:importantForAccessibility="no" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp"
+            android:text="@string/wg_dia_falta" android:textSize="12sp" android:textColor="#FF9898A6" android:singleLine="true" />
+        <ImageView android:layout_width="12dp" android:layout_height="12dp" android:layout_marginStart="12dp" android:src="@drawable/wg_dia_sem_aula" android:importantForAccessibility="no" />
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp"
+            android:text="@string/wg_dia_sem_aula" android:textSize="12sp" android:textColor="#FF9898A6" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/wg_faltei" style="@style/WidgetBotao" android:layout_width="wrap_content" android:layout_marginStart="8dp"
+            android:background="@drawable/wg_botao_verde" android:textColor="#FF06130B" android:text="@string/wg_faltei" />
+        <TextView android:id="@+id/wg_desfazer" style="@style/WidgetBotao" android:layout_width="wrap_content" android:layout_marginStart="8dp"
+            android:text="@string/wg_desfazer" android:visibility="gone" />
+    </LinearLayout>
+    <TextView android:id="@+id/wg_vazio" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:text="@string/wg_ufes_vazio" android:textSize="13sp" android:textColor="#FF9898A6" android:visibility="gone" />
+    <LinearLayout android:id="@+id/wg_itens" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+</LinearLayout>

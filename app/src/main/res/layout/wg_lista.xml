@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/wg_fundo"
+    android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp" android:paddingBottom="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="8dp">
+        <TextView android:id="@+id/wg_ico" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="15sp" android:layout_marginEnd="7dp" android:textColor="#FF1ED760" />
+        <TextView android:id="@+id/wg_titulo" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:textSize="15sp" android:textStyle="bold" android:textColor="#FFF3F3F6" android:singleLine="true" android:ellipsize="end" />
+        <TextView android:id="@+id/wg_lado" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="12sp" android:textColor="#FF9898A6" android:singleLine="true" />
+    </LinearLayout>
+    <TextView android:id="@+id/wg_vazio" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textSize="13sp" android:textColor="#FF9898A6" android:visibility="gone" />
+    <LinearLayout android:id="@+id/wg_itens" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="vertical" />
+</LinearLayout>

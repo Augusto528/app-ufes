@@ -30,11 +30,72 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
-        <receiver android:name=".ui.WidgetResumo" android:exported="false">
+        <receiver android:name=".ui.WidgetResumo" android:exported="false" android:label="@string/widget_nome">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_resumo_info" />
+        </receiver>
+        <!-- Os outros widgets, um por assunto (ui/WidgetsUfes.kt). -->
+        <receiver android:name=".ui.WidgetAulasHoje" android:exported="false" android:label="@string/wg_hoje">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_hoje" />
+        </receiver>
+        <receiver android:name=".ui.WidgetProximas" android:exported="false" android:label="@string/wg_prox">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_prox" />
+        </receiver>
+        <receiver android:name=".ui.WidgetFaltas" android:exported="false" android:label="@string/wg_faltas">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_faltas" />
+        </receiver>
+        <receiver android:name=".ui.WidgetNotas" android:exported="false" android:label="@string/wg_notas">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_notas" />
+        </receiver>
+        <receiver android:name=".ui.WidgetPassarDireto" android:exported="false" android:label="@string/wg_passar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_passar" />
+        </receiver>
+        <receiver android:name=".ui.WidgetGrade" android:exported="false" android:label="@string/wg_grade">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_grade" />
+        </receiver>
+        <receiver android:name=".ui.WidgetLancarNota" android:exported="false" android:label="@string/wg_nota">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_nota" />
+        </receiver>
+        <receiver android:name=".ui.WidgetSites" android:exported="false" android:label="@string/wg_sites">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_sites" />
+        </receiver>
+        <receiver android:name=".ui.WidgetCalendarioFaltas" android:exported="false" android:label="@string/wg_fcal">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_fcal" />
+        </receiver>
+        <receiver android:name=".ui.WidgetCalendarioUfes" android:exported="false" android:label="@string/wg_ucal">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/wg_ucal" />
         </receiver>
 
         <activity android:name=".ui.ConfigurarWidget" android:exported="true">
