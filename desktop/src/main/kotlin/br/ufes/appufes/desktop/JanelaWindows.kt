@@ -27,6 +27,7 @@ object JanelaWindows {
 
     private val dwm by lazy { Native.load("dwmapi", Dwm::class.java) }
     private val FUNDO = WinDef.HWND(Pointer.createConstant(1)) // HWND_BOTTOM
+    private const val NAO_ATIVAR = 0x08000000 // WS_EX_NOACTIVATE
     private const val DONO = -8 // GWLP_HWNDPARENT
     private const val SEM_ORDEM = 0x4 // SWP_NOZORDER
     private const val POSICAO_MUDANDO = 0x46 // WM_WINDOWPOSCHANGING
@@ -45,6 +46,8 @@ object JanelaWindows {
     fun prender(w: Window) {
         val h = endereco(w)
         areaDeTrabalho()?.let { User32.INSTANCE.SetWindowLongPtr(h, DONO, it.pointer) }
+        // Nunca vira a janela ativa (ativar é o único caminho que põe uma janela na frente sem passar por manterNoFundo).
+        User32.INSTANCE.SetWindowLong(h, WinUser.GWL_EXSTYLE, User32.INSTANCE.GetWindowLong(h, WinUser.GWL_EXSTYLE) or NAO_ATIVAR)
         manterNoFundo(h)
         User32.INSTANCE.SetWindowPos(h, FUNDO, 0, 0, 0, 0, WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or WinUser.SWP_NOACTIVATE)
     }

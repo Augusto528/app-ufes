@@ -127,9 +127,25 @@ class WidgetsPcTest {
         SwingUtilities.invokeAndWait { widget.toFront(); widget.setLocation(120, 110) }
         Thread.sleep(300)
         atras("toFront")
-        User32.INSTANCE.SetWindowPos(h, WinDef.HWND(com.sun.jna.Pointer.NULL), 0, 0, 0, 0, WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE)
+        User32.INSTANCE.SetWindowPos(h, WinDef.HWND(com.sun.jna.Pointer.NULL), 0, 0, 0, 0, WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or WinUser.SWP_NOACTIVATE)
         Thread.sleep(300)
         atras("SetWindowPos")
+        // Um clique de verdade. Só no CI: no computador de alguém, clicaria no que estivesse na frente.
+        if (System.getenv("CI") != null) {
+            var cliques = 0
+            SwingUtilities.invokeAndWait {
+                widget.addMouseListener(object : java.awt.event.MouseAdapter() { override fun mousePressed(e: java.awt.event.MouseEvent) { cliques++ } })
+                widget.setLocation(0, 300) // na beirada, fora da janela do terminal do CI
+            }
+            Thread.sleep(300)
+            java.awt.Robot().apply {
+                mouseMove(20, 400); delay(200)
+                mousePress(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); mouseRelease(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); delay(300)
+            }
+            atras("clique")
+            assertEquals("o clique tem de chegar ao widget", 1, cliques)
+            SwingUtilities.invokeAndWait { widget.setLocation(120, 110) }
+        }
         assertEquals("mover continua funcionando", Point(120, 110), widget.location)
         assertTrue(JanelaWindows.existe(h))
         SwingUtilities.invokeAndWait { widget.dispose(); outra.dispose() }
