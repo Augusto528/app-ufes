@@ -91,6 +91,15 @@ object CalendarioUfes {
     fun diasSemAula(inicio: LocalDate, fim: LocalDate): List<Evento> =
         eventos.filter { (it.tipo == Tipo.FERIADO || it.tipo == Tipo.RECESSO) && it.fim >= inicio && it.inicio <= fim }
 
+    /** Pista de cada evento, para dois que se cruzam nunca ficarem um sobre o outro. */
+    fun pistas(eventos: List<Evento>): List<Pair<Evento, Int>> {
+        val fimDaPista = mutableListOf<LocalDate>()
+        return eventos.sortedWith(compareBy<Evento> { it.inicio }.thenByDescending { it.fim }).map { e ->
+            val livre = fimDaPista.indexOfFirst { it < e.inicio }
+            if (livre >= 0) { fimDaPista[livre] = e.fim; e to livre } else { fimDaPista += e.fim; e to fimDaPista.lastIndex }
+        }
+    }
+
     /** Avisos de prazos: no dia anterior ao início e no último dia de cada prazo ou período de provas. Chave única por aviso. */
     fun avisosDoDia(hoje: LocalDate): List<Pair<String, String>> = eventos.filter { it.tipo == Tipo.PRAZO || it.tipo == Tipo.PROVAS || it.tipo == Tipo.SEMESTRE }
         .mapNotNull { ev ->

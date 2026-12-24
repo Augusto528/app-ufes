@@ -1,4 +1,37 @@
 <resources>
     <string name="app_name">UFES</string>
     <string name="widget_descricao">Próxima aula, próxima prova e faltas</string>
+    <string name="widget_nome">Resumo</string>
+    <string name="wg_hoje">Aulas de hoje</string>
+    <string name="wg_hoje_descricao">Aulas de hoje e quanto falta para a próxima</string>
+    <string name="wg_prox">Próximas avaliações</string>
+    <string name="wg_prox_descricao">Próximas provas e trabalhos</string>
+    <string name="wg_faltas">Faltas</string>
+    <string name="wg_faltas_descricao">Faltas usadas e quanto sobra em cada matéria</string>
+    <string name="wg_notas">Notas</string>
+    <string name="wg_notas_descricao">CR acumulado, CR do semestre e média</string>
+    <string name="wg_passar">Para passar direto</string>
+    <string name="wg_passar_descricao">Quanto você precisa tirar em cada matéria para passar direto</string>
+    <string name="wg_grade">Grade de horário</string>
+    <string name="wg_grade_descricao">Sua grade da semana, com a aula de agora</string>
+    <string name="wg_nota">Lançar nota</string>
+    <string name="wg_nota_descricao">Avaliações esperando nota: toque para lançar</string>
+    <string name="wg_sites">Sites importantes</string>
+    <string name="wg_sites_descricao">Sites da UFES: toque para abrir</string>
+    <string name="wg_fcal">Calendário de faltas</string>
+    <string name="wg_fcal_descricao">O mês com os dias de falta e o botão Faltei hoje</string>
+    <string name="wg_ucal">Calendário do mês da UFES</string>
+    <string name="wg_ucal_descricao">O mês com prazos, provas e feriados da UFES</string>
+    <string name="wg_cr_acumulado">CR acumulado</string>
+    <string name="wg_cr_semestre">CR do semestre</string>
+    <string name="wg_media">média simples</string>
+    <string name="wg_mes_antes">Mês anterior</string>
+    <string name="wg_mes_hoje">Hoje</string>
+    <string name="wg_mes_voltar">Voltar para hoje</string>
+    <string name="wg_mes_depois">Próximo mês</string>
+    <string name="wg_dia_falta">dia com falta</string>
+    <string name="wg_dia_sem_aula">dia sem aula</string>
+    <string name="wg_ufes_vazio">Nenhuma data da UFES neste mês.</string>
+    <string name="wg_faltei">Faltei hoje</string>
+    <string name="wg_desfazer">Desfazer</string>
 </resources>

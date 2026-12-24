@@ -51,7 +51,7 @@ class WidgetResumo : AppWidgetProvider() {
             if (ids.isNotEmpty()) desenhar(ctx, g, ids)
         }
 
-        /** Extra do Intent que abre o app num atalho do widget: "faltas" ou "lancar". */
+        /** Extra do Intent que abre o app na tela de um widget: uma rota aceita por [destinoDoAtalho]. */
         const val ATALHO = "atalho"
 
         private fun abrirApp(ctx: Context, atalho: String?, codigo: Int): PendingIntent {

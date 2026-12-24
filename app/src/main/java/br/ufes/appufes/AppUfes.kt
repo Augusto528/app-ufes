@@ -64,6 +64,7 @@ class AppUfes : Application() {
                     }
                     runCatching { Agenda.atualizarSePreciso(this@AppUfes, banco) }
                     runCatching { br.ufes.appufes.ui.WidgetResumo.atualizarTodos(this@AppUfes) }
+                    runCatching { br.ufes.appufes.ui.WidgetUfes.atualizarTodos(this@AppUfes) }
                 }
             }
         })
