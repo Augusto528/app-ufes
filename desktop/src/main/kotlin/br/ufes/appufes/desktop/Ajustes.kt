@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.IosShare
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -38,7 +39,7 @@ import br.ufes.appufes.ui.theme.Etiquetas
 
 /** Ajustes do PC: tema, Drive, importação e exportação; o que no celular fica na tela Ajustes. */
 @Composable
-fun Ajustes(banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, conectado: Boolean, drive: () -> Unit, importar: () -> Unit) {
+fun Ajustes(banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, conectado: Boolean, drive: () -> Unit, widgets: () -> Unit, importar: () -> Unit) {
     Column(
         Modifier.fillMaxSize().fundoTela(MaterialTheme.colorScheme.primary).verticalScroll(rememberScrollState()).wrapContentWidth().widthIn(max = 800.dp).fillMaxWidth().padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -51,6 +52,7 @@ fun Ajustes(banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, conect
         Linha(if (claro) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, Etiquetas.rosa, "Tema ${if (claro) "claro" else "escuro"}", "Alterna entre claro e escuro", { mudarTema(!claro) }) {
             Switch(!claro, { mudarTema(!it) })
         }
+        Linha(Icons.Outlined.Widgets, Etiquetas.roxo, "Widgets na área de trabalho", "Aulas, notas, faltas e calendários sempre à vista", widgets)
         TituloGrupo("Exportar")
         Secao("Exportar", "boletim em PDF e avaliações em .ics", Icons.Outlined.IosShare, Etiquetas.laranja) { PainelExportar(banco) }
         TituloGrupo("Curso")

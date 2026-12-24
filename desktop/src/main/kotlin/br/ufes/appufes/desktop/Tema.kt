@@ -21,6 +21,10 @@ private val Inter = FontFamily(
 )
 private val Tipografia = tipografiaApp(Manrope, Inter, tituloDeTela = 44.0)
 
+/** Tema dos widgets: sempre escuro, e sem mexer no claro/escuro escolhido para o app (Etiquetas é uma só). */
+@Composable
+fun TemaWidgets(conteudo: @Composable () -> Unit) = MaterialTheme(colorScheme = PaletaEscura, typography = Tipografia, shapes = FormasApp, content = conteudo)
+
 /** Mesmo tema do celular (paleta, tipografia e formas vêm do mesmo arquivo), com o verde padrão como destaque. */
 @Composable
 fun TemaPc(claro: Boolean, conteudo: @Composable () -> Unit) {

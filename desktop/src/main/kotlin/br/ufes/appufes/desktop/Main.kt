@@ -65,24 +65,45 @@ private class Tingido(val p: Painter, val cor: Color) : Painter() {
     override fun DrawScope.onDraw() = with(p) { draw(size, colorFilter = ColorFilter.tint(cor)) }
 }
 
-fun main() = application {
+fun main(args: Array<String>) {
+    val soBandeja = NA_BANDEJA in args
+    val instancia = InstanciaUnica()
+    if (instancia.assumir(mostrar = !soBandeja)) aplicativo(soBandeja, instancia)
+}
+
+private fun aplicativo(soBandeja: Boolean, instancia: InstanciaUnica) = application {
     val brasao = remember { androidx.compose.ui.res.useResource("icone.png") { androidx.compose.ui.graphics.painter.BitmapPainter(javax.imageio.ImageIO.read(it).toComposeImageBitmap()) } }
     var banco by remember { mutableStateOf(Dados.run { limpar(); abrir() }) }
     var claro by remember { mutableStateOf(prefs.getBoolean("tema_claro", false)) }
-    var visivel by remember { mutableStateOf(true) }
+    var visivel by remember { mutableStateOf(!soBandeja) }
+    var pedido by remember { mutableStateOf<PedidoPc?>(null) }
+    var naFrente by remember { mutableStateOf(0) }
+    val janela = rememberWindowState(width = 1200.dp, height = 800.dp)
+    val ligados = remember { WidgetsLigados() }
+    val escopo = rememberCoroutineScope()
+    fun mostrar(p: PedidoPc? = null) { pedido = p ?: pedido; visivel = true; janela.isMinimized = false; naFrente++ }
     var resumo by remember { mutableStateOf(emptyList<String>()) }
     val bandeja = rememberTrayState()
     // Atualiza o resumo a cada minuto (próxima aula muda com o relógio).
     LaunchedEffect(banco) { while (true) { resumo = runCatching { resumoBandeja(banco) }.getOrDefault(resumo); delay(60_000) } }
-    fun sair() { banco.close(); exitApplication() }
+    LaunchedEffect(Unit) { while (true) { if (instancia.pediramParaMostrar()) mostrar(); delay(500) } }
+    fun sair() { instancia.soltar(); banco.close(); exitApplication() }
+    val acoes = remember(banco) {
+        AcoesWidget(
+            abrir = ::mostrar, faltarHoje = { sim -> escopo.launch { runCatching { leitorWidgets(banco).faltarHoje(java.time.LocalDate.now(), sim) } } },
+            site = { url -> runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(url)) } },
+        )
+    }
+    WidgetsNaAreaDeTrabalho(ligados, banco, acoes)
     Tray(
         icon = brasao, state = bandeja,
         tooltip = "UFES" + resumo.firstOrNull()?.let { "\n$it" }.orEmpty(),
-        onAction = { visivel = true },
+        onAction = { mostrar() },
         menu = {
             resumo.forEach { Item(it, enabled = false, onClick = {}) }
             Separator()
-            Item("Abrir", onClick = { visivel = true })
+            Item("Abrir", onClick = { mostrar() })
+            Item("Widgets na área de trabalho…", onClick = { mostrar(PedidoPc(Aba.AJUSTES, tela = TELA_WIDGETS)) })
             Item("Sair", onClick = ::sair)
         },
     )
@@ -97,11 +118,12 @@ fun main() = application {
         },
         visible = visivel, icon = brasao,
         // O instalador (jpackage) informa a versão; "-D" = desktop, o celular usa "-A".
-        title = "UFES ${System.getProperty("jpackage.app-version") ?: "dev"}-D", state = rememberWindowState(width = 1200.dp, height = 800.dp),
+        title = "UFES ${System.getProperty("jpackage.app-version") ?: "dev"}-D", state = janela,
     ) {
+        LaunchedEffect(naFrente) { if (naFrente > 0) window.toFront() }
         TemaPc(claro) {
             Surface(Modifier.fillMaxSize()) {
-                App(brasao, banco, claro, { claro = it; prefs.putBoolean("tema_claro", it) }) { banco = it }
+                App(brasao, banco, claro, { claro = it; prefs.putBoolean("tema_claro", it) }, ligados, acoes, pedido, { pedido = null }) { banco = it }
                 Atualizacao.Dialogo(::sair)
             }
         }
@@ -109,7 +131,7 @@ fun main() = application {
 }
 
 @Composable
-private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, trocarBanco: (BancoPc) -> Unit) {
+private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, ligados: WidgetsLigados, acoes: AcoesWidget, pedido: PedidoPc?, atendido: () -> Unit, trocarBanco: (BancoPc) -> Unit) {
     var aba by remember { mutableStateOf(Aba.MATERIAS) }
     var materiaAberta by remember { mutableStateOf<Long?>(null) }
     var tela by remember { mutableStateOf<String?>(null) }
@@ -147,6 +169,7 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
         "resumo" -> verResumo = true
         else -> { irPara(Aba.MATERIAS); tela = qual }
     }
+    LaunchedEffect(pedido) { pedido?.let { irPara(it.aba); materiaAberta = it.materia; tela = it.tela; atendido() } }
     val painel = painelPc(banco, semestreEscolhido)
     val avisos = painel.avisos(::abrirMateria, ::abrirTela)
     if (verAvisos) PainelAvisos(avisos, painel.agora.toLocalDate(), null, {}, { verAvisos = false })
@@ -167,7 +190,8 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                     verticalAlignment = Alignment.CenterVertically,
                 ) { Text(it, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f)); TextButton({ aviso = null }) { Text("Ok") } }
             }
-            when (aba) {
+            if (tela == TELA_WIDGETS) TelaWidgets(banco, ligados, acoes) { tela = null }
+            else when (aba) {
                 Aba.MATERIAS -> when {
                     tela == "lancar" -> TelaLancarNotas(banco, { materiaAberta = it; tela = null }) { tela = null }
                     tela == "busca" -> TelaBusca(banco, { materiaAberta = it; tela = null }) { tela = null }
@@ -202,7 +226,7 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                 Aba.ANEXOS -> TelaAnexos(banco, inicio)
                 Aba.ESTUDO -> TelaEstudo(banco, inicio)
                 Aba.LINKS -> TelaLinks(inicio)
-                Aba.AJUSTES -> Ajustes(banco, claro, mudarTema, conectado, { drive = true }) { importando = true }
+                Aba.AJUSTES -> Ajustes(banco, claro, mudarTema, conectado, { drive = true }, { tela = TELA_WIDGETS }) { importando = true }
             }
         }
     }
