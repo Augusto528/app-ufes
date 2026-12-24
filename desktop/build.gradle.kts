@@ -62,6 +62,8 @@ dependencies {
     ksp(libs.room.compiler)
     testImplementation(libs.junit)
 }
+tasks.test { testLogging.showStandardStreams = true // RASCUNHO
+}
 
 compose.desktop {
     application {
