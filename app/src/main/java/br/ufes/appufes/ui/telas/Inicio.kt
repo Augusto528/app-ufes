@@ -21,7 +21,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -49,12 +51,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -75,9 +79,11 @@ import br.ufes.appufes.dominio.SituacaoFrequencia
 import br.ufes.appufes.ui.theme.Etiquetas
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.text.Collator
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlinx.coroutines.flow.flowOf
 
 // Tela inicial compartilhada entre o celular e o PC: números do semestre, cards das matérias e o painel do sininho.
@@ -203,6 +209,61 @@ fun BotaoTopo(texto: String, modifier: Modifier = Modifier, principal: Boolean =
     ) {
         icone?.let { Icon(it, null, Modifier.padding(end = 6.dp).size(19.dp)) }
         Text(texto, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, maxLines = 1, softWrap = false)
+    }
+}
+
+/** Ordem dos cards da tela inicial. O nome de cada opção fica salvo nas preferências. */
+enum class OrdemMaterias(val rotulo: String) {
+    PADRAO("Padrão"), URGENTE("Mais urgente"), NOTA("Nota"), ALFABETICA("A–Z");
+
+    companion object { fun de(nome: String?) = entries.firstOrNull { it.name == nome } ?: PADRAO }
+}
+
+/**
+ * Padrão: obrigatórias antes das optativas. Mais urgente: a próxima avaliação sem nota mais perto primeiro.
+ * Nota: a do anel, da maior para a menor (ou o contrário, com [crescente]). Quem não tem data ou nota vai para o fim.
+ */
+fun ordenarMaterias(
+    materias: List<Disciplina>, ordem: OrdemMaterias, crescente: Boolean, resultados: Map<Long, ResultadoNotas>, avaliacoes: List<Avaliacao>, hoje: LocalDate,
+): List<Disciplina> {
+    val porNome = compareBy<Disciplina, String>(Collator.getInstance(Locale.forLanguageTag("pt-BR"))) { it.nome }
+    return when (ordem) {
+        OrdemMaterias.PADRAO -> materias.sortedBy { it.optativa }
+        OrdemMaterias.ALFABETICA -> materias.sortedWith(porNome)
+        OrdemMaterias.NOTA -> {
+            val notas = materias.associate { d -> d.id to (resultados[d.id]?.let { it.notaFinal ?: it.mediaParcial } ?: d.notaFinal) }
+            val valor: Comparator<BigDecimal> = if (crescente) naturalOrder() else reverseOrder()
+            materias.sortedWith(compareBy<Disciplina, BigDecimal?>(nullsLast(valor)) { notas[it.id] }.then(porNome))
+        }
+        OrdemMaterias.URGENTE -> {
+            val proximas = avaliacoes.filter { it.nota == null && it.data != null && it.data >= hoje }.groupBy { it.disciplinaId }.mapValues { (_, l) -> l.minOf { it.data!! } }
+            materias.sortedWith(compareBy<Disciplina, LocalDate?>(nullsLast()) { d -> proximas[d.id].takeIf { d.situacao == SituacaoDisciplina.CURSANDO } }.then(porNome))
+        }
+    }
+}
+
+/** "Ordenar:" e as opções numa pílula. Tocar de novo em "Nota" inverte a direção. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SeletorOrdem(ordem: OrdemMaterias, crescente: Boolean, margem: Dp = 18.dp, mudar: (OrdemMaterias, crescente: Boolean) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        Text("Ordenar:", style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+        Row(Modifier.clip(CircleShape).background(c.surfaceContainer).horizontalScroll(rememberScrollState()).padding(4.dp)) {
+            OrdemMaterias.entries.forEach { o ->
+                val escolhida = o == ordem
+                Box(
+                    Modifier.clip(CircleShape).background(if (escolhida) c.surfaceContainerHighest else Color.Transparent)
+                        .selectable(escolhida, role = Role.Tab) { mudar(o, o == OrdemMaterias.NOTA && escolhida && !crescente) }
+                        .defaultMinSize(minHeight = 38.dp).padding(horizontal = margem),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val seta = if (o == OrdemMaterias.NOTA && escolhida) (if (crescente) " ↑" else " ↓") else ""
+                    Text(o.rotulo + seta, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = c.onSurface, maxLines = 1, softWrap = false,
+                        modifier = if (seta.isEmpty()) Modifier else Modifier.semantics { contentDescription = if (crescente) "Nota, da menor para a maior" else "Nota, da maior para a menor" })
+                }
+            }
+        }
     }
 }
 
