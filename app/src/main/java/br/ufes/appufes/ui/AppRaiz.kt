@@ -36,6 +36,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import br.ufes.appufes.ui.telas.TelaCalendarios
 import br.ufes.appufes.ui.telas.TelaCarga
+import br.ufes.appufes.ui.telas.AvisoImportacao
+import br.ufes.appufes.ui.telas.BackupRestaurado
+import br.ufes.appufes.ui.telas.ResultadoImportacao
 import br.ufes.appufes.ui.telas.importadorDeHistorico
 import br.ufes.appufes.ui.telas.TelaDisciplina
 import br.ufes.appufes.ui.telas.TelaFaltas
@@ -62,6 +65,9 @@ fun AppRaiz(app: AppUfes, atalho: String? = null, atalhoUsado: () -> Unit = {}) 
         text = { androidx.compose.material3.Text("Seus dados de uma versão antiga não puderam ser abertos nesta versão. Guardei uma cópia deles no aparelho e o app começou vazio, sem travar. A sincronização com o Drive foi desligada para não apagar sua cópia de lá. Fale com o Augusto antes de reativar.") },
         confirmButton = { androidx.compose.material3.TextButton(onClick = { recuperado = null }) { androidx.compose.material3.Text("OK") } },
     )
+    // Restaurar um backup reinicia o app: o resultado aparece aqui, depois de reabrir.
+    var restaurado by remember { mutableStateOf(BackupRestaurado.foiAgora(app)) }
+    if (restaurado) AvisoImportacao(ResultadoImportacao(true, "Os dados do backup já estão neste aparelho. Os anteriores ficaram guardados numa cópia no app.")) { restaurado = false }
     // Primeira abertura: escolher o curso (baixa só ele) e depois o tutorial. Quem já usava o app fica com a Engenharia Elétrica.
     var inicioOk by remember {
         val c = br.ufes.appufes.data.Cursos
@@ -117,7 +123,7 @@ private fun Telas(app: AppUfes, nav: NavHostController, irPara: (Destino) -> Uni
         composable(Destino.PLANEJAR.rota) { TelaMatricula(app.banco) }
         composable(Destino.CALENDARIOS.rota) { TelaCalendarios() }
         composable(Destino.CARGA.rota) {
-            val importar = importadorDeHistorico(app.banco) { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_LONG).show() }
+            val importar = importadorDeHistorico(app.banco)
             TelaCarga(
                 app.banco.disciplinas(), app.banco.historico(), app.banco.extras(), importar,
                 abrirOptativas = { PedidoPlanejar.optativas = true; irPara(Destino.PLANEJAR) }, abrirAtividades = { irPara(Destino.ATIVIDADES) },

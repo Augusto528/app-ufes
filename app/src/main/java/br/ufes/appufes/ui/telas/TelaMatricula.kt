@@ -3,10 +3,6 @@ package br.ufes.appufes.ui.telas
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,19 +24,24 @@ fun TelaMatricula(banco: BancoApp) {
     val ctx = LocalContext.current
     val escopo = rememberCoroutineScope()
     var lendo by remember { mutableStateOf(false) }
-    var erro by remember { mutableStateOf<String?>(null) }
+    var resultado by remember { mutableStateOf<ResultadoImportacao?>(null) }
     val importar = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             lendo = true
             escopo.launch {
-                runCatching { withContext(Dispatchers.IO) { ImportadorOferta.salvar(banco, ImportadorOferta.lerPdf(ctx, uri), banco.ofertas().ultima().first()) } }
-                    .onFailure { erro = it.message ?: "Não consegui ler este PDF." }
+                resultado = runCatching {
+                    withContext(Dispatchers.IO) {
+                        val o = ImportadorOferta.lerPdf(ctx, uri)
+                        ImportadorOferta.salvar(banco, o, banco.ofertas().ultima().first())
+                        ResultadoImportacao(true, "Oferta importada: ${o.disciplinas.size} disciplinas.")
+                    }
+                }.getOrElse { ResultadoImportacao.falha(it, "Não consegui ler este PDF.") }
                 lendo = false
             }
         }
     }
-    if (lendo) AlertDialog(onDismissRequest = {}, confirmButton = {}, title = { Text("Lendo a oferta…") }, text = { CircularProgressIndicator() })
-    erro?.let { AlertDialog(onDismissRequest = { erro = null }, title = { Text("Importar oferta") }, text = { Text(it) }, confirmButton = { TextButton({ erro = null }) { Text("OK") } }) }
+    if (lendo) ImportacaoEmAndamento("Lendo a oferta…")
+    resultado?.let { r -> AvisoImportacao(r) { resultado = null } }
 
     val dados = remember(banco) {
         DadosPlanejar(
