@@ -25,6 +25,11 @@ class PastasAvaliacoesTest {
         assertEquals("cada pasta tem a sua chave", 4, pastas.map { it.chave }.toSet().size)
     }
 
+    @Test fun porTipoIgnoraAsCategorias() {
+        val pastas = pastasDeAvaliacoes(listOf(av(1, "Lista 1", 7, TipoAvaliacao.LISTA), av(2, "Prova P1", 7), av(3, "Prova P2", 8)), emptyList())
+        assertEquals(listOf("Listas de exercícios" to 1, "Provas" to 2), pastas.map { it.nome to it.avaliacoes.size })
+    }
+
     @Test fun resumoContaAsSemNotaEMostraAProxima() {
         assertEquals("1 avaliação · sem data", resumoDaPasta(listOf(av(1, "P1", nota = "8")), hoje))
         assertEquals("2 avaliações", resumoDaPasta(listOf(av(1, "A", nota = "8", dia = -9), av(2, "B", nota = "7", dia = -2)), hoje))

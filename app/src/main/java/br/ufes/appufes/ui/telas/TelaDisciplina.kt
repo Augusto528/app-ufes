@@ -124,12 +124,14 @@ class DadosMateria(
 
 /**
  * Tela da matéria, igual no celular e no PC. [alerta] é a parte do limite de faltas que já pede atenção.
- * Dependem do aparelho: [anexos] (os arquivos), [menu] (as opções do ⋮; vazio esconde o botão) e [dataMudou] (refazer agenda e widget).
+ * Dependem do aparelho: [anexos] (os arquivos), [menu] (as opções do ⋮; vazio esconde o botão), [dataMudou] (refazer agenda e widget)
+ * e a escolha de agrupar as avaliações por tipo em vez de categoria ([porTipo], gravada por [guardarPorTipo]; vale para todas as matérias).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaDaMateria(
     banco: DadosMateria, id: Long, alerta: Double, editar: () -> Unit, voltar: () -> Unit, anexos: @Composable (Disciplina) -> Unit,
+    porTipo: Boolean, guardarPorTipo: (Boolean) -> Unit,
     menu: @Composable (Disciplina) -> List<Pair<String, () -> Unit>> = { emptyList() }, dataMudou: suspend () -> Unit = {},
 ) {
     val disciplina by remember(id) { banco.disciplinas.observar(id) }.collectAsState(initial = null)
@@ -151,6 +153,8 @@ fun TelaDaMateria(
     var verTodasAulas by remember { mutableStateOf(false) }
     var aba by rememberSaveable { mutableIntStateOf(0) }
     var verMais by rememberSaveable { mutableStateOf(false) }
+    var agruparPorTipo by remember { mutableStateOf(porTipo) }
+    val categoriasDasPastas = if (agruparPorTipo) emptyList() else categorias
     var pastasAbertas by rememberSaveable(id) { mutableStateOf(setOf<String>()) }
 
     val d = disciplina
@@ -314,8 +318,15 @@ fun TelaDaMateria(
                     Segmentos(listOf("Notas", "Presença", "Outros"), aba, Modifier.fillMaxWidth()) { aba = it }
                 }
 
+                // Sem avaliação em categoria, os dois jeitos dariam as mesmas pastas.
+                if (aba == 0 && avaliacoes.any { a -> categorias.any { it.id == a.categoriaId } }) item {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Agrupar por", Modifier.padding(start = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Segmentos(listOf("Categoria", "Tipo"), if (agruparPorTipo) 1 else 0, Modifier.width(220.dp)) { agruparPorTipo = it == 1; guardarPorTipo(agruparPorTipo) }
+                    }
+                }
                 // Avaliações em pastas que abrem e fecham; dentro, cada uma é uma linha que também abre.
-                if (aba == 0) items(pastasDeAvaliacoes(avaliacoes, categorias), key = { it.chave }) { p ->
+                if (aba == 0) items(pastasDeAvaliacoes(avaliacoes, categoriasDasPastas), key = { it.chave }) { p ->
                     val aberta = p.chave in pastasAbertas
                     Box(Modifier.clip(MaterialTheme.shapes.large).drawWithContent { drawContent(); drawRect(corMateria, size = Size(4.dp.toPx(), size.height)) }) {
                         Secao(
@@ -325,9 +336,9 @@ fun TelaDaMateria(
                         ) {
                             p.avaliacoes.forEach { a ->
                                 key(a.id) {
-                                    val doGrupo = if (p.categoria != null) a.tipo.rotulo else categorias.firstOrNull { it.id == a.categoriaId }?.nome
+                                    val categoria = categorias.firstOrNull { it.id == a.categoriaId }
                                     val pontos = extras.filter { it.destino == DestinoExtra.AVALIACAO && it.alvoId == a.id }.sumOf { it.pontos }
-                                    LinhaAvaliacao(a, p.categoria, doGrupo, pontos) {
+                                    LinhaAvaliacao(a, categoria, if (p.categoria != null) a.tipo.rotulo else categoria?.nome, pontos) {
                                         ExtrasDaAvaliacao(banco.categorias, a, extras, categorias, avaliacoes) { editando = a }
                                     }
                                 }
@@ -445,7 +456,7 @@ fun TelaDaMateria(
                     // A data vale para o app todo: as telas leem do banco; agenda e widget são refeitos já, sem esperar sair do app.
                     if (nova.data != a.data) dataMudou()
                 }
-                pastasAbertas = pastasAbertas + chaveDaPasta(nova, categorias) // para a avaliação salva não sumir numa pasta fechada
+                pastasAbertas = pastasAbertas + chaveDaPasta(nova, categoriasDasPastas) // para a avaliação salva não sumir numa pasta fechada
                 editando = null
             },
             excluir = if (a.id != 0L) ({ escopo.launch { banco.categorias.apagarExtrasDaAvaliacao(a.id); banco.avaliacoes.excluir(a) }; simulacoes.remove(a.id); editando = null }) else null,
@@ -619,7 +630,7 @@ private fun NotaDaPasta(p: PastaAvaliacoes, daCategoria: BigDecimal?) {
 
 /**
  * Uma avaliação dentro da pasta: uma linha com nome, data e nota, que abre ao tocar e mostra o conteúdo e [detalhes].
- * [grupo]: o que a pasta não diz (o tipo, na pasta da categoria).
+ * [grupo]: o que a pasta não diz (o tipo, na pasta da categoria; a categoria, na pasta do tipo).
  */
 @Composable
 private fun LinhaAvaliacao(a: Avaliacao, categoria: Categoria?, grupo: String?, pontosExtras: BigDecimal, detalhes: @Composable () -> Unit) {
