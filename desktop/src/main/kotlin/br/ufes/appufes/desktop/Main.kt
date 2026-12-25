@@ -139,7 +139,6 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
     var materiaAberta by remember { mutableStateOf<Long?>(null) }
     var tela by remember { mutableStateOf<String?>(null) }
     var editando by remember { mutableStateOf<Pair<Long, Long>?>(null) }
-    var aviso by remember { mutableStateOf<String?>(null) }
     var semestreEscolhido by remember(banco) { mutableStateOf<Long?>(null) }
     var novoSemestre by remember { mutableStateOf(false) }
     var verAvisos by remember { mutableStateOf(false) }
@@ -163,7 +162,7 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
         }
     }
     if (drive) DialogoDrive(conectado, situacaoSync, { conectado = it; if (!it) situacaoSync = null }, { sincronizar() }) { drive = false }
-    if (importando) Importar(window, banco, { importando = false }, { aviso = it }, trocarBanco)
+    if (importando) Importar(window, banco, { importando = false }, trocarBanco)
     fun irPara(a: Aba) { aba = a; materiaAberta = null; tela = null; editando = null }
     val inicio = { irPara(Aba.MATERIAS) }
     fun abrirMateria(id: Long) { irPara(Aba.MATERIAS); materiaAberta = id }
@@ -187,12 +186,6 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
         Lateral(brasao, aba, conectado, situacaoSync, painel, AvisosVistos.novos(avisos).size, { drive = true }, { verAvisos = true },
             { semestreEscolhido = it }, { novoSemestre = true }, { simular = true }, ::abrirMateria, ::irPara)
         Column(Modifier.fillMaxSize().clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.background)) {
-            aviso?.let {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 8.dp).clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.primaryContainer).padding(start = 16.dp, end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) { Text(it, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f)); TextButton({ aviso = null }) { Text("Ok") } }
-            }
             if (tela == TELA_WIDGETS) TelaWidgets(banco, ligados, acoes) { tela = null }
             else when (aba) {
                 Aba.MATERIAS -> when {

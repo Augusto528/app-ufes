@@ -134,9 +134,8 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
     var criandoSemestre by remember { mutableStateOf(false) }
     var excluindo by remember { mutableStateOf<Semestre?>(null) }
     var verResumo by remember { mutableStateOf(false) }
-    var aviso by remember { mutableStateOf<String?>(null) }
-    val importarHorario = importadorDeHorario(banco) { aviso = "$it Confira créditos e critérios de cada matéria e cadastre os feriados na aba Faltas."; escolhido.value = null }
-    val importarHistorico = importadorDeHistorico(banco) { aviso = it }
+    val importarHorario = importadorDeHorario(banco) { escolhido.value = null }
+    val importarHistorico = importadorDeHistorico(banco)
 
     // Avisos do sininho, só do semestre atual.
     val ctx = LocalContext.current
@@ -257,14 +256,6 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
 
     if (verResumo && semestre != null) ResumoSemestre(semestre, lista, disciplinas, todasDisciplinas, resultados, frequencias) { verResumo = false }
 
-    aviso?.let { msg ->
-        AlertDialog(
-            onDismissRequest = { aviso = null },
-            title = { Text("Importação concluída") },
-            text = { Text(msg) },
-            confirmButton = { TextButton(onClick = { aviso = null }) { Text("OK") } },
-        )
-    }
     if (criandoSemestre || dialogoSemestre != null) {
         DialogoNomeSemestre(
             inicial = dialogoSemestre?.nome ?: "",

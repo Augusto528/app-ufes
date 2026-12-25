@@ -13,7 +13,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -53,7 +52,7 @@ fun importadorDePlano(banco: BancoApp, d: Disciplina): AcoesPlano {
     val escopo = rememberCoroutineScope()
     val area = LocalClipboardManager.current
     var lendo by remember { mutableStateOf(false) }
-    var mensagem by remember { mutableStateOf<String?>(null) }
+    var resultado by remember { mutableStateOf<ResultadoImportacao?>(null) }
     var lido by remember { mutableStateOf<LeitorPlano.Resultado?>(null) }
     var modoIa by remember { mutableStateOf(false) }
     var prompt by remember { mutableStateOf<String?>(null) }
@@ -70,7 +69,7 @@ fun importadorDePlano(banco: BancoApp, d: Disciplina): AcoesPlano {
                 r.onSuccess { texto ->
                     if (modoIa) { prompt = PromptPlano.montar(texto); resposta = ""; erroResposta = null; copiado = false }
                     else lido = LeitorPlano.ler(texto)
-                }.onFailure { mensagem = it.message ?: "Não consegui ler este PDF." }
+                }.onFailure { resultado = ResultadoImportacao.falha(it, "Não consegui ler este PDF.") }
             }
         }
     }
@@ -108,11 +107,8 @@ fun importadorDePlano(banco: BancoApp, d: Disciplina): AcoesPlano {
         )
     }
 
-    if (lendo) AlertDialog(onDismissRequest = {}, confirmButton = {}, title = { Text("Lendo o plano…") }, text = { CircularProgressIndicator() })
-    mensagem?.let { m ->
-        AlertDialog(onDismissRequest = { mensagem = null }, title = { Text("Plano de ensino") }, text = { Text(m) },
-            confirmButton = { TextButton(onClick = { mensagem = null }) { Text("OK") } })
-    }
+    if (lendo) ImportacaoEmAndamento("Lendo o plano…")
+    resultado?.let { r -> AvisoImportacao(r) { resultado = null } }
     lido?.let { r ->
         val total = r.avaliacoes.fold(BigDecimal.ZERO) { s, a -> s + a.peso }
         AlertDialog(
@@ -156,8 +152,8 @@ fun importadorDePlano(banco: BancoApp, d: Disciplina): AcoesPlano {
                     lido = null
                     escopo.launch {
                         runCatching { ImportadorPlano.aplicar(banco, d.id, r) }
-                            .onSuccess { mensagem = if (r.avaliacoes.isEmpty()) "Informações do plano guardadas na aba Outros." else "$it avaliação(ões) criada(s) com os pesos do plano." }
-                            .onFailure { mensagem = it.message }
+                            .onSuccess { resultado = ResultadoImportacao(true, if (r.avaliacoes.isEmpty()) "Informações do plano guardadas na aba Outros." else "$it avaliação(ões) criada(s) com os pesos do plano.") }
+                            .onFailure { resultado = ResultadoImportacao.falha(it, "Não consegui gravar o plano.") }
                     }
                 }) { Text(if (r.avaliacoes.isEmpty()) "Guardar" else "Criar avaliações") }
             },

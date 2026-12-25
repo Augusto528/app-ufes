@@ -119,6 +119,8 @@ fun TelaAjustes(app: AppUfes) {
     val escopo = rememberCoroutineScope()
     val avisos = remember { SnackbarHostState() }
     var restaurarDe by remember { mutableStateOf<Uri?>(null) }
+    var restaurando by remember { mutableStateOf(false) }
+    var falhaRestaurar by remember { mutableStateOf<ResultadoImportacao?>(null) }
     var lembretes by remember { mutableStateOf(TrabalhoLembretes.ativo(ctx)) }
     var widgetItens by remember { mutableStateOf(ConfigWidget.padrao(ctx)) }
     var syncAtivo by remember { mutableStateOf(app.sincronizador.ativo) }
@@ -446,6 +448,8 @@ fun TelaAjustes(app: AppUfes) {
         }
     }
 
+    if (restaurando) ImportacaoEmAndamento("Restaurando o backup…")
+    falhaRestaurar?.let { r -> AvisoImportacao(r) { falhaRestaurar = null } }
     restaurarDrive?.let { (id, data) ->
         AlertDialog(
             onDismissRequest = { restaurarDrive = null },
@@ -454,12 +458,15 @@ fun TelaAjustes(app: AppUfes) {
             confirmButton = {
                 TextButton(onClick = {
                     restaurarDrive = null
+                    restaurando = true
                     escopo.launch {
                         val r = runCatching { withContext(Dispatchers.IO) { BackupDrive.restaurar(app, ContaGoogle.tokenSilencioso(ctx) ?: error("Conecte o Drive de novo"), id) } }
+                        restaurando = false
                         if (r.isSuccess) {
+                            BackupRestaurado.marcar(ctx)
                             ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
                             exitProcess(0)
-                        } else avisos.showSnackbar(r.exceptionOrNull()?.message ?: "Não foi possível restaurar.")
+                        } else falhaRestaurar = ResultadoImportacao.falha(r.exceptionOrNull()!!, "Não foi possível restaurar.")
                     }
                 }) { Text("Restaurar") }
             },
@@ -474,15 +481,18 @@ fun TelaAjustes(app: AppUfes) {
             confirmButton = {
                 TextButton(onClick = {
                     restaurarDe = null
+                    restaurando = true
                     escopo.launch {
                         val r = runCatching { withContext(Dispatchers.IO) { backup.restaurar(uri) } }
+                        restaurando = false
                         if (r.isSuccess) {
+                            BackupRestaurado.marcar(ctx)
                             ctx.startActivity(
                                 Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
                             )
                             exitProcess(0) // o banco foi trocado em disco: reabrir do zero evita usar a conexão antiga
                         } else {
-                            avisos.showSnackbar(r.exceptionOrNull()?.message ?: "Não foi possível restaurar.")
+                            falhaRestaurar = ResultadoImportacao.falha(r.exceptionOrNull()!!, "Não foi possível restaurar.")
                         }
                     }
                 }) { Text("Restaurar") }
@@ -490,6 +500,15 @@ fun TelaAjustes(app: AppUfes) {
             dismissButton = { TextButton(onClick = { restaurarDe = null }) { Text("Cancelar") } },
         )
     }
+}
+
+/** Restaurar reinicia o app; esta marca faz a tela inicial avisar que deu certo quando ele reabre. */
+internal object BackupRestaurado {
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("backup_restaurado", Context.MODE_PRIVATE)
+    @android.annotation.SuppressLint("ApplySharedPref") // o processo acaba logo depois: precisa estar em disco
+    fun marcar(ctx: Context) { prefs(ctx).edit().putBoolean("avisar", true).commit() }
+    /** Verdadeiro uma vez só, na primeira abertura depois de restaurar. */
+    fun foiAgora(ctx: Context) = prefs(ctx).getBoolean("avisar", false).also { if (it) prefs(ctx).edit().remove("avisar").apply() }
 }
 
 /** Versões guardadas pela sincronização; voltar a uma troca os dados de todos os aparelhos (ela vira a mais recente). */

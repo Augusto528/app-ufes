@@ -85,7 +85,7 @@ private fun ComoComecar(app: AppUfes, tutorial: () -> Unit, fim: () -> Unit) {
     val ctx = LocalContext.current
     val escopo = rememberCoroutineScope()
     var aviso by remember { mutableStateOf<String?>(null) }
-    val importar = importadorDeHistorico(app.banco) { aviso = it }
+    val importar = importadorDeHistorico(app.banco)
     val conectar = ContaGoogle.conectar { r ->
         r.onSuccess { token ->
             app.sincronizador.ativo = true; app.sincronizador.esquecerConta()

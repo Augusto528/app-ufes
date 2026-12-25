@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,36 +28,31 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Devolve a ação "Importar histórico (PDF)": lê, mostra o que muda e só grava depois de confirmar. */
+/** Devolve a ação "Importar histórico (PDF)": lê, mostra o que muda, só grava depois de confirmar e avisa como terminou. */
 @Composable
-fun importadorDeHistorico(banco: BancoApp, concluido: (String) -> Unit): () -> Unit {
+fun importadorDeHistorico(banco: BancoApp): () -> Unit {
     val ctx = LocalContext.current
     val escopo = rememberCoroutineScope()
-    var lendo by remember { mutableStateOf(false) }
-    var erro by remember { mutableStateOf<String?>(null) }
+    var andamento by remember { mutableStateOf<String?>(null) }
+    var resultado by remember { mutableStateOf<ResultadoImportacao?>(null) }
     var previa by remember { mutableStateOf<Pair<LeitorHistorico.Resultado, List<br.ufes.appufes.data.PlanoHistorico.Mudanca>>?>(null) }
 
     val escolher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            lendo = true
+            andamento = "Lendo o histórico…"
             escopo.launch {
                 val r = runCatching {
                     withContext(Dispatchers.IO) { ImportadorHistorico.lerPdf(ctx, uri).let { it to ImportadorHistorico.planejar(banco, it) } }
                 }
-                lendo = false
-                r.onSuccess { if (it.first.linhas.isEmpty()) erro = "Não achei nenhuma matéria neste PDF. Ele é o Histórico Acadêmico do Portal do Aluno?" else previa = it }
-                    .onFailure { erro = it.message ?: "Não consegui ler este PDF." }
+                andamento = null
+                r.onSuccess { if (it.first.linhas.isEmpty()) resultado = ResultadoImportacao(false, "Não achei nenhuma matéria neste PDF. Ele é o Histórico Acadêmico do Portal do Aluno?") else previa = it }
+                    .onFailure { resultado = ResultadoImportacao.falha(it, "Não consegui ler este PDF.") }
             }
         }
     }
 
-    if (lendo) AlertDialog(onDismissRequest = {}, confirmButton = {}, title = { Text("Lendo o PDF…") }, text = { CircularProgressIndicator() })
-    erro?.let { msg ->
-        AlertDialog(
-            onDismissRequest = { erro = null }, title = { Text("Importar histórico") }, text = { Text(msg) },
-            confirmButton = { TextButton(onClick = { erro = null }) { Text("OK") } },
-        )
-    }
+    andamento?.let { ImportacaoEmAndamento(it) }
+    resultado?.let { r -> AvisoImportacao(r) { resultado = null } }
     previa?.let { (r, mudancas) ->
         val muda = mudancas.filter { it.acao != Acao.IGUAL }
         val ignoradas = r.linhas.filter { ImportadorHistorico.situacao(it.situacao) == null }
@@ -92,10 +86,12 @@ fun importadorDeHistorico(banco: BancoApp, concluido: (String) -> Unit): () -> U
             },
             confirmButton = {
                 TextButton(enabled = muda.isNotEmpty(), onClick = {
+                    previa = null
+                    andamento = "Importando o histórico…"
                     escopo.launch {
-                        runCatching { ImportadorHistorico.aplicar(banco, mudancas) }
-                            .onSuccess { previa = null; concluido("Histórico importado: $it matérias atualizadas ou criadas.") }
-                            .onFailure { erro = it.message }
+                        resultado = runCatching { ResultadoImportacao(true, "Histórico importado: ${ImportadorHistorico.aplicar(banco, mudancas)} matérias atualizadas ou criadas.") }
+                            .getOrElse { ResultadoImportacao.falha(it, "Não consegui gravar o histórico.") }
+                        andamento = null
                     }
                 }) { Text("Aplicar") }
             },

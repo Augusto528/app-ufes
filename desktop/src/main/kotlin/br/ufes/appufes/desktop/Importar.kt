@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import br.ufes.appufes.ui.telas.AvisoImportacao
 import br.ufes.appufes.ui.telas.BotaoNeutro
+import br.ufes.appufes.ui.telas.ImportacaoEmAndamento
+import br.ufes.appufes.ui.telas.ResultadoImportacao
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import br.ufes.appufes.data.Oferta
 import br.ufes.appufes.data.PlanoHistorico
 import br.ufes.appufes.data.PlanoHistorico.Acao
 import br.ufes.appufes.dominio.LeitorHistorico
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -36,25 +39,42 @@ internal fun escolherArquivo(janela: Frame, titulo: String, extensao: String): F
     return d.file?.let { File(d.directory, it) }
 }
 
-/** Importar: backup do celular, histórico acadêmico (PDF) ou oferta do colegiado (PDF). */
+/** Troca os dados do PC pelo backup e conta o que entrou, ou explica por que não deu (nesse caso os dados atuais ficam). */
+internal suspend fun importarBackup(importar: suspend () -> BancoPc, trocarBanco: (BancoPc) -> Unit): ResultadoImportacao = try {
+    val novo = withContext(Dispatchers.IO) { importar() }
+    trocarBanco(novo)
+    val semestres = novo.semestres().todos().first().size
+    val materias = novo.disciplinas().todas().size
+    ResultadoImportacao(true, "Os dados do backup já estão no PC. Semestres: $semestres. Matérias: $materias.")
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    ResultadoImportacao(false, "Este arquivo não é um backup do app UFES ou veio de uma versão que este PC não abre. Os dados do PC continuam como estavam.\n\nDetalhe: ${e.message ?: e.javaClass.simpleName}")
+}
+
+/** Importar: backup do celular, histórico acadêmico (PDF) ou oferta do colegiado (PDF). Termina sempre num pop-up com o resultado. */
 @Composable
-fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String) -> Unit, trocarBanco: (BancoPc) -> Unit) {
+fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, trocarBanco: (BancoPc) -> Unit) {
     val escopo = rememberCoroutineScope()
-    var lendo by remember { mutableStateOf(false) }
+    var andamento by remember { mutableStateOf<String?>(null) }
+    var resultado by remember { mutableStateOf<ResultadoImportacao?>(null) }
     var previa by remember { mutableStateOf<Pair<LeitorHistorico.Resultado, List<PlanoHistorico.Mudanca>>?>(null) }
 
-    fun rodar(bloco: suspend () -> String?) {
-        lendo = true
+    // [bloco] devolve o resultado para o pop-up, ou null quando ainda falta confirmar a prévia.
+    fun rodar(titulo: String, bloco: suspend () -> ResultadoImportacao?) {
+        andamento = titulo
         escopo.launch {
-            val msg = runCatching { bloco() }.getOrElse { it.message ?: "Não consegui ler o arquivo." }
-            lendo = false
-            msg?.let { avisar(it); fechar() }
+            resultado = runCatching { bloco() }.getOrElse { ResultadoImportacao.falha(it) }
+            andamento = null
         }
     }
 
     val p = previa
+    val fim = resultado
+    val titulo = andamento
     when {
-        lendo -> AlertDialog({}, confirmButton = {}, title = { Text("Lendo…") }, text = { CircularProgressIndicator() })
+        titulo != null -> ImportacaoEmAndamento(titulo)
+        fim != null -> AvisoImportacao(fim, fechar)
         p != null -> {
             val (r, mudancas) = p
             val novas = mudancas.count { it.acao == Acao.NOVA }
@@ -65,7 +85,8 @@ fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String)
                 title = { Text("Importar histórico") },
                 text = {
                     Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("$novas matérias novas, $atualiza atualizadas, ${mudancas.size - novas - atualiza} já iguais.")
+                        if (novas + atualiza == 0) Text("Tudo já está igual ao histórico: não há nada para importar.")
+                        else Text("$novas matérias novas, $atualiza atualizadas, ${mudancas.size - novas - atualiza} já iguais.")
                         mudancas.filter { it.acao != Acao.IGUAL }.forEach { m ->
                             Text("${if (m.acao == Acao.NOVA) "Nova" else "Atualiza"}: ${m.nome} (${m.linha.semestre}) · ${m.novaSituacao?.rotulo ?: ""} ${nota(m.novaNota)}",
                                 style = MaterialTheme.typography.bodySmall)
@@ -76,7 +97,10 @@ fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String)
                     }
                 },
                 confirmButton = {
-                    TextButton(enabled = novas + atualiza > 0, onClick = { previa = null; rodar { "${banco.aplicarHistorico(mudancas)} matérias importadas do histórico." } }) { Text("Importar") }
+                    TextButton(enabled = novas + atualiza > 0, onClick = {
+                        previa = null
+                        rodar("Importando o histórico…") { ResultadoImportacao(true, "Histórico importado: ${banco.aplicarHistorico(mudancas)} matérias atualizadas ou criadas.") }
+                    }) { Text("Importar") }
                 },
                 dismissButton = { TextButton(fechar) { Text("Cancelar") } },
             )
@@ -88,28 +112,22 @@ fun Importar(janela: Frame, banco: BancoPc, fechar: () -> Unit, avisar: (String)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     BotaoNeutro({
                         val f = escolherArquivo(janela, "Backup do celular (Ajustes › Backup › Salvar)", "") ?: return@BotaoNeutro
-                        rodar {
-                            runCatching { Dados.importar(banco, f) }.fold(
-                                { trocarBanco(it); "Dados do celular importados." },
-                                { "Este arquivo não é um backup desta versão do app (${it.message})." },
-                            )
-                        }
+                        rodar("Importando o backup…") { importarBackup({ Dados.importar(banco, f) }, trocarBanco) }
                     }) { Text("Backup do celular (substitui os dados do PC)") }
                     BotaoNeutro({
                         val f = escolherArquivo(janela, "Histórico Acadêmico (PDF do portal)", ".pdf") ?: return@BotaoNeutro
-                        lendo = true
-                        escopo.launch {
-                            runCatching { withContext(Dispatchers.IO) { Pdf.historico(f).let { it to PlanoHistorico.planejar(banco.semestres(), banco.disciplinas(), it) } } }
-                                .onSuccess { previa = it }.onFailure { avisar(it.message ?: "Não consegui ler o histórico."); fechar() }
-                            lendo = false
+                        rodar("Lendo o histórico…") {
+                            val lido = withContext(Dispatchers.IO) { Pdf.historico(f).let { it to PlanoHistorico.planejar(banco.semestres(), banco.disciplinas(), it) } }
+                            if (lido.first.linhas.isEmpty()) ResultadoImportacao(false, "Não achei nenhuma matéria neste PDF. Ele é o Histórico Acadêmico do Portal do Aluno?")
+                            else { previa = lido; null }
                         }
                     }) { Text("Histórico acadêmico (PDF)") }
                     BotaoNeutro({
                         val f = escolherArquivo(janela, "Oferta de Disciplinas por Curso (PDF)", ".pdf") ?: return@BotaoNeutro
-                        rodar {
+                        rodar("Lendo a oferta…") {
                             val o = withContext(Dispatchers.IO) { Pdf.oferta(f) }
                             Oferta.salvar(banco.ofertas(), o, banco.ofertas().ultima().first())
-                            "Oferta ${o.semestre ?: ""} importada: veja em Planejar."
+                            ResultadoImportacao(true, "Oferta importada: ${o.disciplinas.size} disciplinas. Veja em Planejar.")
                         }
                     }) { Text("Oferta do colegiado (PDF)") }
                 }
