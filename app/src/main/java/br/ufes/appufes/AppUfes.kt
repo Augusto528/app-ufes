@@ -73,6 +73,6 @@ class AppUfes : Application() {
     companion object {
         private const val CONFERIR = 20_000L // uma consulta leve ao Drive (só a versão do arquivo)
         private const val ESPERA_ENVIO = 3_000L // junta várias edições seguidas num envio só
-        private val TABELAS = arrayOf("semestre", "disciplina", "avaliacao", "horario", "aula", "feriado", "concluida", "plano_ensino", "plano_matricula", "atividade_complementar", "anotacao", "contato", "categoria", "ponto_extra", "oferta", "anexo_arquivo")
+        private val TABELAS = arrayOf("semestre", "disciplina", "avaliacao", "horario", "aula", "feriado", "concluida", "plano_ensino", "plano_matricula", "atividade_complementar", "anotacao", "contato", "categoria", "ponto_extra", "oferta", "anexo_arquivo", "professor")
     }
 }

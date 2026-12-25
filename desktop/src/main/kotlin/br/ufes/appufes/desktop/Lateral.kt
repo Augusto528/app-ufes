@@ -58,6 +58,7 @@ enum class Aba(val rotulo: String, val icone: ImageVector) {
     DESEMPENHO("Desempenho", Icones.Desempenho),
     ANEXOS("Anexos", Icones.Anexos),
     ESTUDO("Agenda de estudo", Icones.Calendarios),
+    PROFESSORES("Professores", Icones.Professores),
     LINKS("Links da UFES", Icones.Links),
     AJUSTES("Ajustes", Icones.Ajustes),
 }

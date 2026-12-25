@@ -1,6 +1,7 @@
 package br.ufes.appufes.ui.telas
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -14,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -114,4 +117,42 @@ private suspend fun gravarBoletim(ctx: Context, banco: BancoApp, uri: Uri) {
     doc.finishPage(pagina)
     ctx.contentResolver.openOutputStream(uri)!!.use { doc.writeTo(it) }
     doc.close()
+}
+
+/** Abre a escolha do lugar e grava a lista de professores em PDF. */
+@Composable
+fun salvarProfessores(): (List<LinhaProfessor>) -> Unit {
+    val ctx = LocalContext.current
+    val escopo = rememberCoroutineScope()
+    var linhas by remember { mutableStateOf(emptyList<LinhaProfessor>()) }
+    val pdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) escopo.launch {
+            val ok = runCatching { withContext(Dispatchers.IO) { gravarProfessores(ctx, linhas, uri) } }.isSuccess
+            Toast.makeText(ctx, if (ok) "lista salva" else "Não deu para salvar a lista", Toast.LENGTH_SHORT).show()
+        }
+    }
+    return { linhas = it; pdf.launch("professores.pdf") }
+}
+
+private fun gravarProfessores(ctx: Context, linhas: List<LinhaProfessor>, uri: Uri) {
+    val doc = PdfDocument()
+    var pagina: PdfDocument.Page? = null
+    var n = 0
+    fun tinta(negrito: Boolean, tamanho: Float) = Paint().apply { textSize = tamanho; if (negrito) typeface = Typeface.DEFAULT_BOLD }
+    desenharProfessores(object : FolhaPdf {
+        override fun novaPagina() { pagina?.let(doc::finishPage); pagina = doc.startPage(PdfDocument.PageInfo.Builder(595, 842, ++n).create()) }
+        override fun texto(t: String, x: Float, y: Float, negrito: Boolean, tamanho: Float) = pagina!!.canvas.drawText(t, x, y, tinta(negrito, tamanho))
+        override fun largura(t: String, negrito: Boolean, tamanho: Float) = tinta(negrito, tamanho).measureText(t)
+        override fun risco(y: Float) = pagina!!.canvas.drawLine(40f, y, 555f, y, Paint().apply { color = 0xFFCCCCCC.toInt(); strokeWidth = 0.6f })
+    }, linhas, LocalDate.now().format(DATA_LONGA))
+    pagina?.let(doc::finishPage)
+    ctx.contentResolver.openOutputStream(uri)!!.use { doc.writeTo(it) }
+    doc.close()
+}
+
+/** Mensagem nova no app do Gmail; sem ele, no Gmail do navegador. */
+fun escreverNoGmail(ctx: Context, email: String) {
+    fun abrir(i: Intent) = runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    abrir(Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", email, null)).setPackage("com.google.android.gm"))
+        .onFailure { abrir(Intent(Intent.ACTION_VIEW, Uri.parse("https://mail.google.com/mail/?view=cm&fs=1&to=" + Uri.encode(email)))) }
 }

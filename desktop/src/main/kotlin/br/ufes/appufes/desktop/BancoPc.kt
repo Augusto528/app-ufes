@@ -21,8 +21,8 @@ import java.io.File
  * com as mesmas migrações do celular. Mudou o BancoApp (entidades, versão ou migrações): mudar aqui também.
  */
 @Database(
-    entities = [Semestre::class, Disciplina::class, Avaliacao::class, Horario::class, Aula::class, Feriado::class, Concluida::class, PlanoEnsino::class, PlanoMatricula::class, AtividadeComplementar::class, Anotacao::class, Contato::class, Categoria::class, PontoExtraSalvo::class, OfertaSalva::class, ArquivoAnexo::class],
-    version = 10,
+    entities = [Semestre::class, Disciplina::class, Avaliacao::class, Horario::class, Aula::class, Feriado::class, Concluida::class, PlanoEnsino::class, PlanoMatricula::class, AtividadeComplementar::class, Anotacao::class, Contato::class, Categoria::class, PontoExtraSalvo::class, OfertaSalva::class, ArquivoAnexo::class, Professor::class],
+    version = 11,
     exportSchema = true, // as migrações automáticas leem os esquemas do celular (copiarEsquemas em build.gradle.kts)
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -34,6 +34,7 @@ import java.io.File
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
         AutoMigration(from = 9, to = 10, spec = Migracao9para10::class),
+        AutoMigration(from = 10, to = 11),
     ],
 )
 @TypeConverters(Conversores::class)
@@ -47,6 +48,7 @@ abstract class BancoPc : RoomDatabase() {
     abstract fun extras(): ExtrasDao
     abstract fun categorias(): CategoriaDao
     abstract fun ofertas(): OfertaDao
+    abstract fun professores(): ProfessorDao
 
     /** Grava o histórico lido do PDF numa transação só (no celular: ImportadorHistorico.aplicar). */
     suspend fun aplicarHistorico(m: List<PlanoHistorico.Mudanca>): Int =

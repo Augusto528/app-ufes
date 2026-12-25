@@ -12,7 +12,7 @@ plugins {
 kotlin { jvmToolchain(17) }
 
 // Entidades e DAOs do app (Kotlin puro + Room). Arquivo novo com @Entity/@Dao no app: acrescentar aqui.
-val dadosDoApp = listOf("Entidades.kt", "Daos.kt", "Conversores.kt", "Categorias.kt", "Extras.kt", "Frequencia.kt", "Historico.kt", "Oferta.kt", "PlanoEnsino.kt", "PlanoHistorico.kt", "DriveApi.kt")
+val dadosDoApp = listOf("Entidades.kt", "Daos.kt", "Conversores.kt", "Categorias.kt", "Extras.kt", "Frequencia.kt", "Historico.kt", "Oferta.kt", "Professores.kt", "PlanoEnsino.kt", "PlanoHistorico.kt", "DriveApi.kt")
 // Copia só esses arquivos (o KSP ignora filtros de include e pegaria os arquivos Android da pasta).
 val copiarDados by tasks.registering(Sync::class) {
     from(rootDir.resolve("app/src/main/java/br/ufes/appufes/data")) { dadosDoApp.forEach { include(it) } }
@@ -33,7 +33,7 @@ tasks.matching { it.name == "kspKotlin" }.configureEach { inputs.files(copiarEsq
 val copiarVisual by tasks.registering(Sync::class) {
     val ui = rootDir.resolve("app/src/main/java/br/ufes/appufes/ui")
     from(ui.resolve("theme")) { include("Paleta.kt"); into("theme") }
-    from(ui.resolve("telas")) { include("Kit.kt", "Etiqueta.kt", "AnelMedia.kt", "AvisoImportacao.kt", "Formatos.kt", "Frequencia.kt", "Icones.kt", "Calendario.kt", "Inicio.kt", "TelaFaltas.kt", "Planejar.kt", "CargaHoraria.kt", "Atividades.kt", "Simular.kt", "Desempenho.kt", "TelaComVoltar.kt", "Categorias.kt", "TelaDisciplina.kt", "DadosWidgets.kt"); into("telas") }
+    from(ui.resolve("telas")) { include("Kit.kt", "Etiqueta.kt", "AnelMedia.kt", "AvisoImportacao.kt", "Formatos.kt", "Frequencia.kt", "Icones.kt", "Calendario.kt", "Inicio.kt", "TelaFaltas.kt", "Planejar.kt", "CargaHoraria.kt", "Atividades.kt", "Simular.kt", "Desempenho.kt", "TelaProfessores.kt", "ProfessoresPdf.kt", "TelaComVoltar.kt", "Categorias.kt", "TelaDisciplina.kt", "DadosWidgets.kt"); into("telas") }
     into(layout.buildDirectory.dir("visualDoApp/br/ufes/appufes/ui"))
 }
 sourceSets.main { kotlin.srcDir(files(layout.buildDirectory.dir("visualDoApp")).builtBy(copiarVisual)) }
