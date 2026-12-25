@@ -1,3 +1,5 @@
 Novidades desta versão:
-- Escolha de curso: busca pelo nome, e os nomes dos cursos aparecem certinhos no tema escuro (antes saíam pretos). O mesmo valia para as telas de boas-vindas e do tutorial.
-- Versão para computador (Windows): matérias, notas, faltas, matriz do curso, matrícula, horas complementares, importação do histórico e da oferta em PDF, ícone na bandeja e sincronização com o celular pelo Google Drive. Instalador: ufes-windows.msi.
+- Windows: corrigida a tela cheia do F11. O app cobre o monitor inteiro, sem a barra do topo nem as bordas; F11 de novo volta a janela para como estava.
+- Celular: sem mudanças em relação à 1.4.1.
+- Vindo da 1.3.3 ou anterior, atualize o celular e o computador juntos: um aparelho na versão antiga não abre os dados sincronizados pela nova.
+- Quem já tem a 1.2.1 ou mais nova no Windows recebe o aviso de atualização no app. Instalador: ufes-v1.4.2-D.msi.
