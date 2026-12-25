@@ -79,6 +79,7 @@ private fun aplicativo(soBandeja: Boolean, instancia: InstanciaUnica) = applicat
     var pedido by remember { mutableStateOf<PedidoPc?>(null) }
     var naFrente by remember { mutableStateOf(0) }
     val janela = rememberWindowState(width = 1200.dp, height = 800.dp)
+    val telaCheia = remember { TelaCheia(janela) }
     val ligados = remember { WidgetsLigados() }
     val escopo = rememberCoroutineScope()
     fun mostrar(p: PedidoPc? = null) { pedido = p ?: pedido; visivel = true; janela.isMinimized = false; naFrente++ }
@@ -119,9 +120,11 @@ private fun aplicativo(soBandeja: Boolean, instancia: InstanciaUnica) = applicat
         visible = visivel, icon = brasao,
         // O instalador (jpackage) informa a versão; "-D" = desktop, o celular usa "-A".
         title = "UFES ${System.getProperty("jpackage.app-version") ?: "dev"}-D", state = janela,
+        onPreviewKeyEvent = telaCheia::tecla,
     ) {
         LaunchedEffect(naFrente) { if (naFrente > 0) window.toFront() }
         TemaPc(claro) {
+            BarraDeTitulo(claro)
             Surface(Modifier.fillMaxSize()) {
                 App(brasao, banco, claro, { claro = it; prefs.putBoolean("tema_claro", it) }, ligados, acoes, pedido, { pedido = null }) { banco = it }
                 Atualizacao.Dialogo(::sair)
