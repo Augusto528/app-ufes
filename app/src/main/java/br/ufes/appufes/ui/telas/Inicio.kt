@@ -267,10 +267,10 @@ fun SeletorOrdem(ordem: OrdemMaterias, crescente: Boolean, margem: Dp = 18.dp, m
     }
 }
 
-/** Card da matéria: anel da média, situação, dados, próxima avaliação e faltas. */
+/** Card da matéria: anel da média, situação, dados, próxima avaliação e faltas. Com [esticar], a altura vem de fora e as faltas ficam no pé. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CardMateria(d: Disciplina, cor: Color, r: ResultadoNotas?, f: ResultadoFrequencia?, avaliacoes: List<Avaliacao>, aulas: List<Aula>, hoje: LocalDate, abrir: () -> Unit) {
+fun CardMateria(d: Disciplina, cor: Color, r: ResultadoNotas?, f: ResultadoFrequencia?, avaliacoes: List<Avaliacao>, aulas: List<Aula>, hoje: LocalDate, esticar: Boolean = false, abrir: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(c.surfaceContainer)
@@ -318,7 +318,7 @@ fun CardMateria(d: Disciplina, cor: Color, r: ResultadoNotas?, f: ResultadoFrequ
                 }, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        if (f != null) FaltasDaMateria(f, cor, diasComFalta(aulas).size)
+        if (f != null) Box(if (esticar) Modifier.weight(1f) else Modifier, contentAlignment = Alignment.BottomStart) { FaltasDaMateria(f, cor, diasComFalta(aulas).size) }
     }
 }
 
