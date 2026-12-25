@@ -103,7 +103,8 @@ object JanelaWindows {
             if (!u.GetWindowPlacement(h, lugar).booleanValue()) return
             if (!u.GetMonitorInfo(u.MonitorFromWindow(h, WinUser.MONITOR_DEFAULTTONEAREST), monitor).booleanValue()) return
             antesDaTelaCheia[w] = (estilo and MOLDURA) to lugar
-            u.SetWindowLong(h, WinUser.GWL_STYLE, estilo and MOLDURA.inv())
+            // Sem a marca de maximizada: com ela, o Windows não maximizaria de novo na volta.
+            u.SetWindowLong(h, WinUser.GWL_STYLE, estilo and (MOLDURA or WinUser.WS_MAXIMIZE).inv())
             val m = monitor.rcMonitor
             u.SetWindowPos(h, null, m.left, m.top, m.right - m.left, m.bottom - m.top, SEM_ORDEM or WinUser.SWP_FRAMECHANGED)
         } else {
