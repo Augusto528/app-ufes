@@ -124,6 +124,7 @@ private fun aplicativo(soBandeja: Boolean, instancia: InstanciaUnica) = applicat
         onPreviewKeyEvent = telaCheia::tecla,
     ) {
         LaunchedEffect(naFrente) { if (naFrente > 0) window.toFront() }
+        AplicarTelaCheia(telaCheia)
         TemaPc(claro) {
             BarraDeTitulo(claro)
             Surface(Modifier.fillMaxSize()) {

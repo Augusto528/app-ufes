@@ -86,6 +86,34 @@ object JanelaWindows {
         pintou
     }.getOrDefault(false)
 
+    private const val MOLDURA = WinUser.WS_CAPTION or WinUser.WS_THICKFRAME or WinUser.WS_SYSMENU or WinUser.WS_MINIMIZEBOX or WinUser.WS_MAXIMIZEBOX
+
+    /** Como cada janela em tela cheia estava antes: moldura, lugar, tamanho e se estava maximizada. */
+    private val antesDaTelaCheia = mutableMapOf<Window, Pair<Int, WinUser.WINDOWPLACEMENT>>()
+
+    /** Tela cheia: tira a barra de título e as bordas e cobre o monitor inteiro, inclusive a barra de tarefas. */
+    fun telaCheia(w: Window, sim: Boolean) {
+        if (sim == w in antesDaTelaCheia) return
+        val u = User32.INSTANCE
+        val h = endereco(w)
+        val estilo = u.GetWindowLong(h, WinUser.GWL_STYLE)
+        if (sim) {
+            val lugar = WinUser.WINDOWPLACEMENT()
+            val monitor = WinUser.MONITORINFO()
+            if (!u.GetWindowPlacement(h, lugar).booleanValue()) return
+            if (!u.GetMonitorInfo(u.MonitorFromWindow(h, WinUser.MONITOR_DEFAULTTONEAREST), monitor).booleanValue()) return
+            antesDaTelaCheia[w] = (estilo and MOLDURA) to lugar
+            u.SetWindowLong(h, WinUser.GWL_STYLE, estilo and MOLDURA.inv())
+            val m = monitor.rcMonitor
+            u.SetWindowPos(h, null, m.left, m.top, m.right - m.left, m.bottom - m.top, SEM_ORDEM or WinUser.SWP_FRAMECHANGED)
+        } else {
+            val (moldura, lugar) = antesDaTelaCheia.remove(w) ?: return
+            u.SetWindowLong(h, WinUser.GWL_STYLE, estilo or moldura)
+            u.SetWindowPlacement(h, lugar)
+            u.SetWindowPos(h, null, 0, 0, 0, 0, WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or SEM_ORDEM or WinUser.SWP_FRAMECHANGED)
+        }
+    }
+
     /** O Windows guarda a cor como azul-verde-vermelho. */
     internal fun corDoWindows(c: Color) = c.toArgb().let { (it and 0xFF shl 16) or (it and 0xFF00) or (it shr 16 and 0xFF) }
 
