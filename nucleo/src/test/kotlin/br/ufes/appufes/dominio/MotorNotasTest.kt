@@ -194,6 +194,22 @@ class MotorNotasCategoriasTest {
         num("6.5", MotorNotas.calcular(avs, config = cfg.copy(extras = listOf(PontoExtra(d("1"), DestinoExtra.AVALIACAO, 2)))).mediaSemestre)
     }
 
+    @Test fun notaDeCadaCategoria() {
+        val avs = listOf(av(1, 1, "4", "5"), av(2, 1, null, "5"), av(3, 2, "6"), av(4, 2, "8"), av(5, null, "2"))
+        val cfg = ConfigNotas(listOf(testes, provas), listOf(PontoExtra(d("0.5"), DestinoExtra.CATEGORIA, 2), PontoExtra(d("1"), DestinoExtra.MEDIA, null)))
+        num("8", MotorNotas.notaDaCategoria(avs, RegraAprovacao(), cfg, 1)) // a pendente não conta
+        num("7.5", MotorNotas.notaDaCategoria(avs, RegraAprovacao(), cfg, 2)) // com o extra dela, sem o da média
+        assertNull(MotorNotas.notaDaCategoria(listOf(av(1, 1, null)), RegraAprovacao(), cfg, 1))
+    }
+
+    @Test fun substitutivaSoMudaACategoriaDaMenorProva() {
+        val sub = av(9, null, "9").copy(tipo = SUBSTITUTIVA)
+        val avs = listOf(av(1, 1, "5"), av(2, 2, "3"), sub)
+        val cfg = ConfigNotas(listOf(testes, provas))
+        num("5", MotorNotas.notaDaCategoria(avs, RegraAprovacao(), cfg, 1))
+        num("9", MotorNotas.notaDaCategoria(avs, RegraAprovacao(), cfg, 2))
+    }
+
     @Test fun semCategoriasContinuaIgual() {
         val avs = listOf(av(1, null, "8", peso = "0.4"), av(2, null, null, peso = "0.6"))
         val r = MotorNotas.calcular(avs)
