@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -33,45 +32,42 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Devolve a ação "Importar horário (PDF)": escolhe o arquivo, lê, mostra a prévia e cadastra tudo.
- * [concluido] recebe uma frase com o que foi feito.
+ * Devolve a ação "Importar horário (PDF)": escolhe o arquivo, lê, mostra a prévia, cadastra tudo e avisa como terminou.
+ * [concluido] roda depois que as matérias entraram.
  */
 @Composable
-fun importadorDeHorario(banco: BancoApp, concluido: (String) -> Unit): () -> Unit {
+fun importadorDeHorario(banco: BancoApp, concluido: () -> Unit): () -> Unit {
     val ctx = LocalContext.current
     val escopo = rememberCoroutineScope()
-    var lendo by remember { mutableStateOf(false) }
-    var erro by remember { mutableStateOf<String?>(null) }
+    var andamento by remember { mutableStateOf<String?>(null) }
+    var resultado by remember { mutableStateOf<ResultadoImportacao?>(null) }
     var lido by remember { mutableStateOf<LeitorHorario.Resultado?>(null) }
 
     val escolher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            lendo = true
+            andamento = "Lendo o horário…"
             escopo.launch {
                 val r = runCatching { withContext(Dispatchers.IO) { ImportadorHorario.lerPdf(ctx, uri) } }
-                lendo = false
-                r.onSuccess { if (it.materias.isEmpty()) erro = "Não achei nenhuma matéria na grade deste PDF." else lido = it }
-                    .onFailure { erro = it.message ?: "Não consegui ler este PDF." }
+                andamento = null
+                r.onSuccess { if (it.materias.isEmpty()) resultado = ResultadoImportacao(false, "Não achei nenhuma matéria na grade deste PDF. Ele é o Horário Individual do Portal do Aluno?") else lido = it }
+                    .onFailure { resultado = ResultadoImportacao.falha(it, "Não consegui ler este PDF.") }
             }
         }
     }
 
-    if (lendo) {
-        AlertDialog(onDismissRequest = {}, confirmButton = {}, title = { Text("Lendo o PDF…") }, text = { CircularProgressIndicator() })
-    }
-    erro?.let { msg ->
-        AlertDialog(
-            onDismissRequest = { erro = null },
-            title = { Text("Importar horário") },
-            text = { Text(msg) },
-            confirmButton = { TextButton(onClick = { erro = null }) { Text("OK") } },
-        )
-    }
+    andamento?.let { ImportacaoEmAndamento(it) }
+    resultado?.let { r -> AvisoImportacao(r) { resultado = null } }
     lido?.let { r -> DialogoPrevia(r, fechar = { lido = null }) { nome, ini, fim ->
+        lido = null
+        andamento = "Importando o horário…"
         escopo.launch {
-            runCatching { ImportadorHorario.importar(banco, r, nome, ini, fim) }
-                .onSuccess { lido = null; concluido("Semestre $nome: ${it.novasMaterias} matérias e ${it.novosHorarios} horários cadastrados.") }
-                .onFailure { erro = it.message }
+            resultado = runCatching {
+                val feito = ImportadorHorario.importar(banco, r, nome, ini, fim)
+                concluido()
+                ResultadoImportacao(true, "Semestre $nome: ${feito.novasMaterias} matérias e ${feito.novosHorarios} horários cadastrados. " +
+                    "Confira créditos e critérios de cada matéria e cadastre os feriados na aba Faltas.")
+            }.getOrElse { ResultadoImportacao.falha(it, "Não consegui gravar o horário.") }
+            andamento = null
         }
     } }
 

@@ -1,9 +1,5 @@
 package br.ufes.appufes.desktop
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,8 +7,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import br.ufes.appufes.data.Oferta
+import br.ufes.appufes.ui.telas.AvisoImportacao
 import br.ufes.appufes.ui.telas.DadosPlanejar
 import br.ufes.appufes.ui.telas.Guarda
+import br.ufes.appufes.ui.telas.ImportacaoEmAndamento
+import br.ufes.appufes.ui.telas.ResultadoImportacao
 import br.ufes.appufes.ui.telas.TelaPlanejar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -25,9 +24,9 @@ import java.util.prefs.Preferences
 fun TelaMatricula(banco: BancoPc, escolherPdf: () -> java.io.File?) {
     val escopo = rememberCoroutineScope()
     var lendo by remember { mutableStateOf(false) }
-    var erro by remember { mutableStateOf<String?>(null) }
-    if (lendo) AlertDialog(onDismissRequest = {}, confirmButton = {}, title = { Text("Lendo a oferta…") }, text = { CircularProgressIndicator() })
-    erro?.let { AlertDialog(onDismissRequest = { erro = null }, title = { Text("Importar oferta") }, text = { Text(it) }, confirmButton = { TextButton({ erro = null }) { Text("OK") } }) }
+    var resultado by remember { mutableStateOf<ResultadoImportacao?>(null) }
+    if (lendo) ImportacaoEmAndamento("Lendo a oferta…")
+    resultado?.let { r -> AvisoImportacao(r) { resultado = null } }
     val dados = remember(banco) {
         DadosPlanejar(
             banco.semestres(), banco.disciplinas(), banco.avaliacoes(), banco.categorias(), banco.historico(), banco.ofertas(), banco.extras(), GuardaPc,
@@ -35,8 +34,11 @@ fun TelaMatricula(banco: BancoPc, escolherPdf: () -> java.io.File?) {
                 escolherPdf()?.let { f ->
                     lendo = true
                     escopo.launch {
-                        runCatching { Oferta.salvar(banco.ofertas(), withContext(Dispatchers.IO) { Pdf.oferta(f) }, banco.ofertas().ultima().first()) }
-                            .onFailure { erro = it.message ?: "Não consegui ler este PDF." }
+                        resultado = runCatching {
+                            val o = withContext(Dispatchers.IO) { Pdf.oferta(f) }
+                            Oferta.salvar(banco.ofertas(), o, banco.ofertas().ultima().first())
+                            ResultadoImportacao(true, "Oferta importada: ${o.disciplinas.size} disciplinas.")
+                        }.getOrElse { ResultadoImportacao.falha(it, "Não consegui ler este PDF.") }
                         lendo = false
                     }
                 }
