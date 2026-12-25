@@ -161,12 +161,15 @@ fun CardApp(modifier: Modifier = Modifier, conteudo: @Composable () -> Unit) {
 @Composable
 fun Secao(titulo: String, resumo: String, icone: ImageVector? = null, cor: Color? = null, comecaAberta: Boolean = false, dentro: Boolean = false, conteudo: @Composable () -> Unit) {
     var aberta by rememberSaveable(titulo) { mutableStateOf(comecaAberta) }
-    Secao(titulo, resumo, aberta, { aberta = !aberta }, icone, cor, dentro, conteudo)
+    Secao(titulo, resumo, aberta, { aberta = !aberta }, icone, cor, dentro, conteudo = conteudo)
 }
 
-/** O mesmo card, com quem chama decidindo se está aberto. [dentro]: seção dentro de outra, um tom acima. */
+/** O mesmo card, com quem chama decidindo se está aberto. [dentro]: seção dentro de outra, um tom acima. [direita]: algo curto antes da seta, como uma nota. */
 @Composable
-fun Secao(titulo: String, resumo: String, aberta: Boolean, alternar: () -> Unit, icone: ImageVector? = null, cor: Color? = null, dentro: Boolean = false, conteudo: @Composable () -> Unit) {
+fun Secao(
+    titulo: String, resumo: String, aberta: Boolean, alternar: () -> Unit, icone: ImageVector? = null, cor: Color? = null, dentro: Boolean = false,
+    direita: (@Composable () -> Unit)? = null, conteudo: @Composable () -> Unit,
+) {
     Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(if (dentro) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer).animateContentSize()) {
         Row(
             Modifier.fillMaxWidth().clickable(onClick = alternar).padding(horizontal = 16.dp, vertical = 14.dp),
@@ -178,6 +181,7 @@ fun Secao(titulo: String, resumo: String, aberta: Boolean, alternar: () -> Unit,
                 Text(titulo, style = MaterialTheme.typography.titleMedium)
                 if (resumo.isNotBlank()) Text(resumo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            direita?.invoke()
             Icon(if (aberta) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, if (aberta) "Recolher" else "Abrir")
         }
         if (aberta) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { conteudo() }

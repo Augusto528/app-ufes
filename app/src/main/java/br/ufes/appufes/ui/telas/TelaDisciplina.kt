@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Rule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -56,6 +57,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -96,6 +98,7 @@ import br.ufes.appufes.data.PlanoEnsinoDao
 import br.ufes.appufes.data.SemestreDao
 import br.ufes.appufes.data.TipoAula
 import br.ufes.appufes.data.configNotas
+import br.ufes.appufes.dominio.DestinoExtra
 import br.ufes.appufes.dominio.EstadoAula
 import br.ufes.appufes.dominio.MotorFrequencia
 import br.ufes.appufes.dominio.MotorNotas
@@ -121,12 +124,14 @@ class DadosMateria(
 
 /**
  * Tela da matéria, igual no celular e no PC. [alerta] é a parte do limite de faltas que já pede atenção.
- * Dependem do aparelho: [anexos] (os arquivos), [menu] (as opções do ⋮; vazio esconde o botão) e [dataMudou] (refazer agenda e widget).
+ * Dependem do aparelho: [anexos] (os arquivos), [menu] (as opções do ⋮; vazio esconde o botão), [dataMudou] (refazer agenda e widget)
+ * e a escolha de agrupar as avaliações por tipo em vez de categoria ([porTipo], gravada por [guardarPorTipo]; vale para todas as matérias).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TelaDaMateria(
     banco: DadosMateria, id: Long, alerta: Double, editar: () -> Unit, voltar: () -> Unit, anexos: @Composable (Disciplina) -> Unit,
+    porTipo: Boolean, guardarPorTipo: (Boolean) -> Unit,
     menu: @Composable (Disciplina) -> List<Pair<String, () -> Unit>> = { emptyList() }, dataMudou: suspend () -> Unit = {},
 ) {
     val disciplina by remember(id) { banco.disciplinas.observar(id) }.collectAsState(initial = null)
@@ -148,6 +153,9 @@ fun TelaDaMateria(
     var verTodasAulas by remember { mutableStateOf(false) }
     var aba by rememberSaveable { mutableIntStateOf(0) }
     var verMais by rememberSaveable { mutableStateOf(false) }
+    var agruparPorTipo by remember { mutableStateOf(porTipo) }
+    val categoriasDasPastas = if (agruparPorTipo) emptyList() else categorias
+    var pastasAbertas by rememberSaveable(id) { mutableStateOf(setOf<String>()) }
 
     val d = disciplina
     val opcoes = d?.let { menu(it) }.orEmpty()
@@ -310,11 +318,32 @@ fun TelaDaMateria(
                     Segmentos(listOf("Notas", "Presença", "Outros"), aba, Modifier.fillMaxWidth()) { aba = it }
                 }
 
-                // Cada avaliação no seu card, com os pontos extras dela.
-                if (aba == 0) items(avaliacoes, key = { it.id }) { a ->
-                    CardApp(Modifier.clip(MaterialTheme.shapes.large).drawWithContent { drawContent(); drawRect(corMateria, size = Size(4.dp.toPx(), size.height)) }) {
-                        LinhaAvaliacao(a, categorias.firstOrNull { it.id == a.categoriaId }?.nome, corCategoria(categorias, a.categoriaId)) { editando = a }
-                        ExtrasDaAvaliacao(banco.categorias, a, extras, categorias, avaliacoes)
+                // Sem avaliação em categoria, os dois jeitos dariam as mesmas pastas.
+                if (aba == 0 && avaliacoes.any { a -> categorias.any { it.id == a.categoriaId } }) item {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Agrupar por", Modifier.padding(start = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Segmentos(listOf("Categoria", "Tipo"), if (agruparPorTipo) 1 else 0, Modifier.width(220.dp)) { agruparPorTipo = it == 1; guardarPorTipo(agruparPorTipo) }
+                    }
+                }
+                // Avaliações em pastas que abrem e fecham; dentro, cada uma é uma linha que também abre.
+                if (aba == 0) items(pastasDeAvaliacoes(avaliacoes, categoriasDasPastas), key = { it.chave }) { p ->
+                    val aberta = p.chave in pastasAbertas
+                    Box(Modifier.clip(MaterialTheme.shapes.large).drawWithContent { drawContent(); drawRect(corMateria, size = Size(4.dp.toPx(), size.height)) }) {
+                        Secao(
+                            p.nome, resumoDaPasta(p.avaliacoes), aberta, { pastasAbertas = if (aberta) pastasAbertas - p.chave else pastasAbertas + p.chave },
+                            Icons.Outlined.Folder, corCategoria(categorias, p.categoria?.id) ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                            direita = { NotaDaPasta(p, p.categoria?.let { MotorNotas.notaDaCategoria(avaliacoes.map { a -> a.item() }, d.regra, config, it.id) }) },
+                        ) {
+                            p.avaliacoes.forEach { a ->
+                                key(a.id) {
+                                    val categoria = categorias.firstOrNull { it.id == a.categoriaId }
+                                    val pontos = extras.filter { it.destino == DestinoExtra.AVALIACAO && it.alvoId == a.id }.sumOf { it.pontos }
+                                    LinhaAvaliacao(a, categoria, if (p.categoria != null) a.tipo.rotulo else categoria?.nome, pontos) {
+                                        ExtrasDaAvaliacao(banco.categorias, a, extras, categorias, avaliacoes) { editando = a }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 if (aba == 0 && avaliacoes.isEmpty()) item {
@@ -427,6 +456,7 @@ fun TelaDaMateria(
                     // A data vale para o app todo: as telas leem do banco; agenda e widget são refeitos já, sem esperar sair do app.
                     if (nova.data != a.data) dataMudou()
                 }
+                pastasAbertas = pastasAbertas + chaveDaPasta(nova, categoriasDasPastas) // para a avaliação salva não sumir numa pasta fechada
                 editando = null
             },
             excluir = if (a.id != 0L) ({ escopo.launch { banco.categorias.apagarExtrasDaAvaliacao(a.id); banco.avaliacoes.excluir(a) }; simulacoes.remove(a.id); editando = null }) else null,
@@ -551,49 +581,96 @@ private fun InfoPlano(p: PlanoEnsino, salvar: (PlanoEnsino) -> Unit) {
     }
 }
 
-/** Topo do card de cada avaliação: nome, tipo, data e nota; o conteúdo fica recolhido até um toque. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable
-private fun LinhaAvaliacao(a: Avaliacao, categoria: String?, corCat: androidx.compose.ui.graphics.Color? = null, abrir: () -> Unit) {
-    var verConteudo by rememberSaveable(a.id) { mutableStateOf(false) }
-    val apagado = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(Modifier.fillMaxWidth().clickable(onClick = abrir), verticalAlignment = Alignment.Top) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(a.nome, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Etiqueta(a.tipo.rotulo, MaterialTheme.colorScheme.primary)
-                if (categoria != null && corCat != null) Etiqueta(categoria, corCat)
-                else if (a.tipo != TipoAvaliacao.PROVA_FINAL && a.tipo != TipoAvaliacao.SUBSTITUTIVA) Etiqueta("peso ${formatarNota(a.peso)}", apagado)
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icones.Calendarios, null, Modifier.size(16.dp), tint = apagado)
-                Text("  " + (a.data?.let { textoDataAvaliacao(it) } ?: "Sem data (toque para definir)"), style = MaterialTheme.typography.bodyMedium,
-                    color = if (a.data == null) apagado else MaterialTheme.colorScheme.onSurface)
-            }
-        }
-        if (a.nota != null) {
-            val pct = if (a.notaMaxima.signum() > 0) a.nota.multiply(BigDecimal.TEN).divide(a.notaMaxima, 2, RoundingMode.HALF_UP) else null
-            Column(horizontalAlignment = Alignment.End) {
-                Text(formatarNota(a.nota), style = MaterialTheme.typography.headlineSmall, color = corFaixa(pct))
-                Text("de ${formatarNota(a.notaMaxima)}", style = MaterialTheme.typography.labelSmall, color = apagado)
-            }
-        } else {
-            Column(horizontalAlignment = Alignment.End) {
-                Etiqueta("Sem nota", br.ufes.appufes.ui.theme.Etiquetas.azul)
-                Text("vale ${formatarNota(a.notaMaxima)}", style = MaterialTheme.typography.labelSmall, color = apagado)
-            }
-        }
+/** Avaliações mostradas juntas: as de uma [categoria] ou, sem categoria, as do mesmo tipo. */
+internal class PastaAvaliacoes(val chave: String, val nome: String, val categoria: Categoria?, val avaliacoes: List<Avaliacao>)
+
+internal fun chaveDaPasta(a: Avaliacao, categorias: List<Categoria>) =
+    if (categorias.any { it.id == a.categoriaId }) "categoria ${a.categoriaId}" else "tipo ${a.tipo.name}"
+
+/** As pastas seguem a ordem das [avaliacoes] (por data): vem antes a que tem a primeira delas. */
+internal fun pastasDeAvaliacoes(avaliacoes: List<Avaliacao>, categorias: List<Categoria>): List<PastaAvaliacoes> =
+    avaliacoes.groupBy { chaveDaPasta(it, categorias) }.map { (chave, delas) ->
+        val categoria = categorias.firstOrNull { it.id == delas[0].categoriaId }
+        PastaAvaliacoes(chave, categoria?.nome ?: nomeDoGrupo(delas[0].tipo), categoria, delas)
     }
-    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+
+private fun nomeDoGrupo(t: TipoAvaliacao) = when (t) {
+    TipoAvaliacao.PROVA -> "Provas"
+    TipoAvaliacao.TRABALHO -> "Trabalhos"
+    TipoAvaliacao.LISTA -> "Listas de exercícios"
+    TipoAvaliacao.SEMINARIO -> "Seminários"
+    TipoAvaliacao.PRATICA -> "Atividades práticas"
+    TipoAvaliacao.OUTRA -> "Outras"
+    TipoAvaliacao.SUBSTITUTIVA, TipoAvaliacao.PROVA_FINAL -> t.rotulo
+}
+
+/** "3 avaliações · 1 sem nota · próxima em 3 dias"; com uma só, a data dela. */
+internal fun resumoDaPasta(avaliacoes: List<Avaliacao>, hoje: LocalDate = LocalDate.now()): String {
+    avaliacoes.singleOrNull()?.let { a -> return "1 avaliação · " + (a.data?.let { textoDataAvaliacao(it, hoje) } ?: "sem data") }
+    val semNota = avaliacoes.filter { it.nota == null }
+    val proxima = semNota.mapNotNull { it.data }.filter { it >= hoje }.minOrNull()
+    return listOfNotNull(
+        plural(avaliacoes.size, "avaliação", "avaliações"),
+        if (semNota.isEmpty()) null else "${semNota.size} sem nota",
+        proxima?.let { "próxima " + textoDataAvaliacao(it, hoje).substringAfterLast(" · ") },
+    ).joinToString(" · ")
+}
+
+/** Nota da categoria (0 a 10) ou, na pasta por tipo com uma avaliação só, a nota dela. */
+@Composable
+private fun NotaDaPasta(p: PastaAvaliacoes, daCategoria: BigDecimal?) {
+    val unica = p.avaliacoes.singleOrNull()?.takeIf { p.categoria == null && it.nota != null }
+    val nota = daCategoria ?: unica?.nota ?: return
+    val maxima = unica?.notaMaxima ?: BigDecimal.TEN
+    Column(horizontalAlignment = Alignment.End) {
+        Text(formatarNota(nota), style = MaterialTheme.typography.titleLarge, color = corFaixa(if (maxima.signum() > 0) nota.multiply(BigDecimal.TEN).divide(maxima, 2, RoundingMode.HALF_UP) else null))
+        Text("de ${formatarNota(maxima)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * Uma avaliação dentro da pasta: uma linha com nome, data e nota, que abre ao tocar e mostra o conteúdo e [detalhes].
+ * [grupo]: o que a pasta não diz (o tipo, na pasta da categoria; a categoria, na pasta do tipo).
+ */
+@Composable
+private fun LinhaAvaliacao(a: Avaliacao, categoria: Categoria?, grupo: String?, pontosExtras: BigDecimal, detalhes: @Composable () -> Unit) {
+    var aberta by rememberSaveable(a.id) { mutableStateOf(false) }
+    val c = MaterialTheme.colorScheme
+    // Dentro de categoria, o peso só conta na média ponderada.
+    val temPeso = a.tipo != TipoAvaliacao.PROVA_FINAL && a.tipo != TipoAvaliacao.SUBSTITUTIVA &&
+        (categoria == null || categoria.calculo == br.ufes.appufes.dominio.CalculoCategoria.PONDERADA)
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).background(c.surfaceContainerHigh).animateContentSize()) {
         Row(
-            Modifier.fillMaxWidth().clickable(enabled = a.observacoes.isNotBlank()) { verConteudo = !verConteudo }.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            Modifier.fillMaxWidth().clickable { aberta = !aberta }.padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(Icons.AutoMirrored.Outlined.Notes, null, Modifier.size(18.dp), tint = apagado)
-            Text(if (a.observacoes.isBlank()) "  Sem conteúdo (edite a avaliação para pôr)" else "  Conteúdo", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = apagado)
-            if (a.observacoes.isNotBlank()) Icon(if (verConteudo) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, if (verConteudo) "Recolher conteúdo" else "Mostrar conteúdo", tint = apagado)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(a.nome, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    listOfNotNull(grupo, a.data?.let { textoDataAvaliacao(it) } ?: "sem data", if (temPeso) "peso ${formatarNota(a.peso)}" else null).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
+                )
+            }
+            if (pontosExtras.signum() != 0) Etiqueta((if (pontosExtras.signum() > 0) "+" else "") + formatarNota(pontosExtras), Etiquetas.verde)
+            if (a.nota != null) {
+                val pct = if (a.notaMaxima.signum() > 0) a.nota.multiply(BigDecimal.TEN).divide(a.notaMaxima, 2, RoundingMode.HALF_UP) else null
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(formatarNota(a.nota), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = corFaixa(pct))
+                    Text("de ${formatarNota(a.notaMaxima)}", style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+                }
+            } else Column(horizontalAlignment = Alignment.End) {
+                Etiqueta("Sem nota", Etiquetas.azul)
+                Text("vale ${formatarNota(a.notaMaxima)}", style = MaterialTheme.typography.labelSmall, color = c.onSurfaceVariant)
+            }
+            Icon(if (aberta) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, if (aberta) "Recolher" else "Abrir", Modifier.size(20.dp), tint = c.onSurfaceVariant)
         }
-        if (verConteudo && a.observacoes.isNotBlank()) Text(a.observacoes, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium)
+        if (aberta) Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.AutoMirrored.Outlined.Notes, "Conteúdo", Modifier.size(18.dp), tint = c.onSurfaceVariant)
+                Text(a.observacoes.ifBlank { "Sem conteúdo ainda" }, style = MaterialTheme.typography.bodyMedium, color = if (a.observacoes.isBlank()) c.onSurfaceVariant else c.onSurface)
+            }
+            detalhes()
+        }
     }
 }
 

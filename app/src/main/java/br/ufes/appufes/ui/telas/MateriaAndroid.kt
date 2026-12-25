@@ -1,5 +1,6 @@
 package br.ufes.appufes.ui.telas
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -17,8 +18,10 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
     val dados = remember(banco) {
         DadosMateria(banco.disciplinas(), banco.semestres(), banco.avaliacoes(), banco.categorias(), banco.frequencia(), banco.planos(), banco.extras())
     }
+    val prefs = remember { ctx.getSharedPreferences("materia", Context.MODE_PRIVATE) }
     TelaDaMateria(
         dados, id, Ajustes.alertaFaltasPct / 100.0, editar, voltar, anexos = { AnexosDaMateria(banco, it.id) },
+        porTipo = prefs.getBoolean("avaliacoes_por_tipo", false), guardarPorTipo = { prefs.edit().putBoolean("avaliacoes_por_tipo", it).apply() },
         menu = { d ->
             val plano = importadorDePlano(banco, d)
             listOf("Importar plano de ensino (PDF)" to { plano.lerPdf() }, "Importar plano com IA (ChatGPT)" to { plano.comIa() })
