@@ -196,6 +196,7 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                     materiaAberta != null -> TelaDaMateria(
                         remember(banco) { DadosMateria(banco.disciplinas(), banco.semestres(), banco.avaliacoes(), banco.categorias(), banco.frequencia(), banco.planos(), banco.extras()) },
                         materiaAberta!!, 0.8, { editando = materiaAberta!! to 0L }, { materiaAberta = null }, anexos = { AnexosDaMateria(banco, it.id) },
+                        porTipo = prefs.getBoolean("avaliacoes_por_tipo", false), guardarPorTipo = { prefs.putBoolean("avaliacoes_por_tipo", it) },
                     )
                     else -> Materias(banco, painel, { novoSemestre = true }, { materiaAberta = it }, { id, sem -> editando = id to sem }, ::abrirTela)
                 }

@@ -169,7 +169,7 @@ fun PainelExtras(disciplinas: DisciplinaDao, dao: CategoriaDao, d: Disciplina, e
             TituloSecao("Pontos extras") {
                 BotaoNeutro(onClick = { editando = PontoExtraSalvo(disciplinaId = d.id, descricao = "", pontos = java.math.BigDecimal.ONE) }) { Text("Adicionar") }
             }
-            if (daMateria.isEmpty()) Text("Nenhum ponto extra na média ou nas categorias. Os de cada avaliação ficam no card dela.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (daMateria.isEmpty()) Text("Nenhum ponto extra na média ou nas categorias. Os de cada avaliação ficam dentro dela.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             daMateria.forEach { p ->
                 Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable { editando = p }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -200,9 +200,10 @@ fun PainelExtras(disciplinas: DisciplinaDao, dao: CategoriaDao, d: Disciplina, e
     }
 }
 
-/** Pontos extras de uma avaliação, dentro do card dela, com botão para somar mais. */
+/** Pontos extras de uma avaliação, com os botões para editar a avaliação e somar mais. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExtrasDaAvaliacao(dao: CategoriaDao, a: Avaliacao, extras: List<PontoExtraSalvo>, categorias: List<Categoria>, avaliacoes: List<Avaliacao>) {
+fun ExtrasDaAvaliacao(dao: CategoriaDao, a: Avaliacao, extras: List<PontoExtraSalvo>, categorias: List<Categoria>, avaliacoes: List<Avaliacao>, editarAvaliacao: () -> Unit) {
     val escopo = rememberCoroutineScope()
     var editando by remember { mutableStateOf<PontoExtraSalvo?>(null) }
     val meus = extras.filter { it.destino == DestinoExtra.AVALIACAO && it.alvoId == a.id }
@@ -212,9 +213,12 @@ fun ExtrasDaAvaliacao(dao: CategoriaDao, a: Avaliacao, extras: List<PontoExtraSa
             Etiqueta("+${formatarNota(p.pontos)}", br.ufes.appufes.ui.theme.Etiquetas.verde)
         }
     }
-    BotaoNeutro(onClick = {
-        editando = PontoExtraSalvo(disciplinaId = a.disciplinaId, descricao = "", pontos = java.math.BigDecimal.ONE, destino = DestinoExtra.AVALIACAO, alvoId = a.id)
-    }) { Text("+ Ponto extra nesta avaliação") }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BotaoNeutro(onClick = editarAvaliacao) { Text("Editar avaliação") }
+        BotaoNeutro(onClick = {
+            editando = PontoExtraSalvo(disciplinaId = a.disciplinaId, descricao = "", pontos = java.math.BigDecimal.ONE, destino = DestinoExtra.AVALIACAO, alvoId = a.id)
+        }) { Text("+ Ponto extra") }
+    }
     editando?.let { p ->
         DialogoExtra(p, categorias, avaliacoes, fechar = { editando = null }, salvar = { novo ->
             escopo.launch { if (novo.id == 0L) dao.inserirExtra(novo) else dao.atualizarExtra(novo) }; editando = null

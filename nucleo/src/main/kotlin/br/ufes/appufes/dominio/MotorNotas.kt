@@ -140,6 +140,20 @@ object MotorNotas {
     }
 
     /**
+     * Nota de 0 a 10 de uma categoria, só com o que já tem nota (nulo se nada tem): a mesma que entra na média, com pontos
+     * extras, descarte e substitutiva. As outras avaliações continuam na conta com peso zero, porque a substitutiva olha para todas as provas.
+     */
+    fun notaDaCategoria(avaliacoes: List<ItemAvaliacao>, regra: RegraAprovacao, config: ConfigNotas, categoriaId: Long): BigDecimal? {
+        val alvo = config.categorias.firstOrNull { it.id == categoriaId } ?: return null
+        val resto = CategoriaNotas(Long.MIN_VALUE, BigDecimal.ZERO, CalculoCategoria.SOMA, descartarMenor = false)
+        return media(
+            avaliacoes.map { if (it.categoriaId == categoriaId) it else it.copy(categoriaId = resto.id) }, regra,
+            config.copy(categorias = listOf(alvo.copy(peso = BigDecimal.ONE), resto), extras = config.extras.filter { it.destino != DestinoExtra.MEDIA }, limitarMedia = false),
+            soComNota = true,
+        ) { a -> a.takeIf(ItemAvaliacao::corrigida)?.nota }
+    }
+
+    /**
      * [necessaria] (0 a 10, fração do valor de cada pendente) na escala de cada pendente: uma entrada por nota máxima
      * diferente, como (nota, máximo). Arredonda para cima, para nunca prometer menos do que precisa.
      */
