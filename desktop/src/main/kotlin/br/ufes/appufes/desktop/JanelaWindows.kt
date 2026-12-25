@@ -1,5 +1,7 @@
 package br.ufes.appufes.desktop
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.sun.jna.CallbackReference
 import com.sun.jna.Memory
 import com.sun.jna.Native
@@ -14,8 +16,8 @@ import com.sun.jna.win32.StdCallLibrary
 import java.awt.Window
 
 /**
- * O que os widgets precisam do Windows e o Java não oferece: ficar atrás das outras janelas, continuar na tela com Win+D,
- * o fundo de vidro e abrir junto com o Windows. Nos outros sistemas nada disso roda e o widget é uma janela comum.
+ * O que o app precisa do Windows e o Java não oferece: a cor da barra de título e, nos widgets, ficar atrás das outras janelas,
+ * continuar na tela com Win+D, o fundo de vidro e abrir junto com o Windows. Nos outros sistemas nada disso roda.
  */
 object JanelaWindows {
     val windows = System.getProperty("os.name").orEmpty().startsWith("Windows")
@@ -69,14 +71,31 @@ object JanelaWindows {
         User32.INSTANCE.SetWindowLongPtr(h, WinUser.GWL_WNDPROC, CallbackReference.getFunctionPointer(nova))
     }
 
+    private fun atributo(h: WinDef.HWND, qual: Int, valor: Int) = dwm.DwmSetWindowAttribute(h, qual, IntByReference(valor), 4) == 0
+
+    /**
+     * Barra de título no modo claro ou escuro do app. No Windows 11 ela ganha a cor exata do fundo da janela;
+     * no Windows 10, que não aceita cor, fica o claro ou o escuro do próprio Windows. Devolve se a cor exata valeu.
+     */
+    fun barraDeTitulo(w: Window, claro: Boolean, fundo: Color, texto: Color): Boolean = runCatching {
+        val h = endereco(w)
+        atributo(h, 20, if (claro) 0 else 1) // tema escuro (também muda os botões de minimizar e fechar)
+        val pintou = atributo(h, 35, corDoWindows(fundo)) && atributo(h, 36, corDoWindows(texto))
+        // Sem isto, o Windows 10 só redesenha a barra quando a janela perde o foco.
+        User32.INSTANCE.SetWindowPos(h, null, 0, 0, 0, 0, WinUser.SWP_NOMOVE or WinUser.SWP_NOSIZE or SEM_ORDEM or WinUser.SWP_NOACTIVATE or WinUser.SWP_FRAMECHANGED)
+        pintou
+    }.getOrDefault(false)
+
+    /** O Windows guarda a cor como azul-verde-vermelho. */
+    internal fun corDoWindows(c: Color) = c.toArgb().let { (it and 0xFF shl 16) or (it and 0xFF00) or (it shr 16 and 0xFF) }
+
     /** Cantos redondos e vidro (Windows 11). Devolve se o vidro valeu; no Windows 10 o fundo fica quase opaco. */
     fun vidro(w: Window): Boolean = runCatching {
         val h = endereco(w)
-        fun atributo(qual: Int, valor: Int) = dwm.DwmSetWindowAttribute(h, qual, IntByReference(valor), 4) == 0
-        atributo(33, 2) // cantos redondos
-        atributo(20, 1) // tema escuro
+        atributo(h, 33, 2) // cantos redondos
+        atributo(h, 20, 1) // tema escuro
         val margens = Memory(16).apply { for (i in 0L until 4L) setInt(i * 4, -1) }
-        atributo(38, 3) && dwm.DwmExtendFrameIntoClientArea(h, margens) == 0 // vidro (acrílico)
+        atributo(h, 38, 3) && dwm.DwmExtendFrameIntoClientArea(h, margens) == 0 // vidro (acrílico)
     }.getOrDefault(false)
 
     // ---------- abrir junto com o Windows ----------
