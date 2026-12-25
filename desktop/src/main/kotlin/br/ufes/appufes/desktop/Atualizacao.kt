@@ -19,7 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import br.ufes.appufes.dominio.Versao
+import br.ufes.appufes.dominio.ProcuraVersao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -52,13 +52,29 @@ object Atualizacao {
         return Nova(j.getString("tag_name"), msi.getString("browser_download_url"), j.optString("body"), sha)
     }
 
-    private fun buscar(): Nova? = runCatching {
+    /** Só o app instalado tem versão; rodando pelo Gradle não há o que atualizar. */
+    private val local: String? get() = System.getProperty("jpackage.app-version")
+
+    /** Versão nova à espera da resposta da pessoa: enquanto não é nula, o [Dialogo] aparece. */
+    private var nova by mutableStateOf<Nova?>(null)
+    private var recusada: String? = null // "Agora não" vale até reabrir o app ou procurar pelos Ajustes
+
+    /** Procura agora; se houver versão nova, abre o [Dialogo]. [sozinho]: sem a pessoa pedir, então respeita o "Agora não". */
+    suspend fun procurar(sozinho: Boolean = false): ProcuraVersao {
+        val local = local ?: return ProcuraVersao.VERSAO_DE_TESTE
+        val achada = withContext(Dispatchers.IO) { runCatching { buscar() } }.getOrElse { return ProcuraVersao.FALHOU }
+        return ProcuraVersao.comparar(achada?.versao, local).also {
+            if (it == ProcuraVersao.DISPONIVEL && nova == null && !(sozinho && achada?.versao == recusada)) nova = achada
+        }
+    }
+
+    private fun buscar(): Nova? {
         val c = URI(API).toURL().openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 10_000
         c.setRequestProperty("Accept", "application/vnd.github+json")
-        ler(c.inputStream.use { it.readBytes().decodeToString() })
-    }.getOrNull()
+        return ler(c.inputStream.use { it.readBytes().decodeToString() })
+    }
 
     /** Baixa e confere o SHA-256 informado pelo GitHub; arquivo cortado ou trocado não chega ao instalador. */
     fun baixar(url: String, sha256: String?, destino: File, progresso: (Float) -> Unit) {
@@ -113,11 +129,8 @@ object Atualizacao {
 
     @Composable
     fun Dialogo(fecharApp: () -> Unit) {
-        // Só o app instalado tem versão e caminho; rodando pelo Gradle não há o que atualizar.
-        val local = System.getProperty("jpackage.app-version") ?: return
+        if (local == null) return
         val exe = System.getProperty("jpackage.app-path") ?: return
-        var nova by remember { mutableStateOf<Nova?>(null) }
-        var recusada by remember { mutableStateOf<String?>(null) } // "Agora não" vale até reabrir o app
         var progresso by remember { mutableStateOf<Float?>(null) } // não nulo = baixando
         var aviso by remember { mutableStateOf<String?>(null) }
         var baixa by remember { mutableStateOf<Job?>(null) }
@@ -125,7 +138,7 @@ object Atualizacao {
         LaunchedEffect(Unit) {
             withContext(Dispatchers.IO) { pasta.deleteRecursively() } // sobra de um download interrompido
             while (true) {
-                if (nova == null) nova = withContext(Dispatchers.IO) { buscar() }?.takeIf { Versao.maisNova(it.versao, local) && it.versao != recusada }
+                if (nova == null) procurar(sozinho = true)
                 delay(INTERVALO)
             }
         }

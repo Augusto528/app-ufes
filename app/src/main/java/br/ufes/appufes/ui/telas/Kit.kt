@@ -24,8 +24,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SystemUpdateAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -34,6 +37,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,6 +52,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import br.ufes.appufes.dominio.ProcuraVersao
+import br.ufes.appufes.ui.theme.Etiquetas
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
 
 /** Fundo de tela com um brilho da cor no topo que some no preto. */
@@ -269,3 +277,25 @@ fun BotaoNeutro(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boo
     onClick, modifier, enabled, content = conteudo,
     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest, contentColor = MaterialTheme.colorScheme.onSurface),
 )
+
+/** "Procurar atualizações" dos Ajustes: procura ao tocar e mostra o resultado na própria linha. */
+@Composable
+fun LinhaAtualizacoes(procurar: suspend () -> ProcuraVersao) {
+    val escopo = rememberCoroutineScope()
+    var estado by remember { mutableStateOf(ProcuraVersao.PARADA) }
+    val procurando = estado == ProcuraVersao.PROCURANDO
+    CardApp(Modifier.clip(MaterialTheme.shapes.large).clickable(enabled = !procurando, role = Role.Button) {
+        estado = ProcuraVersao.PROCURANDO
+        escopo.launch { estado = procurar() }
+    }) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            IconeRedondo(Icons.Outlined.SystemUpdateAlt, Etiquetas.azul)
+            Column(Modifier.weight(1f)) {
+                Text("Procurar atualizações", style = MaterialTheme.typography.titleMedium)
+                Text(estado.texto, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (procurando) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+            else Icon(Icons.Outlined.Refresh, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

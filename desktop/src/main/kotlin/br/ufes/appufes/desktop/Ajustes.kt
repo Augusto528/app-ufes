@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import br.ufes.appufes.ui.telas.CardApp
 import br.ufes.appufes.ui.telas.IconeRedondo
+import br.ufes.appufes.ui.telas.LinhaAtualizacoes
 import br.ufes.appufes.ui.telas.Secao
 import br.ufes.appufes.ui.telas.TituloGrupo
 import br.ufes.appufes.ui.telas.TituloTela
@@ -55,7 +56,8 @@ fun Ajustes(banco: BancoPc, claro: Boolean, mudarTema: (Boolean) -> Unit, conect
         Linha(Icons.Outlined.Widgets, Etiquetas.roxo, "Widgets na área de trabalho", "Aulas, notas, faltas e calendários sempre à vista", widgets)
         TituloGrupo("Exportar")
         Secao("Exportar", "boletim em PDF e avaliações em .ics", Icons.Outlined.IosShare, Etiquetas.laranja) { PainelExportar(banco) }
-        TituloGrupo("Curso")
+        TituloGrupo("Aplicativo")
+        LinhaAtualizacoes { Atualizacao.procurar() }
         Linha(Icons.Outlined.School, Etiquetas.azul, "Sobre", "Dados ficam só neste computador, em %APPDATA%\\UFES. Fechar a janela deixa o app na bandeja.", {})
     }
 }
