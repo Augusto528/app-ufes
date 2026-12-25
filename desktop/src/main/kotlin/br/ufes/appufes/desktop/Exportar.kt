@@ -3,9 +3,11 @@ package br.ufes.appufes.desktop
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +19,7 @@ import br.ufes.appufes.dominio.Desempenho
 import br.ufes.appufes.dominio.EventosAgenda
 import br.ufes.appufes.dominio.Ics
 import br.ufes.appufes.ui.telas.BotaoNeutro
+import br.ufes.appufes.ui.telas.LinhaProfessor
 import java.awt.FileDialog
 import java.io.File
 import java.time.LocalDate
@@ -62,4 +65,13 @@ fun BotaoBoletim(banco: BancoPc) {
     var aviso by remember { mutableStateOf<String?>(null) }
     Button({ escopo.salvarComo("boletim-${LocalDate.now()}.pdf", "boletim", { aviso = it }) { BoletimPc.gravar(banco, it) } }) { Text("Boletim (PDF)") }
     aviso?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+}
+
+/** Pergunta onde salvar e grava a lista de professores em PDF; no fim, avisa se deu certo. */
+@Composable
+fun salvarProfessores(): (List<LinhaProfessor>) -> Unit {
+    val escopo = rememberCoroutineScope()
+    var aviso by remember { mutableStateOf<String?>(null) }
+    aviso?.let { t -> AlertDialog({ aviso = null }, confirmButton = { TextButton({ aviso = null }) { Text("OK") } }, title = { Text("Exportar PDF") }, text = { Text(t) }) }
+    return { linhas -> escopo.salvarComo("professores.pdf", "PDF dos professores", { aviso = it }) { ProfessoresPc.gravar(linhas, it) } }
 }

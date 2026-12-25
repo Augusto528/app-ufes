@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import br.ufes.appufes.ui.telas.OrdemMaterias
 
 /** Preferências do app (SharedPreferences "app"), observáveis pelas telas. */
 object Ajustes {
@@ -43,6 +44,9 @@ object Ajustes {
     var painelCr by mutableStateOf(true); private set
     var painelNumeros by mutableStateOf(true); private set
     var painelProvas by mutableStateOf(true); private set
+    /** Ordem dos cards em Matérias; [notaCrescente] só vale para a ordem por nota. */
+    var ordemMaterias by mutableStateOf(OrdemMaterias.PADRAO); private set
+    var notaCrescente by mutableStateOf(false); private set
     var tutorialVisto by mutableStateOf(true); private set
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -55,6 +59,10 @@ object Ajustes {
     fun mudarPainel(ctx: Context, cr: Boolean = painelCr, numeros: Boolean = painelNumeros, provas: Boolean = painelProvas) {
         painelCr = cr; painelNumeros = numeros; painelProvas = provas
         prefs(ctx).edit().putBoolean("painel_cr", cr).putBoolean("painel_numeros", numeros).putBoolean("painel_provas", provas).apply()
+    }
+    fun mudarOrdemMaterias(ctx: Context, ordem: OrdemMaterias, crescente: Boolean) {
+        ordemMaterias = ordem; notaCrescente = crescente
+        prefs(ctx).edit().putString("ordem_materias", ordem.name).putBoolean("nota_crescente", crescente).apply()
     }
     fun mudarTutorial(ctx: Context, visto: Boolean) { tutorialVisto = visto; prefs(ctx).edit().putBoolean("tutorial_visto", visto).apply() }
 
@@ -70,6 +78,7 @@ object Ajustes {
         texto = Texto.entries.firstOrNull { it.name == p.getString("texto", null) } ?: Texto.NORMAL
         abaInicial = p.getString("aba_inicial", "materias") ?: "materias"
         painelCr = p.getBoolean("painel_cr", true); painelNumeros = p.getBoolean("painel_numeros", true); painelProvas = p.getBoolean("painel_provas", true)
+        ordemMaterias = OrdemMaterias.de(p.getString("ordem_materias", null)); notaCrescente = p.getBoolean("nota_crescente", false)
         tutorialVisto = p.getBoolean("tutorial_visto", false)
         alertaFaltasPct = p.getInt("alerta_faltas_pct", 80)
         ia = Ia.entries.firstOrNull { it.name == p.getString("ia", null) } ?: Ia.GEMINI

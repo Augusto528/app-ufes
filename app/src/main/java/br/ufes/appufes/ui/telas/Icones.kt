@@ -19,6 +19,7 @@ object Icones {
     val Simular = icone(ret(5, 3, 14, 18, 3), "M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01")
     val Desempenho = icone("M3 17l6-6 4 4 8-8", "M15 7h6v6")
     val Anexos = icone("M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4L14.5 7")
+    val Professores = icone(circ(9, 8, 3), "M3 20c.5-3.5 2.9-5.5 6-5.5s5.5 2 6 5.5", "M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.7.8 2.7 2.6 3 5.2")
     val Links = icone("M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6", "M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2")
     val Ajustes = icone("M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h.01", circ(16, 6, 2), circ(10, 12, 2), circ(18, 18, 2))
     val Mais = icone(ret(3, 3, 7, 7), ret(14, 3, 7, 7), ret(3, 14, 7, 7), ret(14, 14, 7, 7))

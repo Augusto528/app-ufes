@@ -8,10 +8,10 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 
 @Database(
-    entities = [Semestre::class, Disciplina::class, Avaliacao::class, Horario::class, Aula::class, Feriado::class, Concluida::class, PlanoEnsino::class, PlanoMatricula::class, AtividadeComplementar::class, Anotacao::class, Contato::class, Categoria::class, PontoExtraSalvo::class, OfertaSalva::class, ArquivoAnexo::class],
+    entities = [Semestre::class, Disciplina::class, Avaliacao::class, Horario::class, Aula::class, Feriado::class, Concluida::class, PlanoEnsino::class, PlanoMatricula::class, AtividadeComplementar::class, Anotacao::class, Contato::class, Categoria::class, PontoExtraSalvo::class, OfertaSalva::class, ArquivoAnexo::class, Professor::class],
     version = BancoApp.VERSAO,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10, spec = Migracao9para10::class)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10, spec = Migracao9para10::class), AutoMigration(from = 10, to = 11)],
 )
 @TypeConverters(Conversores::class)
 abstract class BancoApp : RoomDatabase() {
@@ -24,10 +24,11 @@ abstract class BancoApp : RoomDatabase() {
     abstract fun extras(): ExtrasDao
     abstract fun categorias(): CategoriaDao
     abstract fun ofertas(): OfertaDao
+    abstract fun professores(): ProfessorDao
 
     companion object {
         const val NOME = "app-ufes.db"
-        const val VERSAO = 10
+        const val VERSAO = 11
 
         // Sem fallbackToDestructiveMigration: se faltar migração, o app falha em vez de apagar seus dados.
         fun criar(context: Context): BancoApp =
