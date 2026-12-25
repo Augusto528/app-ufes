@@ -53,6 +53,7 @@ import br.ufes.appufes.ui.telas.TelaDesempenho
 import br.ufes.appufes.ui.telas.DadosMateria
 import br.ufes.appufes.ui.telas.TelaDaMateria
 import br.ufes.appufes.ui.telas.TelaLinks
+import br.ufes.appufes.ui.telas.TelaProfessores
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -222,6 +223,11 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
                 )
                 Aba.ANEXOS -> TelaAnexos(banco, inicio)
                 Aba.ESTUDO -> TelaEstudo(banco, inicio)
+                Aba.PROFESSORES -> TelaProfessores(
+                    banco.semestres(), banco.disciplinas(), banco.ofertas(), banco.professores(), prefs.get("ordem_professores", null), { prefs.put("ordem_professores", it) },
+                    escreverNoGmail = { runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI("https://mail.google.com/mail/?view=cm&fs=1&to=" + java.net.URLEncoder.encode(it, "UTF-8"))) } },
+                    exportar = salvarProfessores(),
+                )
                 Aba.LINKS -> TelaLinks(inicio)
                 Aba.AJUSTES -> Ajustes(banco, claro, mudarTema, conectado, { drive = true }, { tela = TELA_WIDGETS }) { importando = true }
             }

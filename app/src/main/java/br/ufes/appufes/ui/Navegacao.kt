@@ -54,6 +54,7 @@ enum class Destino(val rota: String, val rotulo: String, val icone: ImageVector,
     DESEMPENHO("desempenho", "Desempenho", Icones.Desempenho),
     ANEXOS("anexos", "Anexos", Icones.Anexos),
     ESTUDO("estudo", "Agenda de estudo", Icones.Calendarios, "Agenda"),
+    PROFESSORES("professores", "Professores", Icones.Professores),
     LINKS("links", "Links da UFES", Icones.Links),
     AJUSTES("ajustes", "Ajustes", Icones.Ajustes);
 

@@ -150,6 +150,14 @@ private fun Telas(app: AppUfes, nav: NavHostController, irPara: (Destino) -> Uni
             ) { id -> nav.navigate("materia/$id") }
         }
         composable("busca") { br.ufes.appufes.ui.telas.TelaBusca(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
+        composable(Destino.PROFESSORES.rota) {
+            val prefs = app.getSharedPreferences("professores", android.content.Context.MODE_PRIVATE)
+            br.ufes.appufes.ui.telas.TelaProfessores(
+                app.banco.semestres(), app.banco.disciplinas(), app.banco.ofertas(), app.banco.professores(),
+                prefs.getString("ordem", null), { prefs.edit().putString("ordem", it).apply() },
+                escreverNoGmail = { br.ufes.appufes.ui.telas.escreverNoGmail(app, it) }, exportar = br.ufes.appufes.ui.telas.salvarProfessores(),
+            )
+        }
         composable(Destino.LINKS.rota) { br.ufes.appufes.ui.telas.TelaLinks { nav.popBackStack() } }
         composable(Destino.ESTUDO.rota) { br.ufes.appufes.ui.telas.TelaEstudo(app.banco) { nav.popBackStack() } }
         composable("lancar") { br.ufes.appufes.ui.telas.TelaLancarNotas(app.banco, { id -> nav.navigate("materia/$id") }) { nav.popBackStack() } }
