@@ -219,6 +219,7 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
                                 }
                                 BotaoTopo("Matéria", Modifier.weight(1.05f), principal = true, icone = Icons.Filled.Add) { novaDisciplina(semestre.id) }
                             }
+                            if (disciplinas.size > 1) SeletorOrdem(Ajustes.ordemMaterias, Ajustes.notaCrescente, margem = 12.dp) { o, crescente -> Ajustes.mudarOrdemMaterias(ctx, o, crescente) }
                         }
                     }
                     if (disciplinas.isEmpty()) {
@@ -228,7 +229,7 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
                             }
                         }
                     }
-                    items(disciplinas.sortedBy { it.optativa }, key = { it.id }) { d ->
+                    items(ordenarMaterias(disciplinas, Ajustes.ordemMaterias, Ajustes.notaCrescente, resultados, avaliacoes, hoje), key = { it.id }) { d ->
                         CardMateria(d, cores[d.id] ?: MaterialTheme.colorScheme.primary, resultados[d.id], frequencias[d.id],
                             avaliacoes.filter { it.disciplinaId == d.id }, aulasSemestre.filter { it.disciplinaId == d.id }, hoje) { abrirDisciplina(d.id) }
                     }
