@@ -431,6 +431,9 @@ fun TelaAjustes(app: AppUfes) {
                     }
                 }
             }
+            TituloGrupo("Aplicativo")
+            // Na versão da Play Store, quem atualiza é a loja.
+            if (!br.ufes.appufes.BuildConfig.LOJA) LinhaAtualizacoes { br.ufes.appufes.ui.Atualizacao.procurar(ctx) }
             Secao("Sobre", "versão $versao", icone = Icons.Outlined.Info, cor = br.ufes.appufes.ui.theme.Etiquetas.azul) {
                 Text("UFES $versao", style = MaterialTheme.typography.titleSmall, modifier = Modifier.clickable {
                     // Sete toques liberam os testes (notas pelo Gmail), para quem o Augusto convidar.
