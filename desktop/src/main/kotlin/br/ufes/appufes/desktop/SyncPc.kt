@@ -105,7 +105,7 @@ object SyncPc {
                     null -> base == null || DecisaoSync.driveVence(remoto!!.modificado, prefs.getLong("mudanca_em", 0))
                 }
                 acao = if (driveVale) Acao.BAIXAR else {
-                    api.baixar(remoto.id, File(Dados.pasta, "conflito-drive-${carimbo()}.db"))
+                    api.baixar(remoto!!.id, File(Dados.pasta, "conflito-drive-${carimbo()}.db"))
                     Acao.ENVIAR
                 }
                 if (acao == Acao.BAIXAR) Dados.arquivo.copyTo(File(Dados.pasta, "conflito-pc-${carimbo()}.db"), overwrite = true)
