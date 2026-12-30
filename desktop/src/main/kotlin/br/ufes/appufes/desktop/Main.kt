@@ -171,6 +171,7 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
     fun abrirTela(qual: String) = when (qual) {
         "estudo" -> irPara(Aba.ESTUDO)
         "resumo" -> verResumo = true
+        "curso" -> irPara(Aba.CALENDARIOS)
         else -> { irPara(Aba.MATERIAS); tela = qual }
     }
     LaunchedEffect(pedido) { pedido?.let { irPara(it.aba); materiaAberta = it.materia; tela = it.tela; atendido() } }
