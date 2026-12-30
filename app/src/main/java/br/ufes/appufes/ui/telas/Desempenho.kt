@@ -78,11 +78,11 @@ fun tentativaCr(d: Disciplina): MotorCR.Tentativa? =
 fun crTexto(v: BigDecimal?) = v?.setScale(2, RoundingMode.DOWN)?.toPlainString()?.replace('.', ',') ?: "—"
 
 
-/** Aba Desempenho, igual no celular e no PC. [boletim] é o botão de baixar o PDF, que é de cada aparelho. */
-@Composable
 /** Meta de CR de cada semestre, guardada pelo aparelho (o PC não passa: a meta some). [ler] devolve o texto digitado ("" = sem meta). */
 class MetasCr(val ler: (semestreId: Long) -> String, val gravar: (semestreId: Long, texto: String) -> Unit)
 
+/** Aba Desempenho, igual no celular e no PC. [boletim] é o botão de baixar o PDF, que é de cada aparelho. */
+@Composable
 fun TelaDesempenho(semestres: SemestreDao, disciplinas: DisciplinaDao, avaliacoes: AvaliacaoDao, categorias: CategoriaDao, boletim: @Composable () -> Unit, simular: () -> Unit, metas: MetasCr? = null) {
     val sems by remember(semestres) { semestres.todos() }.collectAsState(initial = emptyList())
     val todas by remember(disciplinas) { disciplinas.observarTodas() }.collectAsState(initial = emptyList())
