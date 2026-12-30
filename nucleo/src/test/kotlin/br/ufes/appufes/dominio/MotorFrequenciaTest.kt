@@ -119,4 +119,9 @@ class MotorFrequenciaTest {
         assertEquals(SituacaoFrequencia.OK, MotorFrequencia.calcular(aulas, 40, 10, agora).situacao)
         assertEquals(SituacaoFrequencia.ATENCAO, MotorFrequencia.calcular(aulas, 40, 10, agora, 0.6).situacao)
     }
+
+    @Test fun semCargaHorariaUmaFaltaNaoReprova() {
+        val r = MotorFrequencia.calcular(listOf(aula(1, REALIZADA, false, Chamada.SIM)), 0, 0, agora)
+        assertEquals(SituacaoFrequencia.OK, r.situacao)
+    }
 }

@@ -87,7 +87,8 @@ object MotorFrequencia {
         }
         val proximaUnidade = futuras.firstOrNull()?.unidades ?: 1
         val situacao = when {
-            registradas > limite -> SituacaoFrequencia.REPROVADO
+            // Sem limite conhecido (CH 0) uma falta não reprova.
+            limite > 0 && registradas > limite -> SituacaoFrequencia.REPROVADO
             // Sem limite conhecido (CH 0) não há como estar crítico.
             limite > 0 && restantes < proximaUnidade -> SituacaoFrequencia.CRITICO
             limite > 0 && (registradas + incertas) >= limite * limiarAtencao -> SituacaoFrequencia.ATENCAO
