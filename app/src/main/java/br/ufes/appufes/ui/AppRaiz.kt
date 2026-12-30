@@ -139,6 +139,8 @@ private fun Telas(app: AppUfes, nav: NavHostController, irPara: (Destino) -> Uni
             TelaDesempenho(
                 app.banco.semestres(), app.banco.disciplinas(), app.banco.avaliacoes(), app.banco.categorias(),
                 boletim = { Button(salvar) { Text("Boletim (PDF)") } }, simular = { irPara(Destino.SIMULAR) },
+                metas = br.ufes.appufes.ui.telas.MetasCr({ id -> app.getSharedPreferences("metas_cr", android.content.Context.MODE_PRIVATE).getString("s$id", "").orEmpty() },
+                    { id, t -> app.getSharedPreferences("metas_cr", android.content.Context.MODE_PRIVATE).edit().putString("s$id", t).apply() }),
             )
         }
         composable(Destino.AJUSTES.rota) { TelaAjustes(app) }

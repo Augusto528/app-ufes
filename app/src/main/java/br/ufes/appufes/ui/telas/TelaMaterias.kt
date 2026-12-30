@@ -147,6 +147,11 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
         estudo = runCatching { DadosEstudo.plano(ctx, banco, hoje).blocos.filter { it.dia == hoje }.map { it.materia to it.horas } }.getOrDefault(emptyList())
     }
     val avisos = if (semestre?.atual != true) emptyList() else buildList {
+        val app = ctx.applicationContext as br.ufes.appufes.AppUfes
+        br.ufes.appufes.dominio.AvisosPrazos.driveParado(app.sincronizador.ativo, app.sincronizador.ultimaEmMs, System.currentTimeMillis())?.let {
+            add(Aviso("há $it\ndias", "Drive sem sincronizar", "Abra o app com internet para sincronizar seus aparelhos") { abrir("ajustes") })
+        }
+        br.ufes.appufes.dominio.AvisosPrazos.prazos(agora.toLocalDate()).forEach { add(Aviso(it.quando, it.titulo, it.texto) { abrir("curso") }) }
         addAll(avisosDeHoje(disciplinas, aulasSemestre, avaliacoes, estudo, agora, abrirDisciplina, abrir))
         if (semestreTerminando(semestre) && disciplinas.isNotEmpty()) add(Aviso("fim do\nperíodo", "Resumo de ${semestre.nome}", "Médias, faltas e a evolução do CR") { verResumo = true })
     }

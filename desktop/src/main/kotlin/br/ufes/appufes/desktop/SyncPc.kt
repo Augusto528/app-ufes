@@ -8,6 +8,7 @@ import br.ufes.appufes.data.DriveApi
 import br.ufes.appufes.dominio.DecisaoSync
 import br.ufes.appufes.dominio.DecisaoSync.Acao
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -82,18 +83,29 @@ object SyncPc {
     private fun carimbo() = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
 
     /** Devolve o banco em uso depois da sincronização (outro, se veio a cópia do Drive) e o que aconteceu. */
-    suspend fun sincronizar(banco: BancoPc, api: DriveApi = DriveApi(Google.tokenAcesso())): Pair<BancoPc, String> = trava.withLock {
+    enum class Escolha { MANTER_ESTE, USAR_DRIVE }
+    /** Resposta de [sincronizar] no primeiro contato com uma cópia do Drive quando o PC já tem dados: a pessoa escolhe o lado. */
+    const val PERGUNTAR = "Escolha qual cópia vale"
+
+    suspend fun sincronizar(banco: BancoPc, api: DriveApi = DriveApi(Google.tokenAcesso()), escolha: Escolha? = null): Pair<BancoPc, String> = trava.withLock {
         withContext(Dispatchers.IO) {
             conferirMudanca(banco)
             if (conta == null) api.conta()?.let { prefs.put("conta", it) }
             val remoto = api.buscarTodos(ARQUIVO).firstOrNull()
             val base = prefs.get("base_id", null)
+            if (remoto != null && base == null && escolha == null && banco.semestres().todos().first().isNotEmpty()) return@withContext banco to PERGUNTAR
             val sig = assinatura(banco)
             var acao = DecisaoSync.decidir(remoto?.let(::identidade), base, base == null || sig != prefs.get("assinatura", null))
+            if (remoto != null && escolha != null) acao = Acao.CONFLITO
             if (acao == Acao.CONFLITO) {
-                // Primeiro contato do PC com a cópia do celular: vale a do Drive (o PC costuma começar vazio).
-                acao = if (base == null || DecisaoSync.driveVence(remoto!!.modificado, prefs.getLong("mudanca_em", 0))) Acao.BAIXAR else {
-                    api.baixar(remoto.id, File(Dados.pasta, "conflito-drive-${carimbo()}.db"))
+                // Primeiro contato com PC vazio: vale a cópia do Drive. Com dados no PC, quem decide é a pessoa ([escolha]).
+                val driveVale = when (escolha) {
+                    Escolha.USAR_DRIVE -> true
+                    Escolha.MANTER_ESTE -> false
+                    null -> base == null || DecisaoSync.driveVence(remoto!!.modificado, prefs.getLong("mudanca_em", 0))
+                }
+                acao = if (driveVale) Acao.BAIXAR else {
+                    api.baixar(remoto!!.id, File(Dados.pasta, "conflito-drive-${carimbo()}.db"))
                     Acao.ENVIAR
                 }
                 if (acao == Acao.BAIXAR) Dados.arquivo.copyTo(File(Dados.pasta, "conflito-pc-${carimbo()}.db"), overwrite = true)

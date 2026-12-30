@@ -24,7 +24,8 @@ fun TelaDisciplina(banco: BancoApp, id: Long, editar: () -> Unit, voltar: () -> 
         porTipo = prefs.getBoolean("avaliacoes_por_tipo", false), guardarPorTipo = { prefs.edit().putBoolean("avaliacoes_por_tipo", it).apply() },
         menu = { d ->
             val plano = importadorDePlano(banco, d)
-            listOf("Importar plano de ensino (PDF)" to { plano.lerPdf() }, "Importar plano com IA (ChatGPT)" to { plano.comIa() })
+            val boletim = salvarBoletimMateria(banco, d.id, d.nome)
+            listOf("Importar plano de ensino (PDF)" to { plano.lerPdf() }, "Importar plano com IA (ChatGPT)" to { plano.comIa() }, "Boletim da matéria (PDF)" to boletim)
         },
         // A data vale para o app todo: agenda e widget são refeitos já, sem esperar sair do app.
         dataMudou = {

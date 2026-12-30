@@ -78,9 +78,12 @@ fun tentativaCr(d: Disciplina): MotorCR.Tentativa? =
 fun crTexto(v: BigDecimal?) = v?.setScale(2, RoundingMode.DOWN)?.toPlainString()?.replace('.', ',') ?: "—"
 
 
+/** Meta de CR de cada semestre, guardada pelo aparelho (o PC não passa: a meta some). [ler] devolve o texto digitado ("" = sem meta). */
+class MetasCr(val ler: (semestreId: Long) -> String, val gravar: (semestreId: Long, texto: String) -> Unit)
+
 /** Aba Desempenho, igual no celular e no PC. [boletim] é o botão de baixar o PDF, que é de cada aparelho. */
 @Composable
-fun TelaDesempenho(semestres: SemestreDao, disciplinas: DisciplinaDao, avaliacoes: AvaliacaoDao, categorias: CategoriaDao, boletim: @Composable () -> Unit, simular: () -> Unit) {
+fun TelaDesempenho(semestres: SemestreDao, disciplinas: DisciplinaDao, avaliacoes: AvaliacaoDao, categorias: CategoriaDao, boletim: @Composable () -> Unit, simular: () -> Unit, metas: MetasCr? = null) {
     val sems by remember(semestres) { semestres.todos() }.collectAsState(initial = emptyList())
     val todas by remember(disciplinas) { disciplinas.observarTodas() }.collectAsState(initial = emptyList())
     val notas by remember(avaliacoes) { avaliacoes.todas() }.collectAsState(initial = emptyList())
@@ -117,6 +120,7 @@ fun TelaDesempenho(semestres: SemestreDao, disciplinas: DisciplinaDao, avaliacoe
                 }
                 val cr = MotorCR.calcular(parciais.filter { it.first.creditos > 0 }.map { (d, n) -> MotorCR.Tentativa(n, d.creditos) })
                 Destaque("CR de ${atual!!.nome} (parcial)", cr?.let(::formatarNota) ?: "—", null, media(parciais.map { it.second }), vistas.count { it.situacao == SituacaoDisciplina.APROVADO }, largo)
+                if (metas != null) MetaDoSemestre(atual.nome, metas.ler(atual.id), cr) { metas.gravar(atual.id, it) }
             } else {
                 val dif = if (linhas.size < 2) null else linhas.last().acumulado.setScale(2, RoundingMode.DOWN) - linhas[linhas.lastIndex - 1].acumulado.setScale(2, RoundingMode.DOWN)
                 Destaque("CR acumulado", crTexto(linhas.lastOrNull()?.acumulado), dif, media(finais.mapNotNull { it.notaFinal }), vistas.count { it.situacao == SituacaoDisciplina.APROVADO }, largo)
@@ -127,6 +131,12 @@ fun TelaDesempenho(semestres: SemestreDao, disciplinas: DisciplinaDao, avaliacoe
                 Text("Evolução do CR", style = MaterialTheme.typography.titleMedium)
                 if (linhas.isEmpty()) Text("Sem notas finais ainda. Lance as notas ou importe o histórico.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else GraficoCr(linhas, largo)
+                // Meta de cada semestre ao lado do CR que saiu.
+                if (metas != null) linhas.forEach { l ->
+                    val m = lerDecimal(metas.ler(l.semestreId)).getOrNull() ?: return@forEach
+                    val bateu = l.cr.setScale(2, RoundingMode.DOWN) >= m
+                    Text("${l.nome}: meta ${formatarNota(m)} · CR ${crTexto(l.cr)} ${if (bateu) "✓" else "(faltou ${crTexto(m - l.cr)})"}", style = MaterialTheme.typography.bodySmall, color = if (bateu) Etiquetas.verde else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         item {
@@ -179,6 +189,22 @@ fun TelaDesempenho(semestres: SemestreDao, disciplinas: DisciplinaDao, avaliacoe
 private class PontoCr(val semestreId: Long, val nome: String, val cr: BigDecimal, val acumulado: BigDecimal)
 
 private fun media(l: List<BigDecimal>) = if (l.isEmpty()) "—" else l.reduce(BigDecimal::add).divide(BigDecimal(l.size), 1, RoundingMode.HALF_UP).toPlainString().replace('.', ',')
+
+/** Meta de CR do semestre: campo e quanto falta para chegar nela (com o CR parcial de agora). */
+@Composable
+private fun MetaDoSemestre(nome: String, salva: String, cr: BigDecimal?, gravar: (String) -> Unit) {
+    var texto by remember(nome) { mutableStateOf(salva) }
+    val meta = lerDecimal(texto).getOrNull()?.takeIf { it > BigDecimal.ZERO && it <= BigDecimal.TEN }
+    CardApp {
+        Text("Meta de CR de $nome", style = MaterialTheme.typography.titleMedium)
+        androidx.compose.material3.OutlinedTextField(texto, { texto = it; gravar(it) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Meta (até 10)") }, isError = texto.isNotBlank() && meta == null)
+        when {
+            meta == null || cr == null -> Text("Digite a meta do semestre; o CR parcial aparece quando houver notas.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            cr >= meta -> Text("Meta atingida por enquanto: CR parcial ${formatarNota(cr)}.", color = Etiquetas.verde, fontWeight = FontWeight.SemiBold)
+            else -> Text("CR parcial ${formatarNota(cr)}: faltam ${formatarNota(meta - cr)} para a meta.", fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
 
 /** Cartão do topo: o CR em destaque e, ao lado, a média das notas e quantas aprovações. */
 @OptIn(ExperimentalLayoutApi::class)

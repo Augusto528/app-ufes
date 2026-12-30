@@ -40,6 +40,8 @@ class AppUfes : Application() {
     override fun onCreate() {
         super.onCreate()
         br.ufes.appufes.data.Cursos.carregar(this)
+        br.ufes.appufes.data.CalendarioSite.carregar(this)
+        fundo.launch { runCatching { br.ufes.appufes.data.CalendarioSite.atualizar(this@AppUfes) } }
         runCatching { br.ufes.appufes.data.TrabalhoLembretes.agendar(this) }
         runCatching { br.ufes.appufes.data.BackupDrive.agendar(this) }
         // Com o app na tela: confere o Drive agora e a cada CONFERIR ms (pega o que o outro aparelho mudou).

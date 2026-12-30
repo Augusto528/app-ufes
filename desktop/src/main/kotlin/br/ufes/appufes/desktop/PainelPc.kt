@@ -33,6 +33,7 @@ class PainelPc(
 ) {
     fun avisos(abrirMateria: (Long) -> Unit, abrir: (String) -> Unit): List<Aviso> =
         if (semestre?.atual != true) emptyList() else buildList {
+            br.ufes.appufes.dominio.AvisosPrazos.prazos(agora.toLocalDate()).forEach { add(Aviso(it.quando, it.titulo, it.texto) { abrir("curso") }) }
             addAll(avisosDeHoje(ativas, aulas, avaliacoes, estudo, agora, abrirMateria, abrir))
             if (semestreTerminando(semestre) && ativas.isNotEmpty()) add(Aviso("fim do\nperíodo", "Resumo de ${semestre.nome}", "Médias, faltas e a evolução do CR") { abrir("resumo") })
         }

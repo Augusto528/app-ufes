@@ -29,6 +29,8 @@ class Sincronizador(private val ctx: Context, private val backup: Backup) {
         set(v) { prefs.edit().putBoolean("ativo", v).commit() }
 
     val ultimaVez: String? get() = prefs.getString("ultima", null)
+    /** Quando a última sincronização deu certo (milissegundos); null em quem ainda não sincronizou depois desta versão. */
+    val ultimaEmMs: Long? get() = prefs.getLong("ultima_ms", 0).takeIf { it > 0 }
 
     /**
      * Identidade da cópia do Drive que este aparelho enviou ou baixou por último: arquivo + conteúdo (md5).
@@ -167,7 +169,7 @@ class Sincronizador(private val ctx: Context, private val backup: Backup) {
     fun esquecerConta() { prefs.edit().remove("conta").apply() }
 
     private fun marcarHora() {
-        prefs.edit().putString("ultima", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))).commit()
+        prefs.edit().putString("ultima", LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))).putLong("ultima_ms", System.currentTimeMillis()).commit()
     }
 
     companion object { const val ARQUIVO = "ufes.db" }

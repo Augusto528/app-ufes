@@ -151,11 +151,24 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
     var drive by remember { mutableStateOf(false) }
     var conectado by remember { mutableStateOf(Google.conectado) }
     var situacaoSync by remember { mutableStateOf(SyncPc.ultimaVez) }
-    suspend fun sincronizar() {
-        val (novo, _) = SyncPc.sincronizar(banco)
+    var perguntarSync by remember { mutableStateOf(false) }
+    suspend fun sincronizar(escolha: SyncPc.Escolha? = null) {
+        val (novo, r) = SyncPc.sincronizar(banco, escolha = escolha)
+        if (r == SyncPc.PERGUNTAR) { perguntarSync = true; return }
         situacaoSync = SyncPc.ultimaVez
         if (novo !== banco) trocarBanco(novo)
     }
+    if (perguntarSync) androidx.compose.material3.AlertDialog(
+        onDismissRequest = {}, title = { androidx.compose.material3.Text("Dados no Drive e neste PC") },
+        text = { androidx.compose.material3.Text("O Drive já tem uma cópia e este PC também tem dados. Qual vale? A outra fica guardada em %APPDATA%\\UFES.") },
+        confirmButton = { androidx.compose.material3.TextButton({ perguntarSync = false; escopo.launch { runCatching { sincronizar(SyncPc.Escolha.USAR_DRIVE) }.onFailure { situacaoSync = "erro: ${it.message?.take(120)}" } } }) { androidx.compose.material3.Text("Usar a cópia do Drive") } },
+        dismissButton = {
+            androidx.compose.foundation.layout.Row {
+                androidx.compose.material3.TextButton({ perguntarSync = false; escopo.launch { runCatching { sincronizar(SyncPc.Escolha.MANTER_ESTE) }.onFailure { situacaoSync = "erro: ${it.message?.take(120)}" } } }) { androidx.compose.material3.Text("Manter este PC") }
+                androidx.compose.material3.TextButton({ perguntarSync = false; Google.desconectar(); SyncPc.esquecer(); conectado = false }) { androidx.compose.material3.Text("Decidir depois") }
+            }
+        },
+    )
     // Sincroniza sozinho a cada minuto com a conta conectada; recomeça quando o banco é trocado.
     LaunchedEffect(banco, conectado) {
         while (conectado) {
@@ -171,6 +184,7 @@ private fun FrameWindowScope.App(brasao: Painter, banco: BancoPc, claro: Boolean
     fun abrirTela(qual: String) = when (qual) {
         "estudo" -> irPara(Aba.ESTUDO)
         "resumo" -> verResumo = true
+        "curso" -> irPara(Aba.CALENDARIOS)
         else -> { irPara(Aba.MATERIAS); tela = qual }
     }
     LaunchedEffect(pedido) { pedido?.let { irPara(it.aba); materiaAberta = it.materia; tela = it.tela; atendido() } }
