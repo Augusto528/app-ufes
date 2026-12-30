@@ -38,6 +38,13 @@ class AtualizacaoTest {
         assertFalse(destino.exists())
     }
 
+    @Test fun semSha256NaoBaixa() {
+        val origem = tmp.newFile().apply { writeText("abc") }
+        val destino = File(tmp.root, "baixado/sem-sha.msi")
+        assertTrue(runCatching { Atualizacao.baixar(origem.toURI().toString(), null, destino) {} }.isFailure)
+        assertFalse(destino.exists())
+    }
+
     /** Roda o roteiro de verdade no Windows do CI, com um instalador e um app de mentira. */
     @Test fun instalaEReabreOApp() {
         assumeTrue(System.getProperty("os.name").startsWith("Windows"))

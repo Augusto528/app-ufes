@@ -78,6 +78,8 @@ object Atualizacao {
 
     /** Baixa e confere o SHA-256 informado pelo GitHub; arquivo cortado ou trocado não chega ao instalador. */
     fun baixar(url: String, sha256: String?, destino: File, progresso: (Float) -> Unit) {
+        // Sem o SHA-256 não há como saber se o .msi é o publicado: recusa antes de baixar.
+        if (sha256.isNullOrBlank()) error("A release não informa o SHA-256 do instalador; por segurança ele não será instalado.")
         destino.parentFile.mkdirs()
         val c = URI(url).toURL().openConnection()
         c.connectTimeout = 15_000
@@ -99,7 +101,7 @@ object Atualizacao {
             }
         }
         val obtido = soma.digest().joinToString("") { "%02x".format(it) }
-        if (sha256 != null && !obtido.equals(sha256, ignoreCase = true)) {
+        if (!obtido.equals(sha256, ignoreCase = true)) {
             destino.delete()
             error("O instalador baixado não confere.")
         }
