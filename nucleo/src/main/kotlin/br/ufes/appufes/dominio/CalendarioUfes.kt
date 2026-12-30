@@ -21,14 +21,14 @@ object CalendarioUfes {
     private fun e(i: LocalDate, f: LocalDate, nome: String, tipo: Tipo, fonte: String) = Evento(i, f, nome, tipo, fonte)
     private fun e(i: LocalDate, nome: String, tipo: Tipo, fonte: String) = Evento(i, i, nome, tipo, fonte)
 
-    private val semestres = mapOf(
+    private val semestresEmbutidos = mapOf(
         "2026/1" to (d(16, 3, 2026) to d(18, 7, 2026)),
         "2026/2" to (d(10, 8, 2026) to d(16, 12, 2026)),
         "2027/1" to (d(8, 3, 2027) to d(13, 7, 2027)),
         "2027/2" to (d(9, 8, 2027) to d(14, 12, 2027)),
     )
 
-    val eventos: List<Evento> = listOf(
+    private val embutidos: List<Evento> = listOf(
         // 2026/2 (final)
         e(d(16, 12, 2026), "Último dia letivo de 2026/2", Tipo.SEMESTRE, R26),
         e(d(17, 12, 2026), d(21, 12, 2026), "Provas finais de 2026/2", Tipo.PROVAS, R26),
@@ -81,6 +81,18 @@ object CalendarioUfes {
         e(d(22, 12, 2027), d(31, 12, 2027), "Recesso acadêmico", Tipo.RECESSO, R27),
         e(d(25, 12, 2027), "Natal", Tipo.FERIADO, R27),
     ).sortedBy { it.inicio }
+
+    // O app troca isto pelo calendario.json baixado do site (ver CalendarioSite); sem ele valem as datas que vêm no app.
+    @Volatile private var semestres: Map<String, Pair<LocalDate, LocalDate>> = semestresEmbutidos
+    @Volatile var eventos: List<Evento> = embutidos
+        private set
+
+    fun usar(novosEventos: List<Evento>, novosSemestres: Map<String, Pair<LocalDate, LocalDate>>) {
+        eventos = novosEventos.sortedBy { it.inicio }; semestres = novosSemestres
+    }
+    fun usarEmbutido() = usar(embutidos, semestresEmbutidos)
+    fun semestresEmbutidos() = semestresEmbutidos
+    fun embutidos() = embutidos
 
     fun periodo(semestre: String?): Pair<LocalDate, LocalDate>? = semestre?.let { semestres[it.trim()] }
 
