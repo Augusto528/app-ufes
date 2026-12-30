@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -103,6 +104,8 @@ fun TelaEditarDisciplina(banco: BancoApp, id: Long, semestreId: Long, voltar: ()
                 Modifier.widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                CardApp {
+                Text("Identificação", style = MaterialTheme.typography.titleMedium)
                 Campo("Nome *", nome, { nome = it })
                 // Sugestões da matriz do curso: um toque preenche código, créditos, carga horária e se é optativa.
                 val digitado = CatalogoCurso.chave(nome)
@@ -125,6 +128,9 @@ fun TelaEditarDisciplina(banco: BancoApp, id: Long, semestreId: Long, voltar: ()
                     Campo("Sala", sala, { sala = it }, Modifier.weight(1f))
                 }
                 Campo("Professor", professor, { professor = it })
+                }
+                CardApp {
+                Text("Carga horária e faltas", style = MaterialTheme.typography.titleMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CampoNumero("Créditos", creditos, { creditos = it }, Modifier.weight(1f))
                     CampoNumero("Carga horária (h)", cargaHoraria, { cargaHoraria = it }, Modifier.weight(1f))
@@ -139,6 +145,9 @@ fun TelaEditarDisciplina(banco: BancoApp, id: Long, semestreId: Long, voltar: ()
                     { limiteFaltas = it },
                     ajuda = "Vazio = 25% da carga horária (${chNum / 4} h), pela frequência mínima de 75% do Regimento da UFES",
                 )
+                }
+                CardApp {
+                Text("Situação e nota", style = MaterialTheme.typography.titleMedium)
 
                 var menu by remember { mutableStateOf(false) }
                 ExposedDropdownMenuBox(expanded = menu, onExpandedChange = { menu = it }) {
@@ -167,9 +176,11 @@ fun TelaEditarDisciplina(banco: BancoApp, id: Long, semestreId: Long, voltar: ()
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = optativa, onCheckedChange = { optativa = it })
-                    Text("Optativa")
+                    Text("Optativa", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Switch(checked = optativa, onCheckedChange = { optativa = it })
                 }
+                }
+                CardApp {
                 Text("Critério de aprovação", style = MaterialTheme.typography.titleMedium)
                 Escolha("Cálculo da média", metodo.rotulo, MetodoMedia.entries.map { it.rotulo }) { metodo = MetodoMedia.entries[it] }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -177,15 +188,22 @@ fun TelaEditarDisciplina(banco: BancoApp, id: Long, semestreId: Long, voltar: ()
                     CampoDecimal("Mínimo após a final", mediaMinimaFinal, { mediaMinimaFinal = it }, minimaFinalLida == null, Modifier.weight(1f))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = temProvaFinal, onCheckedChange = { temProvaFinal = it })
-                    Text("Tem prova final (nota final = (média + final) / 2)")
+                    Column(Modifier.weight(1f)) {
+                        Text("Tem prova final", style = MaterialTheme.typography.bodyLarge)
+                        Text("Nota final = (média + final) / 2", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = temProvaFinal, onCheckedChange = { temProvaFinal = it })
                 }
                 Text(
                     "Padrão do Regimento Geral da UFES: média 7 aprova direto; abaixo disso, prova final e aprovação com 5. Ajuste se o plano de ensino disser outra coisa.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Campo("Observações", observacoes, { observacoes = it }, singleLine = false)
+                }
+                CardApp {
+                Text("Observações", style = MaterialTheme.typography.titleMedium)
+                Campo("Anotações sobre a matéria", observacoes, { observacoes = it }, singleLine = false)
+                }
 
                 Button(
                     enabled = valido,
@@ -215,7 +233,7 @@ fun TelaEditarDisciplina(banco: BancoApp, id: Long, semestreId: Long, voltar: ()
                             voltar()
                         }
                     },
-                ) { Text("Salvar") }
+                ) { Text("Salvar", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) }
 
                 original?.let { d ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
