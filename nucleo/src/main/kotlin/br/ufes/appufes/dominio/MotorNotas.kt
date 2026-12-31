@@ -95,6 +95,11 @@ data class ResultadoNotas(
 )
 
 object MotorNotas {
+    /** Matéria já encerrada que veio do histórico (nota final sem avaliações): a nota oficial vira a média e a nota final. */
+    fun doHistorico(nota: BigDecimal, aprovada: Boolean) = ResultadoNotas(
+        nota, nota, nota, 0, null, null, if (aprovada) Situacao.APROVADO else Situacao.REPROVADO, nota, null, nota,
+    )
+
     private val MC = MathContext(34)
     private val DEZ = BigDecimal.TEN
     private val DOIS = BigDecimal("2")

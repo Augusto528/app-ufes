@@ -118,7 +118,7 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
     val agora = LocalDateTime.now()
     val frequencias = disciplinas.associate { d ->
         val aulas = aulasSemestre.filter { it.disciplinaId == d.id }
-        d.id to if (aulas.isEmpty()) null else MotorFrequencia.calcular(aulas.map { it.info() }, d.cargaHoraria, d.limiteFaltasEfetivo, agora, Ajustes.alertaFaltasPct / 100.0)
+        d.id to if (aulas.isEmpty() || d.situacao != SituacaoDisciplina.CURSANDO) null else MotorFrequencia.calcular(aulas.map { it.info() }, d.cargaHoraria, d.limiteFaltasEfetivo, agora, Ajustes.alertaFaltasPct / 100.0)
     }
     val categorias by remember(semestre?.id) {
         semestre?.id?.let { banco.categorias().doSemestre(it) } ?: flowOf(emptyList())
@@ -127,7 +127,11 @@ fun TelaMaterias(banco: BancoApp, abrirDisciplina: (id: Long) -> Unit, novaDisci
         semestre?.id?.let { banco.categorias().extrasDoSemestre(it) } ?: flowOf(emptyList())
     }.collectAsState(initial = emptyList())
     val resultados = disciplinas.associate { d ->
-        d.id to MotorNotas.calcular(avaliacoes.filter { it.disciplinaId == d.id }.map { it.item() }, d.regra, config = configNotas(d, categorias, extras))
+        val avs = avaliacoes.filter { it.disciplinaId == d.id }
+        val nota = d.notaFinal
+        d.id to if (avs.isEmpty() && nota != null && d.situacao != SituacaoDisciplina.CURSANDO)
+            MotorNotas.doHistorico(nota, d.situacao == SituacaoDisciplina.APROVADO || d.situacao == SituacaoDisciplina.DISPENSADO)
+        else MotorNotas.calcular(avs.map { it.item() }, d.regra, config = configNotas(d, categorias, extras))
     }
 
     var dialogoSemestre by remember { mutableStateOf<Semestre?>(null) }
